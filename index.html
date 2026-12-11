@@ -448,6 +448,7 @@
   const DB_NAME = 'p2p_transfer_db_v1';
   const STORE_NAME = 'received_files';
   const TRANSFER_RETRY_DELAY_MS = 3000;
+  const CHUNK_INTEGRITY_SCHEME = 'sha256-chunks-v1';
 
   let pc = null;
   let dataChannel = null;
@@ -456,6 +457,7 @@
   let cancelTransferRequested = false;
   let isTransferring = false;
   let pausedTransfer = null;
+  let transferIntegrityError = false;
   let connectionTypeDetection = null;
   let currentFilter = 'all';
 
@@ -678,6 +680,10 @@
 
   function formatProgress(currentBytes, totalBytes, pct) {
     return `${formatSize(currentBytes)} / ${formatSize(totalBytes)} (${pct}%)`;
+  }
+
+  function bytesToHex(bytes) {
+    return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('');
   }
 
   function releaseCardObjectURL(card) {
@@ -973,6 +979,9 @@
   let incomingMeta = null;
   let receivedChunks = [];
   let receivedBytes = 0;
+  let expectedChunk = null;
+  let verifiedBytes = 0;
+  let integrityFailed = false;
 
   function bindChannel(channel) {
     channel.binaryType = 'arraybuffer';
@@ -999,43 +1008,115 @@
       document.getElementById('repairBtn').style.display = 'block';
     };
 
-    channel.onmessage = async (event) => {
-      if (typeof event.data === 'string') {
-        const msg = JSON.parse(event.data);
-        if (msg.type === 'transfer_cancelled') {
-          receivedChunks = [];
-          receivedBytes = 0;
-          incomingMeta = null;
-          document.getElementById('fileName').innerText = 'تم إلغاء النقل من جهاز الإرسال.';
-          document.getElementById('progressBar').value = 0;
+    let incomingMessageQueue = Promise.resolve();
+    channel.onmessage = (event) => {
+      const failIncomingIntegrity = (message) => {
+        integrityFailed = true;
+        expectedChunk = null;
+        receivedChunks = [];
+        receivedBytes = 0;
+        verifiedBytes = 0;
+        document.getElementById('fileName').innerText = message;
+        document.getElementById('progressBar').value = 0;
+        if (channel.readyState === 'open') {
+          try { channel.send(JSON.stringify({ type: 'integrity_error' })); } catch (_) {}
+        }
+      };
+
+      incomingMessageQueue = incomingMessageQueue.then(async () => {
+        if (typeof event.data === 'string') {
+          const msg = JSON.parse(event.data);
+          if (msg.type === 'transfer_cancelled') {
+            receivedChunks = [];
+            receivedBytes = 0;
+            incomingMeta = null;
+            expectedChunk = null;
+            verifiedBytes = 0;
+            integrityFailed = false;
+            document.getElementById('fileName').innerText = 'تم إلغاء النقل من جهاز الإرسال.';
+            document.getElementById('progressBar').value = 0;
+            return;
+          }
+          if (msg.type === 'transfer_paused') {
+            document.getElementById('fileName').innerText = 'تم إيقاف النقل مؤقتاً من جهاز الإرسال.';
+            return;
+          }
+          if (msg.type === 'integrity_error') {
+            transferIntegrityError = true;
+            cancelTransferRequested = true;
+            document.getElementById('fileName').innerText =
+              'فشل التحقق من سلامة الملف لدى جهاز الاستلام؛ لم يُعتمد الملف.';
+            return;
+          }
+          if (msg.type === 'integrity_verified') {
+            document.getElementById('fileName').innerText =
+              `اكتمل النقل وتم التحقق من سلامة الملف: ${msg.name || ''}`;
+            return;
+          }
+          if (msg.type === 'file_chunk') {
+            if (!incomingMeta) {
+              failIncomingIntegrity('وصل جزء ملف دون بياناته؛ تعذر التحقق من سلامته.');
+              return;
+            }
+            expectedChunk = msg;
+            return;
+          }
+
+          const resumeOffset = Number.isFinite(msg.offset) ? msg.offset : 0;
+          if (!incomingMeta ||
+              incomingMeta.name !== msg.name ||
+              incomingMeta.size !== msg.size ||
+              incomingMeta.integrity !== msg.integrity ||
+              resumeOffset === 0) {
+            incomingMeta = msg;
+            receivedChunks = [];
+            receivedBytes = 0;
+            verifiedBytes = 0;
+            integrityFailed = false;
+          } else {
+            incomingMeta = msg;
+            receivedBytes = Math.min(resumeOffset, msg.size);
+          }
+          expectedChunk = null;
+          document.getElementById('transferPanel').style.display = 'block';
+          document.getElementById('fileName').innerHTML = `جاري الاستلام: <span dir="ltr">${escapeHtml(incomingMeta.name)}</span>`;
+          const resumePercent = incomingMeta.size > 0
+            ? Math.min(100, Math.round((receivedBytes / incomingMeta.size) * 100))
+            : 0;
+          document.getElementById('progressBar').value = resumePercent;
+          document.getElementById('progressText').innerText =
+            formatProgress(receivedBytes, incomingMeta.size, resumePercent);
           return;
         }
-        if (msg.type === 'transfer_paused') {
-          document.getElementById('fileName').innerText = 'تم إيقاف النقل مؤقتاً من جهاز الإرسال.';
+
+        if (!incomingMeta || integrityFailed) return;
+        if (incomingMeta.integrity === CHUNK_INTEGRITY_SCHEME) {
+          if (!expectedChunk ||
+              !Number.isSafeInteger(expectedChunk.offset) ||
+              expectedChunk.offset !== receivedBytes ||
+              expectedChunk.length !== event.data.byteLength ||
+              !/^[a-f0-9]{64}$/i.test(expectedChunk.hash || '')) {
+            failIncomingIntegrity('فشل التحقق من سلامة أجزاء الملف؛ لم يتم حفظ الملف.');
+            return;
+          }
+          let actualHash;
+          try {
+            actualHash = bytesToHex(await crypto.subtle.digest('SHA-256', event.data));
+          } catch (error) {
+            failIncomingIntegrity(`تعذر التحقق من سلامة الملف: ${error.message}`);
+            return;
+          }
+          if (actualHash !== expectedChunk.hash.toLowerCase()) {
+            failIncomingIntegrity('فشل التحقق من سلامة أجزاء الملف؛ لم يتم حفظ الملف.');
+            return;
+          }
+          verifiedBytes += event.data.byteLength;
+        }
+        expectedChunk = null;
+        if (receivedBytes + event.data.byteLength > incomingMeta.size) {
+          failIncomingIntegrity('حجم الأجزاء لا يطابق الملف؛ لم يتم حفظ الملف.');
           return;
         }
-        const resumeOffset = Number.isFinite(msg.offset) ? msg.offset : 0;
-        if (!incomingMeta ||
-            incomingMeta.name !== msg.name ||
-            incomingMeta.size !== msg.size ||
-            resumeOffset === 0) {
-          incomingMeta = msg;
-          receivedChunks = [];
-          receivedBytes = 0;
-        } else {
-          incomingMeta = msg;
-          receivedBytes = Math.min(resumeOffset, msg.size);
-        }
-        document.getElementById('transferPanel').style.display = 'block';
-        document.getElementById('fileName').innerHTML = `جاري الاستلام: <span dir="ltr">${escapeHtml(incomingMeta.name)}</span>`;
-        const resumePercent = incomingMeta.size > 0
-          ? Math.min(100, Math.round((receivedBytes / incomingMeta.size) * 100))
-          : 0;
-        document.getElementById('progressBar').value = resumePercent;
-        document.getElementById('progressText').innerText =
-          formatProgress(receivedBytes, incomingMeta.size, resumePercent);
-      } else {
-        if (!incomingMeta) return;
         receivedChunks.push(event.data);
         receivedBytes += event.data.byteLength;
         const pct = Math.min(100, Math.round((receivedBytes / incomingMeta.size) * 100));
@@ -1046,11 +1127,15 @@
           const safeName = incomingMeta.name || 'file';
           const mimeType = incomingMeta.type || 'application/octet-stream';
           const totalSize = incomingMeta.size || 0;
+          const integrityVerified = incomingMeta.integrity === CHUNK_INTEGRITY_SCHEME &&
+            !integrityFailed && verifiedBytes === totalSize;
           const blob = new Blob(receivedChunks, { type: mimeType });
 
           receivedChunks = [];
           receivedBytes = 0;
+          verifiedBytes = 0;
           incomingMeta = null;
+          expectedChunk = null;
 
           const MAX_PERSIST_BYTES = 200 * 1024 * 1024;
           let savedId = null;
@@ -1059,9 +1144,17 @@
           }
 
           appendDownloadCard({ id: savedId, name: safeName, type: mimeType, size: totalSize, blob }, false);
-          document.getElementById('fileName').innerHTML = `اكتمل الاستلام بدقة 100%: <span dir="ltr">${escapeHtml(safeName)}</span>`;
+          document.getElementById('fileName').innerHTML = integrityVerified
+            ? `اكتمل الاستلام والتحقق من سلامة الملف (SHA-256): <span dir="ltr">${escapeHtml(safeName)}</span>`
+            : `اكتمل الاستلام بدقة 100%: <span dir="ltr">${escapeHtml(safeName)}</span>`;
+          if (integrityVerified && channel.readyState === 'open') {
+            try { channel.send(JSON.stringify({ type: 'integrity_verified', name: safeName })); } catch (_) {}
+          }
         }
-      }
+      }).catch((error) => {
+        document.getElementById('fileName').innerText =
+          `تعذرت معالجة النقل: ${error.message}`;
+      });
     };
   }
 
@@ -1228,9 +1321,14 @@
       document.getElementById('repairBtn').style.display = 'block';
       return;
     }
+    if (!window.crypto || !window.crypto.subtle) {
+      alert('التحقق من سلامة الملفات غير مدعوم في هذا المتصفح؛ افتح الصفحة عبر HTTPS أو استخدم متصفحاً أحدث.');
+      return;
+    }
 
     await keepScreenAwake();
     cancelTransferRequested = false;
+    transferIntegrityError = false;
     isTransferring = true;
     const sendBtn = document.getElementById('sendBtn');
     const cancelBtn = document.getElementById('cancelTransferBtn');
@@ -1266,13 +1364,15 @@
         queueStates[i] = 'جاري النقل';
         renderQueuePreview(queueStates);
         let offset = i === transfer.fileIndex ? transfer.offset : 0;
-
-        const metadataSent = await sendWithTransferRetry(JSON.stringify({
+        const metadataForOffset = (currentOffset) => JSON.stringify({
           name: file.name,
           size: file.size,
           type: file.type,
-          offset
-        }));
+          offset: currentOffset,
+          integrity: CHUNK_INTEGRITY_SCHEME
+        });
+
+        const metadataSent = await sendWithTransferRetry(metadataForOffset(offset));
         if (!metadataSent) break;
 
         document.getElementById('fileName').innerHTML = `جاري الإرسال: <span dir="ltr">${escapeHtml(file.name)}</span>`;
@@ -1297,13 +1397,20 @@
           const slice = file.slice(offset, offset + chunkSize);
           const buffer = await slice.arrayBuffer();
           await new Promise((resolve) => setTimeout(resolve, 0));
+          const chunkHash = bytesToHex(await crypto.subtle.digest('SHA-256', buffer));
+          const chunkMetadata = JSON.stringify({
+            type: 'file_chunk',
+            offset,
+            length: buffer.byteLength,
+            hash: chunkHash
+          });
+          const chunkMetadataSent = await sendWithTransferRetry(chunkMetadata, () => {
+            dataChannel.send(metadataForOffset(offset));
+          });
+          if (!chunkMetadataSent) break;
           const chunkSent = await sendWithTransferRetry(buffer, () => {
-            dataChannel.send(JSON.stringify({
-              name: file.name,
-              size: file.size,
-              type: file.type,
-              offset
-            }));
+            dataChannel.send(metadataForOffset(offset));
+            dataChannel.send(chunkMetadata);
           });
           if (!chunkSent) break;
           offset += buffer.byteLength;
@@ -1323,7 +1430,12 @@
         if (cancelTransferRequested) break;
       }
 
-      if (cancelTransferRequested) {
+      if (cancelTransferRequested && transferIntegrityError) {
+        pausedTransfer = null;
+        resumeBtn.style.display = 'none';
+        document.getElementById('fileName').innerText =
+          'فشل التحقق من سلامة الملف لدى جهاز الاستلام؛ أوقف النقل لحماية الملف.';
+      } else if (cancelTransferRequested) {
         pausedTransfer = transfer;
         queueStates[transfer.fileIndex] = 'متوقف';
         renderQueuePreview(queueStates);
