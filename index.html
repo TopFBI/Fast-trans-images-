@@ -20,6 +20,7 @@
       --warn: #d49b35;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       min-height: 100vh;
       min-height: 100svh;
@@ -50,6 +51,7 @@
       margin: 18px auto auto;
       color: var(--muted);
       font-size: 12px;
+      animation: fade-up 420ms ease both;
     }
     .brand {
       width: 52px;
@@ -63,6 +65,7 @@
       color: #74ddd0;
       font-size: 24px;
       box-shadow: 0 10px 30px rgba(40, 183, 166, 0.12);
+      animation: gentle-float 3.6s ease-in-out infinite;
     }
     .badge {
       display: inline-flex;
@@ -322,6 +325,12 @@
       font-weight: 800;
       font-size: 14px;
       word-break: break-all;
+      transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+    .download-item:hover {
+      background: rgba(40, 183, 166, 0.18);
+      border-color: rgba(40, 183, 166, 0.32);
+      transform: translateY(-1px);
     }
     .card-actions .download-item, .card-actions button {
       flex: 1;
@@ -338,10 +347,22 @@
       border: 1px solid var(--border);
       margin-top: 12px;
       text-align: right;
+      animation: fade-up 380ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+    }
+    #setupScreen, #senderBox, #receiverBox, #sendPanel, #transferPanel {
+      animation: section-enter 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
     }
     @keyframes fade-up {
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes section-enter {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes gentle-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
     }
     @keyframes soft-pulse {
       0%, 100% { opacity: 1; }
