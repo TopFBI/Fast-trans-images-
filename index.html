@@ -3,84 +3,142 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307111f'/%3E%3Cpath d='M18 24h29m-7-7 7 7-7 7M46 40H17m7 7-7-7 7-7' fill='none' stroke='%2353d3c2' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <title>نقل مباشر وآمن • أندرويد ⇄ آيفون</title>
   <style>
+    :root {
+      --bg: #07111f;
+      --surface: rgba(15, 27, 46, 0.92);
+      --surface-soft: #101d30;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f8fafc;
+      --muted: #9aa9bd;
+      --primary: #28b7a6;
+      --primary-dark: #159487;
+      --blue: #6fa8ff;
+      --danger: #c75a68;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #090d16;
-      color: #f8fafc;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 8%, rgba(40, 183, 166, 0.12), transparent 28rem),
+        radial-gradient(circle at 88% 75%, rgba(111, 168, 255, 0.10), transparent 30rem),
+        var(--bg);
+      color: var(--text);
       margin: 0;
-      padding: 16px;
+      padding: 24px 16px;
       text-align: center;
     }
     .card {
-      max-width: 460px;
-      margin: 18px auto;
-      background: #131c2e;
-      padding: 22px;
-      border-radius: 20px;
-      border: 1px solid #1e293b;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      padding: 28px;
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+    }
+    .brand {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(40, 183, 166, 0.28), rgba(40, 183, 166, 0.08));
+      border: 1px solid rgba(95, 216, 201, 0.24);
+      color: #74ddd0;
+      font-size: 24px;
+      box-shadow: 0 10px 30px rgba(40, 183, 166, 0.12);
     }
     .badge {
-      display: inline-block;
-      background: #1e293b;
-      color: #38bdf8;
-      padding: 4px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(40, 183, 166, 0.10);
+      color: #77dacd;
+      padding: 7px 12px;
       border-radius: 999px;
+      border: 1px solid rgba(40, 183, 166, 0.18);
       font-size: 12px;
-      margin-bottom: 10px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #53d3c2;
+      box-shadow: 0 0 12px #53d3c2;
     }
     h2 {
-      margin: 4px 0 10px;
-      font-size: 22px;
-      color: #f8fafc;
+      margin: 4px 0 8px;
+      font-size: clamp(21px, 6vw, 27px);
+      line-height: 1.25;
+      letter-spacing: -0.4px;
     }
-    p {
-      line-height: 1.5;
+    p { line-height: 1.6; }
+    #status {
+      min-height: 24px;
+      margin: 0 0 18px;
+      color: var(--muted) !important;
     }
     button, textarea, input[type="file"] {
       width: 100%;
-      padding: 14px;
+      padding: 14px 16px;
       margin: 8px 0;
-      border-radius: 12px;
+      border-radius: 14px;
       border: none;
       font-size: 15px;
       box-sizing: border-box;
+      font-family: inherit;
     }
     button {
-      background: #2563eb;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 24px rgba(21, 148, 135, 0.16);
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
     }
-    button:active {
-      transform: scale(0.98);
+    button:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 13px 28px rgba(21, 148, 135, 0.22);
     }
+    button:active { transform: scale(0.985); }
     button:disabled {
-      background: #334155;
-      color: #94a3b8;
+      background: #26354a;
+      color: #7f8da1;
       cursor: not-allowed;
+      box-shadow: none;
     }
-    .btn-green {
-      background: #059669;
-    }
+    .btn-green { background: linear-gradient(135deg, #3aaed8, #367ec6); box-shadow: 0 10px 24px rgba(54, 126, 198, 0.16); }
     .btn-dark {
-      background: #1e293b;
-      border: 1px solid #334155;
+      background: rgba(148, 163, 184, 0.09);
+      border: 1px solid var(--border);
+      box-shadow: none;
     }
     .btn-warn {
-      background: #334155;
-      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.08);
+      color: #c9d4e3;
+      border: 1px solid var(--border);
       font-size: 13px;
-      padding: 10px;
+      padding: 11px;
+      box-shadow: none;
     }
     .btn-danger {
-      background: #7f1d1d;
-      color: #fecaca;
+      background: rgba(199, 90, 104, 0.12);
+      color: #f0aeb6;
+      border: 1px solid rgba(199, 90, 104, 0.20);
       font-size: 13px;
       padding: 9px 12px;
       margin-top: 8px;
+      box-shadow: none;
     }
     .toolbar-row {
       display: flex;
@@ -93,31 +151,55 @@
       padding: 10px;
     }
     textarea {
-      background: #090d16;
-      color: #38bdf8;
-      border: 1px solid #26354d;
-      min-height: 85px;
-      font-family: monospace;
+      direction: ltr;
+      background: #091424;
+      color: #8fe3d7;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      min-height: 96px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
       resize: vertical;
       word-break: break-all;
+      text-align: left;
+      outline: none;
+    }
+    textarea:focus, input[type="file"]:focus-visible {
+      border-color: rgba(40, 183, 166, 0.55);
+      box-shadow: 0 0 0 3px rgba(40, 183, 166, 0.10);
     }
     input[type="file"] {
-      background: #090d16;
-      color: #cbd5e1;
-      border: 1px dashed #334155;
+      direction: rtl;
+      background: #091424;
+      color: var(--muted);
+      border: 1px dashed rgba(148, 163, 184, 0.24);
+      cursor: pointer;
+    }
+    input[type="file"]::file-selector-button {
+      border: 0;
+      border-radius: 9px;
+      padding: 9px 12px;
+      margin-inline-end: 10px;
+      background: rgba(40, 183, 166, 0.14);
+      color: #84dbcf;
+      font-family: inherit;
+      font-weight: 700;
     }
     progress {
       width: 100%;
       height: 12px;
       margin-top: 10px;
+      border: 0;
       border-radius: 999px;
       overflow: hidden;
+      background: #1e2b40;
     }
+    progress::-webkit-progress-bar { background: #1e2b40; border-radius: 999px; }
+    progress::-webkit-progress-value { background: linear-gradient(90deg, var(--primary), #68cfbf); border-radius: 999px; }
+    progress::-moz-progress-bar { background: linear-gradient(90deg, var(--primary), #68cfbf); border-radius: 999px; }
     .download-card {
-      background: #090d16;
-      border: 1px solid #1e293b;
-      border-radius: 14px;
+      background: #091424;
+      border: 1px solid var(--border);
+      border-radius: 16px;
       padding: 10px;
       margin-top: 12px;
     }
@@ -126,50 +208,58 @@
       width: 100%;
       max-height: 240px;
       object-fit: contain;
-      border-radius: 10px;
-      background: #05080f;
+      border-radius: 12px;
+      background: #050a12;
       margin-bottom: 8px;
     }
     .download-item {
       display: block;
-      background: #064e3b;
-      color: #6ee7b7;
-      padding: 11px 12px;
-      border-radius: 10px;
+      background: rgba(40, 183, 166, 0.12);
+      color: #86dbcf;
+      padding: 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(40, 183, 166, 0.16);
       text-decoration: none;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
       word-break: break-all;
     }
-    .note-muted {
+    .note-muted, .hint {
       font-size: 12px;
-      color: #94a3b8;
-      margin-top: 6px;
-    }
-    .hint {
-      font-size: 12px;
-      color: #94a3b8;
+      color: var(--muted);
       margin: 6px 0 12px;
     }
     .step-box {
-      background: #0d1524;
-      padding: 14px;
-      border-radius: 14px;
-      border: 1px solid #1e293b;
+      background: rgba(8, 17, 31, 0.68);
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
       margin-top: 12px;
       text-align: right;
     }
     .step-title {
-      font-weight: 700;
-      color: #38bdf8;
-      margin-bottom: 6px;
+      font-weight: 800;
+      color: #86dbcf;
+      margin-bottom: 8px;
       font-size: 14px;
+    }
+    #setupScreen button {
+      min-height: 62px;
+      margin: 7px 0;
+    }
+    @media (max-width: 480px) {
+      body { padding: 10px; }
+      .card { padding: 20px 16px; border-radius: 21px; }
+      .brand { width: 46px; height: 46px; border-radius: 14px; }
+      .badge { max-width: 100%; font-size: 11px; }
+      .step-box { padding: 13px; }
     }
   </style>
 </head>
 <body>
 
 <div class="card">
+  <div class="brand" aria-hidden="true">⇄</div>
   <span class="badge">WebRTC المباشر • تشفير E2EE • بدون سيرفر وسيط</span>
   <h2>نقل فائق الدقة بدون ضغط</h2>
   <p id="status" style="color:#cbd5e1;">اختر وضع الجهاز لبدء الربط المباشر</p>
