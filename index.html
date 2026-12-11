@@ -375,12 +375,11 @@
       font-size: 14px;
     }
     .qr-panel {
-      width: min(100%, 300px);
-      min-height: 220px;
+      width: min(100%, 380px);
       display: grid;
       place-items: center;
       margin: 12px auto;
-      padding: 12px;
+      padding: 10px;
       border-radius: 16px;
       background: #fff;
     }
@@ -424,7 +423,16 @@
       border-radius: 14px;
       background: #000;
     }
-    #qrReader video { object-fit: cover; }
+    #qrReader video { object-fit: contain; }
+    .scanner-zoom {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .scanner-zoom input { flex: 1; accent-color: var(--primary); }
     #setupScreen button {
       min-height: 62px;
       margin: 7px 0;
@@ -559,6 +567,10 @@
   <div class="scanner-content">
     <h2 id="qrScannerTitle">وجّه الكاميرا إلى رمز QR</h2>
     <div id="qrReader"></div>
+    <label id="qrZoomControl" class="scanner-zoom">
+      تقريب الكاميرا
+      <input id="qrZoom" type="range" min="1" max="3" step="0.1" value="1" oninput="setQrZoom(this.value)">
+    </label>
     <p id="qrScannerStatus" class="hint">اسمح للمتصفح باستخدام الكاميرا لمسح الرمز.</p>
     <button class="btn-warn" onclick="closeQrScanner()">إغلاق الكاميرا</button>
   </div>
@@ -1057,8 +1069,8 @@
     container.replaceChildren();
     new qrCodeClass(container, {
       text: await encodeQrPayload(description),
-      width: 276,
-      height: 276,
+      width: 360,
+      height: 360,
       colorDark: '#07111f',
       colorLight: '#ffffff',
       correctLevel: qrCodeClass.CorrectLevel.L
@@ -1082,7 +1094,11 @@
       qrScanner = new Html5Qrcode('qrReader', { verbose: false });
       await qrScanner.start(
         { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 240, height: 240 }, aspectRatio: 1 },
+        {
+          fps: 15,
+          disableFlip: true,
+          formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE]
+        },
         async (decodedText) => {
           if (qrScanHandled) return;
           qrScanHandled = true;
@@ -1104,7 +1120,29 @@
         },
         () => {}
       );
-      status.innerText = 'وجّه الكاميرا إلى رمز QR الظاهر على الجهاز الثاني.';
+      try {
+        await qrScanner.applyVideoConstraints({
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+          frameRate: { ideal: 30 }
+        });
+      } catch (_) {}
+      try {
+        const capabilities = qrScanner.getRunningTrackCameraCapabilities();
+        if (capabilities.focusMode?.includes('continuous')) {
+          await qrScanner.applyVideoConstraints({ focusMode: 'continuous' });
+        }
+        if (capabilities.zoom) {
+          const zoomControl = document.getElementById('qrZoomControl');
+          const zoomInput = document.getElementById('qrZoom');
+          zoomInput.min = capabilities.zoom.min;
+          zoomInput.max = Math.min(capabilities.zoom.max, 4);
+          zoomInput.step = Math.max((Number(zoomInput.max) - Number(zoomInput.min)) / 30, 0.1);
+          zoomInput.value = capabilities.zoom.min;
+          zoomControl.style.display = 'flex';
+        }
+      } catch (_) {}
+      status.innerText = 'وجّه الكاميرا إلى الرمز؛ سيُقرأ تلقائيًا. كبّر الرمز على الجهاز الآخر إذا لزم.';
     } catch (error) {
       status.innerText = error.name === 'NotAllowedError'
         ? 'لم يُسمح باستخدام الكاميرا. فعّل إذن الكاميرا للمتصفح أو استخدم الإدخال اليدوي.'
@@ -1115,14 +1153,33 @@
     }
   }
 
+  async function setQrZoom(value) {
+    if (!qrScanner?.isScanning) return;
+    try {
+      await qrScanner.applyVideoConstraints({ zoom: Number(value) });
+    } catch (error) {
+      document.getElementById('qrScannerStatus').innerText =
+        `تعذر تغيير تقريب الكاميرا: ${error.message}`;
+    }
+  }
+
   async function closeQrScanner() {
     const scanner = qrScanner;
     qrScanner = null;
+    document.getElementById('qrZoomControl').style.display = 'none';
     if (scanner) {
       try {
         if (scanner.isScanning) await scanner.stop();
+      } catch (error) {
+        document.getElementById('qrScannerStatus').innerText =
+          `تعذر إيقاف الكاميرا بشكل طبيعي: ${error.message}`;
       } finally {
-        scanner.clear();
+        try {
+          scanner.clear();
+        } catch (error) {
+          document.getElementById('qrScannerStatus').innerText =
+            `تعذر إغلاق معاينة الكاميرا: ${error.message}`;
+        }
       }
     }
     document.getElementById('qrScannerModal').classList.remove('open');
