@@ -96,6 +96,13 @@
       margin: 0 0 18px;
       color: var(--muted) !important;
     }
+    .connection-type {
+      display: none;
+      margin: -10px 0 18px;
+      color: #77dacd;
+      font-size: 13px;
+      font-weight: 700;
+    }
     button, textarea, input[type="file"] {
       width: 100%;
       padding: 14px 16px;
@@ -338,9 +345,10 @@
 
 <div class="card">
   <div class="brand" aria-hidden="true">⇄</div>
-  <span class="badge">WebRTC المباشر • تشفير E2EE • بدون سيرفر وسيط</span>
+  <span class="badge">WebRTC • تشفير E2EE</span>
   <h2>نقل فائق الدقة بدون ضغط</h2>
   <p id="status" style="color:#cbd5e1;">اختر وضع الجهاز لبدء الربط المباشر</p>
+  <p id="connectionType" class="connection-type" role="status" aria-live="polite"></p>
 
   <!-- شاشة البداية -->
   <div id="setupScreen">
@@ -448,6 +456,7 @@
   let cancelTransferRequested = false;
   let isTransferring = false;
   let pausedTransfer = null;
+  let connectionTypeDetection = null;
   let currentFilter = 'all';
 
   function openFilesDB() {
@@ -610,6 +619,8 @@
     cancelTransferRequested = false;
     isTransferring = false;
     pausedTransfer = null;
+    connectionTypeDetection = null;
+    document.getElementById('connectionType').style.display = 'none';
     document.getElementById('resumeTransferBtn').style.display = 'none';
     document.getElementById('cancelTransferBtn').style.display = 'none';
     document.getElementById('bgAlert').style.display = 'none';
@@ -969,7 +980,7 @@
     channel.onopen = () => {
       keepScreenAwake();
       saveSessionState({ role: channel.label === 'senderChannel' ? 'sender' : 'receiver', connected: true });
-      document.getElementById('status').innerText = 'متصل مباشرة ومشفر 🔒 جاهز للنقل';
+      document.getElementById('status').innerText = 'متصل ومشفر 🔒 جاهز للنقل';
       document.getElementById('senderBox').style.display = 'none';
       document.getElementById('receiverBox').style.display = 'none';
       document.getElementById('transferPanel').style.display = 'block';
@@ -1054,9 +1065,69 @@
     };
   }
 
+  function getConnectionType(stats) {
+    let activePair = null;
+    stats.forEach((report) => {
+      if (report.type === 'transport' && report.selectedCandidatePairId) {
+        activePair = stats.get(report.selectedCandidatePairId);
+      }
+    });
+    if (!activePair) {
+      stats.forEach((report) => {
+        if (report.type === 'candidate-pair' &&
+            report.state === 'succeeded' &&
+            (report.selected || report.nominated)) {
+          activePair = report;
+        }
+      });
+    }
+    if (!activePair) return null;
+
+    const localCandidate = stats.get(activePair.localCandidateId);
+    const remoteCandidate = stats.get(activePair.remoteCandidateId);
+    if (!localCandidate || !remoteCandidate) return null;
+    if (localCandidate.candidateType === 'relay' || remoteCandidate.candidateType === 'relay') {
+      return 'TURN (اتصال مرحّل)';
+    }
+    if (localCandidate.candidateType === 'host' && remoteCandidate.candidateType === 'host') {
+      return 'اتصال محلي (الشبكة نفسها)';
+    }
+    return 'P2P مباشر';
+  }
+
+  async function detectConnectionType(connection) {
+    if (connectionTypeDetection) return connectionTypeDetection;
+    const indicator = document.getElementById('connectionType');
+    indicator.style.display = 'block';
+    indicator.innerText = 'نوع الاتصال: جارٍ التحديد...';
+
+    connectionTypeDetection = (async () => {
+      for (let attempt = 0; attempt < 10; attempt++) {
+        try {
+          const stats = await connection.getStats();
+          const type = getConnectionType(stats);
+          if (type) {
+            indicator.innerText = `نوع الاتصال: ${type}`;
+            return;
+          }
+        } catch (_) {
+          indicator.innerText = 'تعذر تحديد نوع الاتصال';
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+      indicator.innerText = 'تعذر تحديد نوع الاتصال';
+    })().finally(() => {
+      connectionTypeDetection = null;
+    });
+    return connectionTypeDetection;
+  }
+
   function watchPeerConnection(connection) {
     connection.onconnectionstatechange = () => {
-      if (connection.connectionState === 'failed') {
+      if (connection.connectionState === 'connected') {
+        detectConnectionType(connection);
+      } else if (connection.connectionState === 'failed') {
         document.getElementById('status').innerText =
           'تعذر الاتصال بين الشبكتين. جرّب شبكة أخرى؛ قد تحتاج الشبكة المقيدة إلى خادم TURN.';
         document.getElementById('repairBtn').style.display = 'block';
