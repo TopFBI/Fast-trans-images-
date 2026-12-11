@@ -275,7 +275,7 @@
     <div class="step-box">
       <div class="step-title">١. انسخ كود العرض وأرسله إلى جهاز الاستلام:</div>
       <textarea id="senderOfferCode" readonly placeholder="جاري تجهيز الكود..."></textarea>
-      <button class="btn-dark" onclick="copyText('senderOfferCode')">📋 نسخ الكود</button>
+      <button id="copyOfferBtn" class="btn-dark" onclick="copyText('senderOfferCode')" disabled>📋 نسخ الكود</button>
       <div class="hint">لإتمام الاتصال، سيعيد لك جهاز الاستلام كود إجابة. أبقِ الصفحة مفتوحة على الجهازين.</div>
     </div>
     <div class="step-box">
@@ -506,6 +506,7 @@
     document.getElementById('receiverBox').style.display = 'none';
     document.getElementById('sendPanel').style.display = 'none';
     document.getElementById('senderOfferCode').value = '';
+    document.getElementById('copyOfferBtn').disabled = true;
     document.getElementById('senderAnswerInput').value = '';
     document.getElementById('receiverOfferInput').value = '';
     document.getElementById('receiverAnswerCode').value = '';
@@ -639,33 +640,46 @@
 
   function waitIceComplete(connection) {
     return new Promise((resolve, reject) => {
+      let timer;
+      let settled = false;
+      const cleanup = () => {
+        connection.removeEventListener('icegatheringstatechange', checkState);
+        clearTimeout(timer);
+      };
+      const finish = (error) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        if (error) reject(error);
+        else resolve();
+      };
       const finishWithCandidates = () => {
         const sdp = connection.localDescription?.sdp || '';
         if (!sdp.includes('a=candidate:')) {
-          reject(new Error('لم يتم العثور على مسار اتصال. تحقق من الإنترنت أو جرّب شبكة أخرى؛ قد تحتاج الشبكة المقيدة إلى خادم TURN.'));
-          return;
+          finish(new Error('لم يتم العثور على مسار اتصال. تحقق من الإنترنت أو جرّب شبكة أخرى؛ قد تحتاج الشبكة المقيدة إلى خادم TURN.'));
+        } else {
+          finish();
         }
-        resolve();
       };
       if (connection.iceGatheringState === 'complete') {
         finishWithCandidates();
         return;
       }
-      const finish = () => {
-        connection.removeEventListener('icegatheringstatechange', checkState);
-        clearTimeout(timer);
-      };
       function checkState() {
+        document.getElementById('status').innerText = 'جارٍ تجهيز كود الاتصال (' + connection.iceGatheringState + ')...';
         if (connection.iceGatheringState === 'complete') {
-          finish();
           finishWithCandidates();
         }
       }
       connection.addEventListener('icegatheringstatechange', checkState);
-      const timer = setTimeout(() => {
-        finish();
-        reject(new Error('انتهت مهلة تجهيز الاتصال؛ تحقق من الشبكة وحاول مجدداً'));
-      }, 30000);
+      timer = setTimeout(() => {
+        const sdp = connection.localDescription?.sdp || '';
+        if (sdp.includes('a=candidate:')) {
+          finish();
+        } else {
+          finish(new Error('لم يتم العثور على مسار اتصال خلال المهلة. تحقق من الإنترنت أو جرّب شبكة أخرى؛ قد تحتاج الشبكة المقيدة إلى خادم TURN.'));
+        }
+      }, 15000);
       checkState();
     });
   }
@@ -786,6 +800,7 @@
       await waitIceComplete(pc);
 
       document.getElementById('senderOfferCode').value = encodePayload(pc.localDescription);
+      document.getElementById('copyOfferBtn').disabled = false;
       document.getElementById('status').innerText = 'أرسل كود العرض للمستلم، ثم الصق كود إجابته هنا';
     } catch (error) {
       document.getElementById('status').innerText = error.message || 'تعذر تجهيز كود الاتصال';
