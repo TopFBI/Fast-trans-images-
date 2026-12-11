@@ -375,13 +375,15 @@
   <div id="sendPanel" style="display:none; margin-top:14px;">
     <div class="step-box">
       <div class="step-title">اختر الصور أو الفيديوهات الأصلية:</div>
-      <input type="file" id="fileInput" multiple onchange="renderQueuePreview()">
+      <input type="file" id="fileInput" multiple accept="image/*,video/*,.heic,.heif,.mov,.mkv,.webm" onchange="handleFileSelection()">
       <div class="hint">
         في الآيفون اختر <b>"اختيار ملف / Choose File"</b> وفي الأندرويد اختر <b>"تصفح / Files"</b> لضمان بقاء الدقة الأصلية 100% دون ضغط.
+        إذا ظهر دوار آيفون داخل معرض الصور، انتظر تجهيز الملف أو نزّل النسخة الأصلية من iCloud قبل الإرسال.
       </div>
       <div id="queueBox" class="queue-list" style="display:none;"></div>
       <button id="sendBtn" onclick="sendFiles()">🚀 إرسال بالدقة الأصلية</button>
       <button id="cancelTransferBtn" class="btn-stop" style="display:none;" onclick="cancelActiveTransfer()">🛑 إلغاء النقل الحالي</button>
+      <button id="resumeTransferBtn" class="btn-green" style="display:none;" onclick="sendFiles(true)">▶️ استئناف النقل</button>
       <button class="btn-warn" onclick="resetSession()">🔄 اقتران جديد / إعادة ربط</button>
     </div>
   </div>
@@ -425,6 +427,7 @@
   const WINDOW_PREFIX = 'P2P_WIN_STATE:';
   const DB_NAME = 'p2p_transfer_db_v1';
   const STORE_NAME = 'received_files';
+  const TRANSFER_RETRY_DELAY_MS = 3000;
 
   let pc = null;
   let dataChannel = null;
@@ -432,6 +435,7 @@
   let dbPromise = null;
   let cancelTransferRequested = false;
   let isTransferring = false;
+  let pausedTransfer = null;
   let currentFilter = 'all';
 
   function openFilesDB() {
@@ -593,6 +597,8 @@
   function resetSession() {
     cancelTransferRequested = false;
     isTransferring = false;
+    pausedTransfer = null;
+    document.getElementById('resumeTransferBtn').style.display = 'none';
     document.getElementById('cancelTransferBtn').style.display = 'none';
     document.getElementById('bgAlert').style.display = 'none';
 
@@ -677,15 +683,31 @@
     });
   }
 
-  async function shareReceivedFile(blob, safeName, mimeType) {
-    try {
-      const file = new File([blob], safeName, { type: mimeType || 'application/octet-stream' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: safeName });
-      } else {
-        alert('المشاركة المباشرة غير مدعومة في هذا المتصفح؛ استخدم زر الحفظ.');
-      }
-    } catch (_) {}
+  function handleFileSelection() {
+    const fileInput = document.getElementById('fileInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const files = Array.from(fileInput.files || []);
+    pausedTransfer = null;
+    document.getElementById('resumeTransferBtn').style.display = 'none';
+    sendBtn.disabled = files.length === 0;
+
+    if (files.length === 0) {
+      renderQueuePreview();
+      document.getElementById('fileName').innerText = 'بانتظار بدء النقل...';
+      return;
+    }
+
+    const preparing = files.some((file) => file.size === 0);
+    document.getElementById('transferPanel').style.display = 'block';
+    document.getElementById('fileName').innerText = preparing
+      ? 'جارٍ تجهيز الملفات الأصلية من الجهاز أو iCloud...'
+      : `تم اختيار ${files.length} ملف — جاهز للإرسال`;
+    renderQueuePreview();
+
+    requestAnimationFrame(() => {
+      const box = document.getElementById('queueBox');
+      if (box) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
   }
 
   function appendDownloadCard(item, isAfterReload) {
@@ -731,15 +753,6 @@
       link.className = 'download-item';
       link.innerHTML = `⬇️ حفظ: <span dir="ltr">${escapeHtml(safeName)}</span>`;
       actions.appendChild(link);
-
-      if (navigator.share) {
-        const shareBtn = document.createElement('button');
-        shareBtn.type = 'button';
-        shareBtn.className = 'btn-dark';
-        shareBtn.innerText = '📤 مشاركة';
-        shareBtn.onclick = () => shareReceivedFile(item.blob, safeName, item.type);
-        actions.appendChild(shareBtn);
-      }
 
       card.appendChild(actions);
     } else {
@@ -901,6 +914,32 @@
     });
   }
 
+  function waitRetryDelay() {
+    return new Promise((resolve) => setTimeout(resolve, TRANSFER_RETRY_DELAY_MS));
+  }
+
+  async function sendWithTransferRetry(payload, beforeRetry = null) {
+    while (!cancelTransferRequested) {
+      if (dataChannel && dataChannel.readyState === 'open') {
+        try {
+          dataChannel.send(payload);
+          return true;
+        } catch (_) {}
+      }
+
+      document.getElementById('fileName').innerText =
+        'انقطع الاتصال؛ ستتم إعادة المحاولة تلقائياً خلال 3 ثوانٍ...';
+      await waitRetryDelay();
+
+      if (!cancelTransferRequested && dataChannel && dataChannel.readyState === 'open' && beforeRetry) {
+        try {
+          beforeRetry();
+        } catch (_) {}
+      }
+    }
+    return false;
+  }
+
   function cancelActiveTransfer() {
     if (!isTransferring) return;
     cancelTransferRequested = true;
@@ -932,6 +971,8 @@
       isTransferring = false;
       document.getElementById('cancelTransferBtn').style.display = 'none';
       saveSessionState({ connected: false });
+      document.getElementById('status').innerText =
+        'انقطع الاتصال؛ ستتم إعادة المحاولة تلقائياً خلال 3 ثوانٍ...';
       document.getElementById('repairBtn').style.display = 'block';
     };
 
@@ -946,13 +987,30 @@
           document.getElementById('progressBar').value = 0;
           return;
         }
-        incomingMeta = msg;
-        receivedChunks = [];
-        receivedBytes = 0;
+        if (msg.type === 'transfer_paused') {
+          document.getElementById('fileName').innerText = 'تم إيقاف النقل مؤقتاً من جهاز الإرسال.';
+          return;
+        }
+        const resumeOffset = Number.isFinite(msg.offset) ? msg.offset : 0;
+        if (!incomingMeta ||
+            incomingMeta.name !== msg.name ||
+            incomingMeta.size !== msg.size ||
+            resumeOffset === 0) {
+          incomingMeta = msg;
+          receivedChunks = [];
+          receivedBytes = 0;
+        } else {
+          incomingMeta = msg;
+          receivedBytes = Math.min(resumeOffset, msg.size);
+        }
         document.getElementById('transferPanel').style.display = 'block';
         document.getElementById('fileName').innerHTML = `جاري الاستلام: <span dir="ltr">${escapeHtml(incomingMeta.name)}</span>`;
-        document.getElementById('progressBar').value = 0;
-        document.getElementById('progressText').innerText = formatProgress(0, incomingMeta.size, 0);
+        const resumePercent = incomingMeta.size > 0
+          ? Math.min(100, Math.round((receivedBytes / incomingMeta.size) * 100))
+          : 0;
+        document.getElementById('progressBar').value = resumePercent;
+        document.getElementById('progressText').innerText =
+          formatProgress(receivedBytes, incomingMeta.size, resumePercent);
       } else {
         if (!incomingMeta) return;
         receivedChunks.push(event.data);
@@ -992,7 +1050,7 @@
         document.getElementById('repairBtn').style.display = 'block';
       } else if (connection.connectionState === 'disconnected') {
         document.getElementById('status').innerText =
-          'انقطع الاتصال مؤقتاً؛ جارٍ انتظار عودة الشبكة...';
+          'انقطع الاتصال مؤقتاً؛ ستتم إعادة المحاولة خلال 3 ثوانٍ...';
       }
     };
   }
@@ -1075,7 +1133,7 @@
     }
   }
 
-  async function sendFiles() {
+  async function sendFiles(resume = false) {
     const fileInput = document.getElementById('fileInput');
     const files = Array.from(fileInput.files || []);
     if (files.length === 0) {
@@ -1093,18 +1151,25 @@
     isTransferring = true;
     const sendBtn = document.getElementById('sendBtn');
     const cancelBtn = document.getElementById('cancelTransferBtn');
+    const resumeBtn = document.getElementById('resumeTransferBtn');
     sendBtn.disabled = true;
     cancelBtn.disabled = false;
     cancelBtn.style.display = 'block';
+    resumeBtn.style.display = 'none';
     document.getElementById('transferPanel').style.display = 'block';
 
     const chunkSize = 262144;
-    const queueStates = {};
-    files.forEach((_, i) => { queueStates[i] = 'بانتظار'; });
+    const transfer = resume && pausedTransfer
+      ? pausedTransfer
+      : { files, fileIndex: 0, offset: 0, queueStates: {} };
+    const queueStates = transfer.queueStates;
+    files.forEach((_, i) => {
+      if (!queueStates[i]) queueStates[i] = 'بانتظار';
+    });
     renderQueuePreview(queueStates);
 
     try {
-      for (let i = 0; i < files.length; i++) {
+      for (let i = transfer.fileIndex; i < files.length; i++) {
         if (cancelTransferRequested) {
           queueStates[i] = 'ملغى';
           renderQueuePreview(queueStates);
@@ -1117,22 +1182,28 @@
         const file = files[i];
         queueStates[i] = 'جاري النقل';
         renderQueuePreview(queueStates);
+        let offset = i === transfer.fileIndex ? transfer.offset : 0;
 
-        dataChannel.send(JSON.stringify({
+        const metadataSent = await sendWithTransferRetry(JSON.stringify({
           name: file.name,
           size: file.size,
-          type: file.type
+          type: file.type,
+          offset
         }));
+        if (!metadataSent) break;
 
         document.getElementById('fileName').innerHTML = `جاري الإرسال: <span dir="ltr">${escapeHtml(file.name)}</span>`;
-        document.getElementById('progressBar').value = 0;
-        document.getElementById('progressText').innerText = formatProgress(0, file.size, 0);
-        let offset = 0;
+        const initialPercent = file.size > 0
+          ? Math.min(100, Math.round((offset / file.size) * 100))
+          : 0;
+        document.getElementById('progressBar').value = initialPercent;
+        document.getElementById('progressText').innerText = formatProgress(offset, file.size, initialPercent);
 
         while (offset < file.size) {
           if (cancelTransferRequested) {
-            try { dataChannel.send(JSON.stringify({ type: 'transfer_cancelled' })); } catch (_) {}
-            queueStates[i] = 'ملغى';
+            transfer.fileIndex = i;
+            transfer.offset = offset;
+            queueStates[i] = 'متوقف';
             renderQueuePreview(queueStates);
             break;
           }
@@ -1142,8 +1213,18 @@
           await waitForBufferDrain(dataChannel, 8 * 1024 * 1024);
           const slice = file.slice(offset, offset + chunkSize);
           const buffer = await slice.arrayBuffer();
-          dataChannel.send(buffer);
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          const chunkSent = await sendWithTransferRetry(buffer, () => {
+            dataChannel.send(JSON.stringify({
+              name: file.name,
+              size: file.size,
+              type: file.type,
+              offset
+            }));
+          });
+          if (!chunkSent) break;
           offset += buffer.byteLength;
+          transfer.offset = offset;
 
           const pct = Math.min(100, Math.round((offset / file.size) * 100));
           document.getElementById('progressBar').value = pct;
@@ -1152,13 +1233,24 @@
 
         if (!cancelTransferRequested && offset >= file.size) {
           queueStates[i] = 'اكتمل';
+          transfer.fileIndex = i + 1;
+          transfer.offset = 0;
           renderQueuePreview(queueStates);
         }
+        if (cancelTransferRequested) break;
       }
 
       if (cancelTransferRequested) {
-        document.getElementById('fileName').innerText = 'تم إلغاء النقل الحالي.';
+        pausedTransfer = transfer;
+        queueStates[transfer.fileIndex] = 'متوقف';
+        renderQueuePreview(queueStates);
+        if (dataChannel && dataChannel.readyState === 'open') {
+          try { dataChannel.send(JSON.stringify({ type: 'transfer_paused' })); } catch (_) {}
+        }
+        document.getElementById('fileName').innerText = 'تم إيقاف النقل مؤقتاً؛ اضغط استئناف للمتابعة من موضع التوقف.';
+        resumeBtn.style.display = 'block';
       } else {
+        pausedTransfer = null;
         document.getElementById('fileName').innerText = 'تم إرسال جميع الملفات بنجاح وبالدقة الأصلية!';
       }
     } catch (err) {
