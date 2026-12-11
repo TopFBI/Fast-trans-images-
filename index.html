@@ -75,14 +75,32 @@
       font-size: 13px;
       padding: 10px;
     }
+    .btn-danger {
+      background: #7f1d1d;
+      color: #fecaca;
+      font-size: 13px;
+      padding: 9px 12px;
+      margin-top: 8px;
+    }
+    .toolbar-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .toolbar-row button {
+      margin: 0;
+      font-size: 13px;
+      padding: 10px;
+    }
     textarea {
       background: #090d16;
       color: #38bdf8;
       border: 1px solid #26354d;
-      min-height: 95px;
+      min-height: 85px;
       font-family: monospace;
       font-size: 12px;
       resize: vertical;
+      word-break: break-all;
     }
     input[type="file"] {
       background: #090d16;
@@ -158,45 +176,32 @@
 
   <!-- شاشة البداية -->
   <div id="setupScreen">
-    <button onclick="initSender()">📤 إرسال من هذا الجهاز (توليد كود)</button>
-    <button class="btn-green" onclick="initReceiver()">📥 استلام على هذا الجهاز (إدخال كود)</button>
+    <button onclick="initSender()">📤 إرسال من هذا الجهاز (كود واحد)</button>
+    <button class="btn-green" onclick="initReceiver()">📥 استلام على هذا الجهاز (لصق كود)</button>
   </div>
 
-  <!-- خطوات المرسل -->
+  <!-- المرسل -->
   <div id="senderBox" style="display:none;">
     <div class="step-box">
-      <div class="step-title">1. انسخ كود المرسل وأرسله للجهاز المستلم:</div>
-      <textarea id="senderOfferCode" readonly placeholder="جاري توليد الكود..."></textarea>
-      <button class="btn-dark" onclick="copyText('senderOfferCode')">📋 نسخ كود المرسل</button>
+      <div class="step-title">انسخ هذا الكود المضغوط وأرسله للجهاز الثاني مرة واحدة:</div>
+      <textarea id="senderOfferCode" readonly placeholder="جاري تجهيز الكود..."></textarea>
+      <button class="btn-dark" onclick="copyText('senderOfferCode')">📋 نسخ الكود</button>
+      <div class="hint">أبقِ الشاشة مفتوحة أثناء نقل الفيديوهات الكبيرة لضمان عدم انقطاع الاتصال.</div>
     </div>
-
-    <div class="step-box">
-      <div class="step-title">2. الصق كود الرد القادم من الجهاز المستلم هنا:</div>
-      <textarea id="senderAnswerInput" placeholder="الصق كود الرد هنا..."></textarea>
-      <button class="btn-green" onclick="completeSenderConnection()">🔗 إتمام الربط المباشر</button>
-    </div>
-
-    <button class="btn-warn" onclick="resetSession()">🔄 بدء اقتران جديد</button>
+    <button class="btn-warn" onclick="resetSession()">🔄 إلغاء / بدء من جديد</button>
   </div>
 
-  <!-- خطوات المستلم -->
+  <!-- المستلم -->
   <div id="receiverBox" style="display:none;">
     <div class="step-box">
-      <div class="step-title">1. الصق كود المرسل هنا:</div>
-      <textarea id="receiverOfferInput" placeholder="الصق كود المرسل هنا..."></textarea>
-      <button onclick="createReceiverAnswer()">⚡ توليد كود الرد</button>
+      <div class="step-title">الصق كود المرسل هنا واضغط اتصال فوري:</div>
+      <textarea id="receiverOfferInput" placeholder="الصق الكود هنا..."></textarea>
+      <button class="btn-green" onclick="connectDirectFromCode()">⚡ اتصال فوري</button>
     </div>
-
-    <div class="step-box" id="answerOutputWrap" style="display:none;">
-      <div class="step-title">2. أعد إرسال كود الرد هذا إلى الجهاز المرسل:</div>
-      <textarea id="receiverAnswerCode" readonly></textarea>
-      <button class="btn-dark" onclick="copyText('receiverAnswerCode')">📋 نسخ كود الرد</button>
-    </div>
-
-    <button class="btn-warn" onclick="resetSession()">🔄 بدء اقتران جديد</button>
+    <button class="btn-warn" onclick="resetSession()">🔄 إلغاء / بدء من جديد</button>
   </div>
 
-  <!-- لوحة إرسال الملفات بعد نجاح الربط -->
+  <!-- لوحة إرسال الملفات -->
   <div id="sendPanel" style="display:none; margin-top:14px;">
     <div class="step-box">
       <div class="step-title">اختر الصور أو الفيديوهات الأصلية:</div>
@@ -215,6 +220,11 @@
       <p id="fileName" style="margin:0; font-weight:700; color:#38bdf8;">بانتظار بدء النقل...</p>
       <progress id="progressBar" value="0" max="100"></progress>
       <p id="progressText" dir="ltr" style="margin:6px 0 0; font-size:13px; color:#94a3b8; text-align:center;">0.00 MB / 0.00 MB (0%)</p>
+
+      <div id="listActions" class="toolbar-row" style="display:none;">
+        <button class="btn-danger" onclick="clearAllReceived()">🧹 مسح الكل</button>
+      </div>
+
       <div id="downloads"></div>
       <button id="repairBtn" class="btn-warn" style="display:none; margin-top:12px;" onclick="resetSession()">🔄 إعادة الربط / اقتران جديد</button>
     </div>
@@ -265,19 +275,55 @@
 
   async function saveReceivedItem(record) {
     const db = await openFilesDB();
-    if (!db) return false;
+    if (!db) return null;
     return new Promise((resolve) => {
       try {
         const tx = db.transaction(STORE_NAME, 'readwrite');
         const store = tx.objectStore(STORE_NAME);
         const req = store.add(record);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+        tx.onabort = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function deleteReceivedItem(id) {
+    if (!id) return;
+    const db = await openFilesDB();
+    if (!db) return;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.delete(id);
         req.onsuccess = () => resolve(true);
         req.onerror = () => resolve(false);
-        tx.onabort = () => resolve(false);
       } catch (_) {
         resolve(false);
       }
     });
+  }
+
+  async function clearAllReceived() {
+    const db = await openFilesDB();
+    if (db) {
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.clear();
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+    document.getElementById('downloads').innerHTML = '';
+    syncListActionsVisibility();
   }
 
   async function loadSavedItems() {
@@ -294,6 +340,11 @@
         resolve([]);
       }
     });
+  }
+
+  function syncListActionsVisibility() {
+    const hasItems = document.getElementById('downloads').children.length > 0;
+    document.getElementById('listActions').style.display = hasItems ? 'flex' : 'none';
   }
 
   function readWindowState() {
@@ -354,11 +405,8 @@
     document.getElementById('senderBox').style.display = 'none';
     document.getElementById('receiverBox').style.display = 'none';
     document.getElementById('sendPanel').style.display = 'none';
-    document.getElementById('answerOutputWrap').style.display = 'none';
     document.getElementById('senderOfferCode').value = '';
-    document.getElementById('senderAnswerInput').value = '';
     document.getElementById('receiverOfferInput').value = '';
-    document.getElementById('receiverAnswerCode').value = '';
     document.getElementById('setupScreen').style.display = 'block';
     document.getElementById('status').innerText = 'اختر وضع الجهاز لبدء الربط المباشر';
   }
@@ -374,10 +422,20 @@
     return /\.(png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(fileName || '');
   }
 
+  function isVideoFile(fileName, mimeType) {
+    if (mimeType && mimeType.toLowerCase().startsWith('video/')) return true;
+    return /\.(mp4|mov|mkv|webm|avi|m4v|3gp)$/i.test(fileName || '');
+  }
+
+  function formatSize(bytes) {
+    if (bytes >= 1024 * 1024 * 1024) {
+      return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
   function formatProgress(currentBytes, totalBytes, pct) {
-    const curMB = (currentBytes / (1024 * 1024)).toFixed(2);
-    const totMB = (totalBytes / (1024 * 1024)).toFixed(2);
-    return `${curMB} MB / ${totMB} MB (${pct}%)`;
+    return `${formatSize(currentBytes)} / ${formatSize(totalBytes)} (${pct}%)`;
   }
 
   function appendDownloadCard(item, isAfterReload) {
@@ -385,15 +443,10 @@
     const card = document.createElement('div');
     card.className = 'download-card';
 
-    let previewSrc = null;
     if (item.blob && isImageFile(safeName, item.type)) {
-      previewSrc = URL.createObjectURL(item.blob);
-    }
-
-    if (previewSrc) {
       const img = document.createElement('img');
       img.className = 'preview-img';
-      img.src = previewSrc;
+      img.src = URL.createObjectURL(item.blob);
       img.alt = safeName;
       img.loading = 'lazy';
       card.appendChild(img);
@@ -412,34 +465,49 @@
       info.className = 'download-item';
       info.style.background = '#1e293b';
       info.style.color = '#cbd5e1';
-      info.innerHTML = `📄 <span dir="ltr">${escapeHtml(safeName)}</span>`;
+      info.innerHTML = `🎬 <span dir="ltr">${escapeHtml(safeName)}</span> (${formatSize(item.size || 0)})`;
       card.appendChild(info);
 
       const note = document.createElement('div');
       note.className = 'note-muted';
       note.innerText = isAfterReload
-        ? 'تم تحديث الصفحة (لم يُحفظ محتوى الملف الكبير تلقائياً في ذاكرة المتصفح؛ أعد إرساله إذا أردت حفظه).'
-        : 'ملف كبير جداً للحفظ التلقائي في ذاكرة المتصفح؛ احفظه مباشرة أو أعد إرساله.';
+        ? 'تم تحديث الصفحة؛ الملفات الضخمة لا تُخزَّن تلقائياً داخل ذاكرة المتصفح لتجنب التعليق.'
+        : 'ملف كبير جداً للحفظ التلقائي داخل ذاكرة المتصفح؛ احفظه مباشرة أو استخدم أداة نقل ملفات ضخمة.';
       card.appendChild(note);
     }
 
+    const delBtn = document.createElement('button');
+    delBtn.className = 'btn-danger';
+    delBtn.innerText = '🗑️ إزالة من القائمة';
+    delBtn.onclick = async () => {
+      if (item.id) await deleteReceivedItem(item.id);
+      card.remove();
+      syncListActionsVisibility();
+    };
+    card.appendChild(delBtn);
+
     document.getElementById('downloads').appendChild(card);
+    syncListActionsVisibility();
   }
 
   function encodePayload(obj) {
     const jsonStr = JSON.stringify(obj);
     const bytes = new TextEncoder().encode(jsonStr);
-    return Array.from(bytes, b => b.toString().padStart(3, '0')).join('');
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
   function decodePayload(codeStr) {
-    const clean = codeStr.replace(/\D/g, '');
-    if (clean.length === 0 || clean.length % 3 !== 0) {
-      throw new Error('صيغة الكود غير صحيحة');
-    }
-    const bytes = new Uint8Array(clean.length / 3);
-    for (let i = 0; i < clean.length; i += 3) {
-      bytes[i / 3] = parseInt(clean.slice(i, i + 3), 10);
+    const clean = codeStr.trim().replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    if (!clean) throw new Error('الكود فارغ');
+    const pad = clean.length % 4 === 0 ? '' : '='.repeat(4 - (clean.length % 4));
+    const bin = atob(clean + pad);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
     }
     const jsonStr = new TextDecoder().decode(bytes);
     return JSON.parse(jsonStr);
@@ -477,7 +545,27 @@
         }
       }
       connection.addEventListener('icegatheringstatechange', checkState);
-      setTimeout(resolve, 2500);
+      setTimeout(resolve, 2200);
+    });
+  }
+
+  async function waitForBufferDrain(channel, maxBuffered = 8 * 1024 * 1024) {
+    if (channel.bufferedAmount <= maxBuffered) return;
+    channel.bufferedAmountLowThreshold = Math.floor(maxBuffered / 2);
+    await new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        channel.removeEventListener('bufferedamountlow', onLow);
+        clearTimeout(timer);
+        resolve();
+      };
+      const onLow = () => {
+        if (channel.bufferedAmount <= channel.bufferedAmountLowThreshold) finish();
+      };
+      const timer = setTimeout(finish, 40);
+      channel.addEventListener('bufferedamountlow', onLow);
     });
   }
 
@@ -489,6 +577,7 @@
     channel.binaryType = 'arraybuffer';
 
     channel.onopen = () => {
+      keepScreenAwake();
       saveSessionState({ role: channel.label === 'senderChannel' ? 'sender' : 'receiver', connected: true });
       document.getElementById('status').innerText = 'متصل مباشرة ومشفر 🔒 جاهز للنقل';
       document.getElementById('senderBox').style.display = 'none';
@@ -524,24 +613,22 @@
         if (receivedBytes === incomingMeta.size) {
           const safeName = incomingMeta.name || 'file';
           const mimeType = incomingMeta.type || 'application/octet-stream';
+          const totalSize = incomingMeta.size || 0;
           const blob = new Blob(receivedChunks, { type: mimeType });
-
-          const MAX_PERSIST_BYTES = 120 * 1024 * 1024;
-          if (blob.size <= MAX_PERSIST_BYTES) {
-            const saved = await saveReceivedItem({ name: safeName, type: mimeType, size: blob.size, blob });
-            if (!saved) {
-              await saveReceivedItem({ name: safeName, type: mimeType, size: blob.size, blob: null });
-            }
-          } else {
-            await saveReceivedItem({ name: safeName, type: mimeType, size: blob.size, blob: null });
-          }
-
-          appendDownloadCard({ name: safeName, type: mimeType, blob }, false);
-          document.getElementById('fileName').innerHTML = `اكتمل الاستلام بدقة 100%: <span dir="ltr">${escapeHtml(safeName)}</span>`;
 
           receivedChunks = [];
           receivedBytes = 0;
           incomingMeta = null;
+
+          // حفظ في IndexedDB فقط للملفات حتى 200 MB لتفادي تعليق المتصفح بالملفات الضخمة
+          const MAX_PERSIST_BYTES = 200 * 1024 * 1024;
+          let savedId = null;
+          if (totalSize <= MAX_PERSIST_BYTES) {
+            savedId = await saveReceivedItem({ name: safeName, type: mimeType, size: totalSize, blob });
+          }
+
+          appendDownloadCard({ id: savedId, name: safeName, type: mimeType, size: totalSize, blob }, false);
+          document.getElementById('fileName').innerHTML = `اكتمل الاستلام بدقة 100%: <span dir="ltr">${escapeHtml(safeName)}</span>`;
         }
       }
     };
@@ -552,7 +639,7 @@
     saveSessionState({ role: 'sender', connected: false });
     document.getElementById('setupScreen').style.display = 'none';
     document.getElementById('senderBox').style.display = 'block';
-    document.getElementById('status').innerText = 'جاري تجهيز كود المرسل...';
+    document.getElementById('status').innerText = 'جاري تجهيز كود الإرسال...';
 
     pc = new RTCPeerConnection(rtcConfig);
     dataChannel = pc.createDataChannel('senderChannel', { ordered: true });
@@ -563,18 +650,7 @@
     await waitIceComplete(pc);
 
     document.getElementById('senderOfferCode').value = encodePayload(pc.localDescription);
-    document.getElementById('status').innerText = 'انسخ الكود وأرسله للجهاز المستلم';
-  }
-
-  async function completeSenderConnection() {
-    try {
-      const raw = document.getElementById('senderAnswerInput').value.trim();
-      const answerDesc = decodePayload(raw);
-      await pc.setRemoteDescription(new RTCSessionDescription(answerDesc));
-      document.getElementById('status').innerText = 'جاري إتمام الاتصال المباشر...';
-    } catch (e) {
-      alert('تأكد من لصق كود الرد الصحيح بالكامل');
-    }
+    document.getElementById('status').innerText = 'انسخ الكود وأرسله للجهاز الثاني';
   }
 
   async function initReceiver() {
@@ -582,7 +658,7 @@
     saveSessionState({ role: 'receiver', connected: false });
     document.getElementById('setupScreen').style.display = 'none';
     document.getElementById('receiverBox').style.display = 'block';
-    document.getElementById('status').innerText = 'الصق كود المرسل لتوليد كود الرد';
+    document.getElementById('status').innerText = 'الصق كود المرسل للاتصال المباشر';
 
     pc = new RTCPeerConnection(rtcConfig);
     pc.ondatachannel = (event) => {
@@ -591,21 +667,17 @@
     };
   }
 
-  async function createReceiverAnswer() {
+  async function connectDirectFromCode() {
     try {
       const raw = document.getElementById('receiverOfferInput').value.trim();
       const offerDesc = decodePayload(raw);
       await pc.setRemoteDescription(new RTCSessionDescription(offerDesc));
-
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
       await waitIceComplete(pc);
-
-      document.getElementById('receiverAnswerCode').value = encodePayload(pc.localDescription);
-      document.getElementById('answerOutputWrap').style.display = 'block';
-      document.getElementById('status').innerText = 'انسخ كود الرد وأرسله للجهاز المرسل';
+      document.getElementById('status').innerText = 'جاري إتمام الاتصال المباشر...';
     } catch (e) {
-      alert('تأكد من لصق كود المرسل الصحيح بالكامل');
+      alert('تأكد من لصق الكود الصحيح بالكامل');
     }
   }
 
@@ -621,38 +693,54 @@
       return;
     }
 
+    await keepScreenAwake();
+    const sendBtn = document.getElementById('sendBtn');
+    sendBtn.disabled = true;
     document.getElementById('transferPanel').style.display = 'block';
-    const chunkSize = 16384;
 
-    for (const file of files) {
-      dataChannel.send(JSON.stringify({
-        name: file.name,
-        size: file.size,
-        type: file.type
-      }));
+    // حجم جزء 256 KB لسرعة أعلى في الفيديوهات الكبيرة
+    const chunkSize = 262144;
 
-      document.getElementById('fileName').innerHTML = `جاري الإرسال: <span dir="ltr">${escapeHtml(file.name)}</span>`;
-      document.getElementById('progressBar').value = 0;
-      document.getElementById('progressText').innerText = formatProgress(0, file.size, 0);
-      let offset = 0;
-
-      while (offset < file.size) {
-        if (dataChannel.bufferedAmount > 1024 * 1024) {
-          await new Promise((r) => setTimeout(r, 40));
-          continue;
+    try {
+      for (const file of files) {
+        if (dataChannel.readyState !== 'open') {
+          throw new Error('انقطع الاتصال أثناء النقل');
         }
-        const slice = file.slice(offset, offset + chunkSize);
-        const buffer = await slice.arrayBuffer();
-        dataChannel.send(buffer);
-        offset += buffer.byteLength;
 
-        const pct = Math.min(100, Math.round((offset / file.size) * 100));
-        document.getElementById('progressBar').value = pct;
-        document.getElementById('progressText').innerText = formatProgress(offset, file.size, pct);
+        dataChannel.send(JSON.stringify({
+          name: file.name,
+          size: file.size,
+          type: file.type
+        }));
+
+        document.getElementById('fileName').innerHTML = `جاري الإرسال: <span dir="ltr">${escapeHtml(file.name)}</span>`;
+        document.getElementById('progressBar').value = 0;
+        document.getElementById('progressText').innerText = formatProgress(0, file.size, 0);
+        let offset = 0;
+
+        while (offset < file.size) {
+          if (dataChannel.readyState !== 'open') {
+            throw new Error('انقطع الاتصال أثناء النقل');
+          }
+          await waitForBufferDrain(dataChannel, 8 * 1024 * 1024);
+          const slice = file.slice(offset, offset + chunkSize);
+          const buffer = await slice.arrayBuffer();
+          dataChannel.send(buffer);
+          offset += buffer.byteLength;
+
+          const pct = Math.min(100, Math.round((offset / file.size) * 100));
+          document.getElementById('progressBar').value = pct;
+          document.getElementById('progressText').innerText = formatProgress(offset, file.size, pct);
+        }
       }
-    }
 
-    document.getElementById('fileName').innerText = 'تم إرسال جميع الملفات بنجاح وبالدقة الأصلية!';
+      document.getElementById('fileName').innerText = 'تم إرسال جميع الملفات بنجاح وبالدقة الأصلية!';
+    } catch (err) {
+      document.getElementById('fileName').innerText = 'توقف النقل بسبب انقطاع الاتصال؛ أعد الربط ثم جرّب مجدداً.';
+      document.getElementById('repairBtn').style.display = 'block';
+    } finally {
+      sendBtn.disabled = false;
+    }
   }
 
   let isRestoring = false;
@@ -671,6 +759,7 @@
           appendDownloadCard(item, true);
         }
       }
+      syncListActionsVisibility();
 
       const state = getSessionState();
       if (state && state.role) {
