@@ -458,8 +458,26 @@
   let isTransferring = false;
   let pausedTransfer = null;
   let transferIntegrityError = false;
+  let integrityPeerSupport = null;
+  let integritySupportResolver = null;
   let connectionTypeDetection = null;
   let currentFilter = 'all';
+
+  function waitForIntegritySupport() {
+    if (integrityPeerSupport !== null) {
+      return Promise.resolve(integrityPeerSupport);
+    }
+    return new Promise((resolve) => {
+      let timeout;
+      integritySupportResolver = (supported) => {
+        clearTimeout(timeout);
+        integrityPeerSupport = supported;
+        integritySupportResolver = null;
+        resolve(supported);
+      };
+      timeout = setTimeout(() => integritySupportResolver?.(false), 800);
+    });
+  }
 
   function openFilesDB() {
     if (dbPromise) return dbPromise;
@@ -622,6 +640,8 @@
     isTransferring = false;
     pausedTransfer = null;
     connectionTypeDetection = null;
+    if (integritySupportResolver) integritySupportResolver(false);
+    integrityPeerSupport = null;
     document.getElementById('connectionType').style.display = 'none';
     document.getElementById('resumeTransferBtn').style.display = 'none';
     document.getElementById('cancelTransferBtn').style.display = 'none';
@@ -1041,6 +1061,11 @@
             document.getElementById('fileName').innerText = 'تم إيقاف النقل مؤقتاً من جهاز الإرسال.';
             return;
           }
+          if (msg.type === 'integrity_supported') {
+            integrityPeerSupport = true;
+            if (integritySupportResolver) integritySupportResolver(true);
+            return;
+          }
           if (msg.type === 'integrity_error') {
             transferIntegrityError = true;
             cancelTransferRequested = true;
@@ -1061,6 +1086,12 @@
             expectedChunk = msg;
             return;
           }
+          if (typeof msg.name !== 'string' ||
+              !Number.isSafeInteger(msg.size) ||
+              msg.size < 0) {
+            failIncomingIntegrity('بيانات الملف غير صالحة؛ حدّث الصفحة على الجهازين ثم أعد المحاولة.');
+            return;
+          }
 
           const resumeOffset = Number.isFinite(msg.offset) ? msg.offset : 0;
           if (!incomingMeta ||
@@ -1078,6 +1109,9 @@
             receivedBytes = Math.min(resumeOffset, msg.size);
           }
           expectedChunk = null;
+          if (msg.integrity === CHUNK_INTEGRITY_SCHEME && channel.readyState === 'open') {
+            try { channel.send(JSON.stringify({ type: 'integrity_supported' })); } catch (_) {}
+          }
           document.getElementById('transferPanel').style.display = 'block';
           document.getElementById('fileName').innerHTML = `جاري الاستلام: <span dir="ltr">${escapeHtml(incomingMeta.name)}</span>`;
           const resumePercent = incomingMeta.size > 0
@@ -1364,16 +1398,24 @@
         queueStates[i] = 'جاري النقل';
         renderQueuePreview(queueStates);
         let offset = i === transfer.fileIndex ? transfer.offset : 0;
-        const metadataForOffset = (currentOffset) => JSON.stringify({
+        let useIntegrity = integrityPeerSupport !== false;
+        const metadataForOffset = (currentOffset, includeIntegrity = useIntegrity) => JSON.stringify({
           name: file.name,
           size: file.size,
           type: file.type,
           offset: currentOffset,
-          integrity: CHUNK_INTEGRITY_SCHEME
+          ...(includeIntegrity ? { integrity: CHUNK_INTEGRITY_SCHEME } : {})
         });
 
         const metadataSent = await sendWithTransferRetry(metadataForOffset(offset));
         if (!metadataSent) break;
+        if (integrityPeerSupport === null) {
+          useIntegrity = await waitForIntegritySupport();
+          if (!useIntegrity) {
+            const compatibleMetadataSent = await sendWithTransferRetry(metadataForOffset(offset, false));
+            if (!compatibleMetadataSent) break;
+          }
+        }
 
         document.getElementById('fileName').innerHTML = `جاري الإرسال: <span dir="ltr">${escapeHtml(file.name)}</span>`;
         const initialPercent = file.size > 0
@@ -1397,20 +1439,23 @@
           const slice = file.slice(offset, offset + chunkSize);
           const buffer = await slice.arrayBuffer();
           await new Promise((resolve) => setTimeout(resolve, 0));
-          const chunkHash = bytesToHex(await crypto.subtle.digest('SHA-256', buffer));
-          const chunkMetadata = JSON.stringify({
-            type: 'file_chunk',
-            offset,
-            length: buffer.byteLength,
-            hash: chunkHash
-          });
-          const chunkMetadataSent = await sendWithTransferRetry(chunkMetadata, () => {
-            dataChannel.send(metadataForOffset(offset));
-          });
-          if (!chunkMetadataSent) break;
+          let chunkMetadata = null;
+          if (useIntegrity) {
+            const chunkHash = bytesToHex(await crypto.subtle.digest('SHA-256', buffer));
+            chunkMetadata = JSON.stringify({
+              type: 'file_chunk',
+              offset,
+              length: buffer.byteLength,
+              hash: chunkHash
+            });
+            const chunkMetadataSent = await sendWithTransferRetry(chunkMetadata, () => {
+              dataChannel.send(metadataForOffset(offset));
+            });
+            if (!chunkMetadataSent) break;
+          }
           const chunkSent = await sendWithTransferRetry(buffer, () => {
             dataChannel.send(metadataForOffset(offset));
-            dataChannel.send(chunkMetadata);
+            if (chunkMetadata) dataChannel.send(chunkMetadata);
           });
           if (!chunkSent) break;
           offset += buffer.byteLength;
@@ -1446,7 +1491,9 @@
         resumeBtn.style.display = 'block';
       } else {
         pausedTransfer = null;
-        document.getElementById('fileName').innerText = 'تم إرسال جميع الملفات بنجاح وبالدقة الأصلية!';
+        document.getElementById('fileName').innerText = integrityPeerSupport === false
+          ? 'تم الإرسال، لكن الجهاز الآخر لا يدعم التحقق من السلامة؛ حدّث الصفحة على الجهازين لتفعيل الميزة.'
+          : 'تم إرسال جميع الملفات بنجاح وبالدقة الأصلية!';
       }
     } catch (err) {
       document.getElementById('fileName').innerText = 'توقف النقل بسبب انقطاع الاتصال؛ أعد الربط ثم جرّب مجدداً.';
