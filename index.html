@@ -212,6 +212,14 @@
       background: #050a12;
       margin-bottom: 8px;
     }
+    .preview-video {
+      display: block;
+      width: 100%;
+      max-height: 320px;
+      border-radius: 12px;
+      background: #000;
+      margin-bottom: 10px;
+    }
     .download-item {
       display: block;
       background: rgba(40, 183, 166, 0.12);
@@ -422,7 +430,9 @@
         }
       });
     }
-    document.getElementById('downloads').innerHTML = '';
+    const downloads = document.getElementById('downloads');
+    downloads.querySelectorAll('.download-card').forEach(releaseCardObjectURL);
+    downloads.innerHTML = '';
     syncListActionsVisibility();
   }
 
@@ -544,22 +554,46 @@
     return `${formatSize(currentBytes)} / ${formatSize(totalBytes)} (${pct}%)`;
   }
 
+  function releaseCardObjectURL(card) {
+    if (card.objectUrl) {
+      URL.revokeObjectURL(card.objectUrl);
+      card.objectUrl = null;
+    }
+  }
+
   function appendDownloadCard(item, isAfterReload) {
     const safeName = item.name || 'file';
     const card = document.createElement('div');
     card.className = 'download-card';
 
-    if (item.blob && isImageFile(safeName, item.type)) {
-      const img = document.createElement('img');
-      img.className = 'preview-img';
-      img.src = URL.createObjectURL(item.blob);
-      img.alt = safeName;
-      img.loading = 'lazy';
-      card.appendChild(img);
-    }
-
     if (item.blob) {
       const url = URL.createObjectURL(item.blob);
+      card.objectUrl = url;
+      if (isImageFile(safeName, item.type)) {
+        const img = document.createElement('img');
+        img.className = 'preview-img';
+        img.src = url;
+        img.alt = safeName;
+        img.loading = 'lazy';
+        card.appendChild(img);
+      } else if (isVideoFile(safeName, item.type)) {
+        const video = document.createElement('video');
+        video.className = 'preview-video';
+        video.src = url;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        video.setAttribute('aria-label', `معاينة الفيديو: ${safeName}`);
+        const previewNote = document.createElement('div');
+        previewNote.className = 'note-muted';
+        previewNote.innerText = 'شغّل الفيديو هنا لمعاينته قبل حفظه.';
+        video.addEventListener('error', () => {
+          previewNote.innerText = 'تعذرت معاينة هذا التنسيق في المتصفح؛ يمكنك حفظ الملف الأصلي.';
+        });
+        card.appendChild(video);
+        card.appendChild(previewNote);
+      }
+
       const link = document.createElement('a');
       link.href = url;
       link.download = safeName;
@@ -587,6 +621,7 @@
     delBtn.innerText = '🗑️ إزالة من القائمة';
     delBtn.onclick = async () => {
       if (item.id) await deleteReceivedItem(item.id);
+      releaseCardObjectURL(card);
       card.remove();
       syncListActionsVisibility();
     };
