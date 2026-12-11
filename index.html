@@ -1043,42 +1043,123 @@
     return Uint8Array.from(binary, (char) => char.charCodeAt(0));
   }
 
-  async function encodeQrPayload(description) {
-    const json = JSON.stringify(description);
-    if (typeof CompressionStream === 'function') {
-      const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate'));
-      const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
-      const compact = `P2PQR1:${bytesToBase64Url(compressed)}`;
-      if (compact.length < encodePayload(description).length) return compact;
+  function compactDescription(description) {
+    const lines = (description.sdp || '').split(/\r?\n/);
+    const firstCandidateIndex = lines.findIndex((line) => line.startsWith('a=candidate:'));
+    const candidateLines = [];
+    for (const line of lines) {
+      if (!line.startsWith('a=candidate:')) {
+        continue;
+      }
+      const fields = line.split(' ');
+      const typeIndex = fields.indexOf('typ');
+      const type = typeIndex >= 0 ? fields[typeIndex + 1] : '';
+      const address = fields[4] || '';
+      const family = address.includes(':') ? 'v6' : 'v4';
+      const priority = Number(fields[3]) || 0;
+      candidateLines.push({
+        line: fields.slice(0, 8).join(' '),
+        type,
+        family,
+        component: fields[1],
+        priority
+      });
     }
-    return encodePayload(description);
+
+    const selected = new Map();
+    for (const candidate of candidateLines) {
+      if (!['host', 'srflx', 'relay'].includes(candidate.type)) continue;
+      const key = `${candidate.component}:${candidate.family}:${candidate.type}`;
+      const previous = selected.get(key);
+      if (!previous || candidate.priority > previous.priority) {
+        selected.set(key, candidate);
+      }
+    }
+    const compactLines = lines.filter((line) => !line.startsWith('a=candidate:'));
+    if (firstCandidateIndex >= 0) {
+      const insertionIndex = lines
+        .slice(0, firstCandidateIndex)
+        .filter((line) => !line.startsWith('a=candidate:')).length;
+      compactLines.splice(insertionIndex, 0, ...Array.from(selected.values(), (item) => item.line));
+    }
+    const compactSdp = compactLines.join('\r\n');
+    return { type: description.type, sdp: compactSdp };
+  }
+
+  async function encodeQrPayload(description) {
+    const json = JSON.stringify(compactDescription(description));
+    if (typeof CompressionStream === 'function') {
+      try {
+        const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate'));
+        const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+        return `P2PQR2:${bytesToBase64Url(compressed)}`;
+      } catch (_) {}
+    }
+    return `P2PQR2U:${bytesToBase64Url(new TextEncoder().encode(json))}`;
   }
 
   async function decodeQrPayload(value) {
-    const compactPrefix = 'P2PQR1:';
+    const compactPrefixV2 = 'P2PQR2:';
+    const uncompressedPrefixV2 = 'P2PQR2U:';
+    const compactPrefixV1 = 'P2PQR1:';
     const clean = value.trim();
-    if (!clean.startsWith(compactPrefix)) return decodePayload(clean);
+    if (clean.startsWith(compactPrefixV2)) {
+      if (typeof DecompressionStream !== 'function') {
+        throw new Error('هذا المتصفح لا يدعم فك QR؛ استخدم الكود اليدوي بدلاً منه.');
+      }
+      const compressed = base64UrlToBytes(clean.slice(compactPrefixV2.length));
+      const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate'));
+      return JSON.parse(await new Response(stream).text());
+    }
+    if (clean.startsWith(uncompressedPrefixV2)) {
+      const bytes = base64UrlToBytes(clean.slice(uncompressedPrefixV2.length));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+    if (!clean.startsWith(compactPrefixV1)) return decodePayload(clean);
     if (typeof DecompressionStream !== 'function') {
       throw new Error('هذا المتصفح لا يدعم فك QR؛ استخدم الكود اليدوي بدلاً منه.');
     }
-    const compressed = base64UrlToBytes(clean.slice(compactPrefix.length));
+    const compressed = base64UrlToBytes(clean.slice(compactPrefixV1.length));
     const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate'));
     const json = await new Response(stream).text();
     return JSON.parse(json);
   }
 
   async function renderQrCode(elementId, description) {
-    const qrCodeClass = await loadQrLibrary('vendor/qrcode.min.js', 'QRCode', 'qrGeneratorPromise');
+    const qrCodeFactory = await loadQrLibrary('vendor/qrcode-generator.js', 'qrcode', 'qrGeneratorPromise');
     const container = document.getElementById(elementId);
     container.replaceChildren();
-    new qrCodeClass(container, {
-      text: await encodeQrPayload(description),
-      width: 420,
-      height: 420,
-      colorDark: '#07111f',
-      colorLight: '#ffffff',
-      correctLevel: qrCodeClass.CorrectLevel.L
-    });
+    const payload = await encodeQrPayload(description);
+    const qr = qrCodeFactory(0, 'M');
+    qr.addData(payload, 'Byte');
+    qr.make();
+
+    const modules = qr.getModuleCount();
+    const quietZone = 4;
+    const canvasSize = 840;
+    const cellSize = canvasSize / (modules + quietZone * 2);
+    const canvas = document.createElement('canvas');
+    canvas.className = 'qr-image';
+    canvas.width = canvasSize;
+    canvas.height = canvasSize;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'رمز QR للاتصال');
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvasSize, canvasSize);
+    context.fillStyle = '#07111f';
+    for (let row = 0; row < modules; row++) {
+      for (let column = 0; column < modules; column++) {
+        if (qr.isDark(row, column)) {
+          const x = Math.round((column + quietZone) * cellSize);
+          const y = Math.round((row + quietZone) * cellSize);
+          const right = Math.round((column + quietZone + 1) * cellSize);
+          const bottom = Math.round((row + quietZone + 1) * cellSize);
+          context.fillRect(x, y, right - x, bottom - y);
+        }
+      }
+    }
+    container.appendChild(canvas);
   }
 
   async function startQrScanner(kind) {
@@ -1191,11 +1272,33 @@
     qrScanner = new Html5Qrcode('qrReader', { verbose: false });
     await qrScanner.start(
       { facingMode: 'environment' },
-      { fps: 30, disableFlip: true, formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE] },
+      { fps: 12, disableFlip: true, formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE] },
       async (decodedText) => handleDecodedQr(kind, decodedText),
       () => {}
     );
-    status.innerText = 'الماسح البديل مفعل؛ قرّب الكاميرا من الرمز.';
+    try {
+      await qrScanner.applyVideoConstraints({
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+        frameRate: { ideal: 30 }
+      });
+    } catch (_) {}
+    try {
+      const capabilities = qrScanner.getRunningTrackCameraCapabilities();
+      if (capabilities.focusMode?.includes('continuous')) {
+        await qrScanner.applyVideoConstraints({ focusMode: 'continuous' });
+      }
+      if (capabilities.zoom) {
+        const zoomControl = document.getElementById('qrZoomControl');
+        const zoomInput = document.getElementById('qrZoom');
+        zoomInput.min = capabilities.zoom.min;
+        zoomInput.max = Math.min(capabilities.zoom.max, 4);
+        zoomInput.step = Math.max((Number(zoomInput.max) - Number(zoomInput.min)) / 30, 0.1);
+        zoomInput.value = capabilities.zoom.min;
+        zoomControl.style.display = 'flex';
+      }
+    } catch (_) {}
+    status.innerText = 'الماسح البديل مفعل؛ وجّه الكاميرا إلى الرمز وسيُقرأ تلقائيًا.';
   }
 
   async function setQrZoom(value) {
