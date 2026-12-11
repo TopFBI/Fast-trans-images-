@@ -266,17 +266,22 @@
 
   <!-- شاشة البداية -->
   <div id="setupScreen">
-    <button onclick="initSender()">📤 إرسال من هذا الجهاز (كود واحد)</button>
-    <button class="btn-green" onclick="initReceiver()">📥 استلام على هذا الجهاز (لصق كود)</button>
+    <button onclick="initSender()">📤 إرسال من هذا الجهاز</button>
+    <button class="btn-green" onclick="initReceiver()">📥 استلام على هذا الجهاز</button>
   </div>
 
   <!-- المرسل -->
   <div id="senderBox" style="display:none;">
     <div class="step-box">
-      <div class="step-title">انسخ هذا الكود المضغوط وأرسله للجهاز الثاني مرة واحدة:</div>
+      <div class="step-title">١. انسخ كود العرض وأرسله إلى جهاز الاستلام:</div>
       <textarea id="senderOfferCode" readonly placeholder="جاري تجهيز الكود..."></textarea>
       <button class="btn-dark" onclick="copyText('senderOfferCode')">📋 نسخ الكود</button>
-      <div class="hint">أبقِ الشاشة مفتوحة أثناء نقل الفيديوهات الكبيرة لضمان عدم انقطاع الاتصال.</div>
+      <div class="hint">لإتمام الاتصال، سيعيد لك جهاز الاستلام كود إجابة. أبقِ الصفحة مفتوحة على الجهازين.</div>
+    </div>
+    <div class="step-box">
+      <div class="step-title">٢. الصق كود الإجابة الذي وصلك من جهاز الاستلام:</div>
+      <textarea id="senderAnswerInput" placeholder="الصق كود الإجابة هنا..."></textarea>
+      <button id="completeSenderBtn" onclick="completeSenderConnection()">🔗 إكمال الاتصال</button>
     </div>
     <button class="btn-warn" onclick="resetSession()">🔄 إلغاء / بدء من جديد</button>
   </div>
@@ -284,9 +289,14 @@
   <!-- المستلم -->
   <div id="receiverBox" style="display:none;">
     <div class="step-box">
-      <div class="step-title">الصق كود المرسل هنا واضغط اتصال فوري:</div>
+      <div class="step-title">١. الصق كود العرض الذي وصلك من جهاز الإرسال:</div>
       <textarea id="receiverOfferInput" placeholder="الصق الكود هنا..."></textarea>
-      <button class="btn-green" onclick="connectDirectFromCode()">⚡ اتصال فوري</button>
+      <button id="connectReceiverBtn" class="btn-green" onclick="connectDirectFromCode()">⚡ إنشاء كود الإجابة</button>
+    </div>
+    <div id="receiverAnswerBox" class="step-box" style="display:none;">
+      <div class="step-title">٢. أرسل كود الإجابة إلى جهاز الإرسال لإكمال الاتصال:</div>
+      <textarea id="receiverAnswerCode" readonly placeholder="جاري تجهيز كود الإجابة..."></textarea>
+      <button class="btn-dark" onclick="copyText('receiverAnswerCode')">📋 نسخ كود الإجابة</button>
     </div>
     <button class="btn-warn" onclick="resetSession()">🔄 إلغاء / بدء من جديد</button>
   </div>
@@ -496,7 +506,12 @@
     document.getElementById('receiverBox').style.display = 'none';
     document.getElementById('sendPanel').style.display = 'none';
     document.getElementById('senderOfferCode').value = '';
+    document.getElementById('senderAnswerInput').value = '';
     document.getElementById('receiverOfferInput').value = '';
+    document.getElementById('receiverAnswerCode').value = '';
+    document.getElementById('receiverAnswerBox').style.display = 'none';
+    document.getElementById('connectReceiverBtn').disabled = false;
+    document.getElementById('completeSenderBtn').disabled = false;
     document.getElementById('setupScreen').style.display = 'block';
     document.getElementById('status').innerText = 'اختر وضع الجهاز لبدء الربط المباشر';
   }
@@ -623,19 +638,35 @@
   }
 
   function waitIceComplete(connection) {
-    return new Promise((resolve) => {
-      if (connection.iceGatheringState === 'complete') {
+    return new Promise((resolve, reject) => {
+      const finishWithCandidates = () => {
+        const sdp = connection.localDescription?.sdp || '';
+        if (!sdp.includes('a=candidate:')) {
+          reject(new Error('لم يتم العثور على مسار اتصال. تحقق من الإنترنت أو جرّب شبكة أخرى؛ قد تحتاج الشبكة المقيدة إلى خادم TURN.'));
+          return;
+        }
         resolve();
+      };
+      if (connection.iceGatheringState === 'complete') {
+        finishWithCandidates();
         return;
       }
+      const finish = () => {
+        connection.removeEventListener('icegatheringstatechange', checkState);
+        clearTimeout(timer);
+      };
       function checkState() {
         if (connection.iceGatheringState === 'complete') {
-          connection.removeEventListener('icegatheringstatechange', checkState);
-          resolve();
+          finish();
+          finishWithCandidates();
         }
       }
       connection.addEventListener('icegatheringstatechange', checkState);
-      setTimeout(resolve, 2200);
+      const timer = setTimeout(() => {
+        finish();
+        reject(new Error('انتهت مهلة تجهيز الاتصال؛ تحقق من الشبكة وحاول مجدداً'));
+      }, 30000);
+      checkState();
     });
   }
 
@@ -724,23 +755,42 @@
     };
   }
 
+  function watchPeerConnection(connection) {
+    connection.onconnectionstatechange = () => {
+      if (connection.connectionState === 'failed') {
+        document.getElementById('status').innerText =
+          'تعذر الاتصال بين الشبكتين. جرّب شبكة أخرى؛ قد تحتاج الشبكة المقيدة إلى خادم TURN.';
+        document.getElementById('repairBtn').style.display = 'block';
+      } else if (connection.connectionState === 'disconnected') {
+        document.getElementById('status').innerText =
+          'انقطع الاتصال مؤقتاً؛ جارٍ انتظار عودة الشبكة...';
+      }
+    };
+  }
+
   async function initSender() {
-    keepScreenAwake();
-    saveSessionState({ role: 'sender', connected: false });
-    document.getElementById('setupScreen').style.display = 'none';
-    document.getElementById('senderBox').style.display = 'block';
-    document.getElementById('status').innerText = 'جاري تجهيز كود الإرسال...';
+    try {
+      keepScreenAwake();
+      saveSessionState({ role: 'sender', connected: false });
+      document.getElementById('setupScreen').style.display = 'none';
+      document.getElementById('senderBox').style.display = 'block';
+      document.getElementById('status').innerText = 'جاري تجهيز كود الإرسال...';
 
-    pc = new RTCPeerConnection(rtcConfig);
-    dataChannel = pc.createDataChannel('senderChannel', { ordered: true });
-    bindChannel(dataChannel);
+      pc = new RTCPeerConnection(rtcConfig);
+      watchPeerConnection(pc);
+      dataChannel = pc.createDataChannel('senderChannel', { ordered: true });
+      bindChannel(dataChannel);
 
-    const offer = await pc.createOffer();
-    await pc.setLocalDescription(offer);
-    await waitIceComplete(pc);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await waitIceComplete(pc);
 
-    document.getElementById('senderOfferCode').value = encodePayload(pc.localDescription);
-    document.getElementById('status').innerText = 'انسخ الكود وأرسله للجهاز الثاني';
+      document.getElementById('senderOfferCode').value = encodePayload(pc.localDescription);
+      document.getElementById('status').innerText = 'أرسل كود العرض للمستلم، ثم الصق كود إجابته هنا';
+    } catch (error) {
+      document.getElementById('status').innerText = error.message || 'تعذر تجهيز كود الاتصال';
+      document.getElementById('repairBtn').style.display = 'block';
+    }
   }
 
   async function initReceiver() {
@@ -751,6 +801,7 @@
     document.getElementById('status').innerText = 'الصق كود المرسل للاتصال المباشر';
 
     pc = new RTCPeerConnection(rtcConfig);
+    watchPeerConnection(pc);
     pc.ondatachannel = (event) => {
       dataChannel = event.channel;
       bindChannel(dataChannel);
@@ -758,16 +809,39 @@
   }
 
   async function connectDirectFromCode() {
+    const connectButton = document.getElementById('connectReceiverBtn');
+    connectButton.disabled = true;
     try {
       const raw = document.getElementById('receiverOfferInput').value.trim();
       const offerDesc = decodePayload(raw);
+      if (offerDesc.type !== 'offer') {
+        throw new Error('هذا ليس كود عرض صالحاً');
+      }
       await pc.setRemoteDescription(new RTCSessionDescription(offerDesc));
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
       await waitIceComplete(pc);
-      document.getElementById('status').innerText = 'جاري إتمام الاتصال المباشر...';
-    } catch (e) {
-      alert('تأكد من لصق الكود الصحيح بالكامل');
+      document.getElementById('receiverAnswerCode').value = encodePayload(pc.localDescription);
+      document.getElementById('receiverAnswerBox').style.display = 'block';
+      document.getElementById('status').innerText = 'أرسل كود الإجابة للمرسل لإكمال الاتصال';
+    } catch (error) {
+      connectButton.disabled = false;
+      document.getElementById('status').innerText = error.message || 'تعذر إنشاء كود الإجابة';
+    }
+  }
+
+  async function completeSenderConnection() {
+    const answerInput = document.getElementById('senderAnswerInput');
+    try {
+      const answerDesc = decodePayload(answerInput.value);
+      if (answerDesc.type !== 'answer') {
+        throw new Error('هذا ليس كود إجابة صالحاً');
+      }
+      await pc.setRemoteDescription(new RTCSessionDescription(answerDesc));
+      document.getElementById('completeSenderBtn').disabled = true;
+      document.getElementById('status').innerText = 'تم استلام الإجابة؛ جارٍ إتمام الاتصال المباشر...';
+    } catch (error) {
+      document.getElementById('status').innerText = error.message || 'تعذر إكمال الاتصال؛ تحقق من كود الإجابة';
     }
   }
 
