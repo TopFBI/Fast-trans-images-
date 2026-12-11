@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>نقل مباشر وآمن • أندرويد ⇄ آيفون</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      margin: 0;
+      padding: 16px;
+      text-align: center;
+    }
+    .card {
+      max-width: 460px;
+      margin: 18px auto;
+      background: #131c2e;
+      padding: 22px;
+      border-radius: 20px;
+      border: 1px solid #1e293b;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      display: inline-block;
+      background: #1e293b;
+      color: #38bdf8;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    h2 {
+      margin: 4px 0 10px;
+      font-size: 22px;
+      color: #f8fafc;
+    }
+    p {
+      line-height: 1.5;
+    }
+    button, textarea, input[type="file"] {
+      width: 100%;
+      padding: 14px;
+      margin: 8px 0;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    button:disabled {
+      background: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+    .btn-green {
+      background: #059669;
+    }
+    .btn-dark {
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    textarea {
+      background: #090d16;
+      color: #38bdf8;
+      border: 1px solid #26354d;
+      min-height: 95px;
+      font-family: monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+    input[type="file"] {
+      background: #090d16;
+      color: #cbd5e1;
+      border: 1px dashed #334155;
+    }
+    progress {
+      width: 100%;
+      height: 12px;
+      margin-top: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .download-item {
+      display: block;
+      background: #064e3b;
+      color: #6ee7b7;
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 10px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .hint {
+      font-size: 12px;
+      color: #94a3b8;
+      margin: 6px 0 12px;
+    }
+    .step-box {
+      background: #0d1524;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid #1e293b;
+      margin-top: 12px;
+      text-align: right;
+    }
+    .step-title {
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <span class="badge">WebRTC المباشر • تشفير E2EE • بدون سيرفر وسيط</span>
+  <h2>نقل فائق الدقة بدون ضغط</h2>
+  <p id="status" style="color:#cbd5e1;">اختر وضع الجهاز لبدء الربط المباشر</p>
+
+  <!-- شاشة البداية -->
+  <div id="setupScreen">
+    <button onclick="initSender()">📤 إرسال من هذا الجهاز (توليد كود)</button>
+    <button class="btn-green" onclick="initReceiver()">📥 استلام على هذا الجهاز (إدخال كود)</button>
+  </div>
+
+  <!-- خطوات المرسل -->
+  <div id="senderBox" style="display:none;">
+    <div class="step-box">
+      <div class="step-title">1. انسخ كود المرسل وأرسله للجهاز المستلم:</div>
+      <textarea id="senderOfferCode" readonly placeholder="جاري توليد الكود..."></textarea>
+      <button class="btn-dark" onclick="copyText('senderOfferCode')">📋 نسخ كود المرسل</button>
+    </div>
+
+    <div class="step-box">
+      <div class="step-title">2. الصق كود الرد القادم من الجهاز المستلم هنا:</div>
+      <textarea id="senderAnswerInput" placeholder="الصق كود الرد هنا..."></textarea>
+      <button class="btn-green" onclick="completeSenderConnection()">🔗 إتمام الربط المباشر</button>
+    </div>
+  </div>
+
+  <!-- خطوات المستلم -->
+  <div id="receiverBox" style="display:none;">
+    <div class="step-box">
+      <div class="step-title">1. الصق كود المرسل هنا:</div>
+      <textarea id="receiverOfferInput" placeholder="الصق كود المرسل هنا..."></textarea>
+      <button onclick="createReceiverAnswer()">⚡ توليد كود الرد</button>
+    </div>
+
+    <div class="step-box" id="answerOutputWrap" style="display:none;">
+      <div class="step-title">2. أعد إرسال كود الرد هذا إلى الجهاز المرسل:</div>
+      <textarea id="receiverAnswerCode" readonly></textarea>
+      <button class="btn-dark" onclick="copyText('receiverAnswerCode')">📋 نسخ كود الرد</button>
+    </div>
+  </div>
+
+  <!-- لوحة إرسال الملفات بعد نجاح الربط -->
+  <div id="sendPanel" style="display:none; margin-top:14px;">
+    <div class="step-box">
+      <div class="step-title">اختر الصور أو الفيديوهات الأصلية:</div>
+      <input type="file" id="fileInput" multiple>
+      <div class="hint">
+        في الآيفون اختر <b>"اختيار ملف / Choose File"</b> وفي الأندرويد اختر <b>"تصفح / Files"</b> لضمان بقاء الدقة الأصلية 100% دون ضغط.
+      </div>
+      <button id="sendBtn" onclick="sendFiles()">🚀 إرسال بالدقة الأصلية</button>
+    </div>
+  </div>
+
+  <!-- لوحة تقدم النقل والاستلام -->
+  <div id="transferPanel" style="display:none; margin-top:14px;">
+    <div class="step-box">
+      <p id="fileName" style="margin:0; font-weight:700; color:#38bdf8;">بانتظار بدء النقل...</p>
+      <progress id="progressBar" value="0" max="100"></progress>
+      <p id="progressText" style="margin:6px 0 0; font-size:13px; color:#94a3b8;">0%</p>
+      <div id="downloads"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const rtcConfig = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' }
+    ]
+  };
+
+  let pc = null;
+  let dataChannel = null;
+  let wakeLock = null;
+
+  // تحويل كائن الربط إلى كود أرقام ليظهر ككود رقمي واضح
+  function encodePayload(obj) {
+    const jsonStr = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(jsonStr);
+    return Array.from(bytes, b => b.toString().padStart(3, '0')).join('');
+  }
+
+  function decodePayload(codeStr) {
+    const clean = codeStr.replace(/\D/g, '');
+    if (clean.length === 0 || clean.length % 3 !== 0) {
+      throw new Error('صيغة الكود غير صحيحة');
+    }
+    const bytes = new Uint8Array(clean.length / 3);
+    for (let i = 0; i < clean.length; i += 3) {
+      bytes[i / 3] = parseInt(clean.slice(i, i + 3), 10);
+    }
+    const jsonStr = new TextDecoder().decode(bytes);
+    return JSON.parse(jsonStr);
+  }
+
+  async function keepScreenAwake() {
+    try {
+      if ('wakeLock' in navigator) {
+        wakeLock = await navigator.wakeLock.request('screen');
+      }
+    } catch (_) {}
+  }
+
+  function copyText(elementId) {
+    const el = document.getElementById(elementId);
+    el.select();
+    el.setSelectionRange(0, 999999);
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(el.value).catch(() => {});
+    }
+    document.execCommand('copy');
+    alert('تم نسخ الكود');
+  }
+
+  function waitIceComplete(connection) {
+    return new Promise((resolve) => {
+      if (connection.iceGatheringState === 'complete') {
+        resolve();
+        return;
+      }
+      function checkState() {
+        if (connection.iceGatheringState === 'complete') {
+          connection.removeEventListener('icegatheringstatechange', checkState);
+          resolve();
+        }
+      }
+      connection.addEventListener('icegatheringstatechange', checkState);
+      setTimeout(resolve, 2500);
+    });
+  }
+
+  let incomingMeta = null;
+  let receivedChunks = [];
+  let receivedBytes = 0;
+
+  function bindChannel(channel) {
+    channel.binaryType = 'arraybuffer';
+
+    channel.onopen = () => {
+      document.getElementById('status').innerText = 'متصل مباشرة ومشفر 🔒 جاهز للنقل';
+      document.getElementById('senderBox').style.display = 'none';
+      document.getElementById('receiverBox').style.display = 'none';
+      document.getElementById('transferPanel').style.display = 'block';
+      if (channel.label === 'senderChannel') {
+        document.getElementById('sendPanel').style.display = 'block';
+      }
+    };
+
+    channel.onmessage = (event) => {
+      if (typeof event.data === 'string') {
+        incomingMeta = JSON.parse(event.data);
+        receivedChunks = [];
+        receivedBytes = 0;
+        document.getElementById('fileName').innerText = `جاري الاستلام: ${incomingMeta.name}`;
+        document.getElementById('progressBar').value = 0;
+        document.getElementById('progressText').innerText = '0%';
+      } else {
+        receivedChunks.push(event.data);
+        receivedBytes += event.data.byteLength;
+        const pct = Math.min(100, Math.round((receivedBytes / incomingMeta.size) * 100));
+        document.getElementById('progressBar').value = pct;
+        document.getElementById('progressText').innerText =
+          `${pct}% (${(receivedBytes / (1024 * 1024)).toFixed(2)} MB / ${(incomingMeta.size / (1024 * 1024)).toFixed(2)} MB)`;
+
+        if (receivedBytes === incomingMeta.size) {
+          const blob = new Blob(receivedChunks, { type: incomingMeta.type || 'application/octet-stream' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = incomingMeta.name;
+          link.className = 'download-item';
+          link.innerText = `⬇️ حفظ الملف الأصلي: ${incomingMeta.name}`;
+          document.getElementById('downloads').appendChild(link);
+          document.getElementById('fileName').innerText = `اكتمل الاستلام بدقة 100%: ${incomingMeta.name}`;
+          receivedChunks = [];
+        }
+      }
+    };
+  }
+
+  async function initSender() {
+    keepScreenAwake();
+    document.getElementById('setupScreen').style.display = 'none';
+    document.getElementById('senderBox').style.display = 'block';
+    document.getElementById('status').innerText = 'جاري تجهيز كود المرسل...';
+
+    pc = new RTCPeerConnection(rtcConfig);
+    dataChannel = pc.createDataChannel('senderChannel', { ordered: true });
+    bindChannel(dataChannel);
+
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await waitIceComplete(pc);
+
+    document.getElementById('senderOfferCode').value = encodePayload(pc.localDescription);
+    document.getElementById('status').innerText = 'انسخ الكود وأرسله للجهاز المستلم';
+  }
+
+  async function completeSenderConnection() {
+    try {
+      const raw = document.getElementById('senderAnswerInput').value.trim();
+      const answerDesc = decodePayload(raw);
+      await pc.setRemoteDescription(new RTCSessionDescription(answerDesc));
+      document.getElementById('status').innerText = 'جاري إتمام الاتصال المباشر...';
+    } catch (e) {
+      alert('تأكد من لصق كود الرد الصحيح بالكامل');
+    }
+  }
+
+  async function initReceiver() {
+    keepScreenAwake();
+    document.getElementById('setupScreen').style.display = 'none';
+    document.getElementById('receiverBox').style.display = 'block';
+    document.getElementById('status').innerText = 'الصق كود المرسل لتوليد كود الرد';
+
+    pc = new RTCPeerConnection(rtcConfig);
+    pc.ondatachannel = (event) => {
+      dataChannel = event.channel;
+      bindChannel(dataChannel);
+    };
+  }
+
+  async function createReceiverAnswer() {
+    try {
+      const raw = document.getElementById('receiverOfferInput').value.trim();
+      const offerDesc = decodePayload(raw);
+      await pc.setRemoteDescription(new RTCSessionDescription(offerDesc));
+
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      await waitIceComplete(pc);
+
+      document.getElementById('receiverAnswerCode').value = encodePayload(pc.localDescription);
+      document.getElementById('answerOutputWrap').style.display = 'block';
+      document.getElementById('status').innerText = 'انسخ كود الرد وأرسله للجهاز المرسل';
+    } catch (e) {
+      alert('تأكد من لصق كود المرسل الصحيح بالكامل');
+    }
+  }
+
+  async function sendFiles() {
+    const files = document.getElementById('fileInput').files;
+    if (!files || files.length === 0) {
+      alert('اختر ملفاً واحداً على الأقل');
+      return;
+    }
+    if (!dataChannel || dataChannel.readyState !== 'open') {
+      alert('القناة غير متصلة بعد');
+      return;
+    }
+
+    document.getElementById('transferPanel').style.display = 'block';
+    const chunkSize = 16384;
+
+    for (const file of files) {
+      dataChannel.send(JSON.stringify({
+        name: file.name,
+        size: file.size,
+        type: file.type
+      }));
+
+      document.getElementById('fileName').innerText = `جاري الإرسال: ${file.name}`;
+      let offset = 0;
+
+      while (offset < file.size) {
+        if (dataChannel.bufferedAmount > 1024 * 1024) {
+          await new Promise((r) => setTimeout(r, 40));
+          continue;
+        }
+        const slice = file.slice(offset, offset + chunkSize);
+        const buffer = await slice.arrayBuffer();
+        dataChannel.send(buffer);
+        offset += buffer.byteLength;
+
+        const pct = Math.min(100, Math.round((offset / file.size) * 100));
+        document.getElementById('progressBar').value = pct;
+        document.getElementById('progressText').innerText =
+          `${pct}% (${(offset / (1024 * 1024)).toFixed(2)} MB / ${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+      }
+    }
+
+    document.getElementById('fileName').innerText = 'تم إرسال جميع الملفات بنجاح وبالدقة الأصلية!';
+  }
+</script>
+</body>
+</html>
