@@ -22,6 +22,9 @@
     * { box-sizing: border-box; }
     body {
       min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
       background:
         radial-gradient(circle at 15% 8%, rgba(40, 183, 166, 0.12), transparent 28rem),
@@ -34,7 +37,7 @@
     }
     .card {
       max-width: 520px;
-      margin: 0 auto;
+      margin: auto auto 0;
       background: var(--surface);
       backdrop-filter: blur(18px);
       padding: 28px;
@@ -43,7 +46,7 @@
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
     }
     .copyright {
-      margin: 18px auto 0;
+      margin: 18px auto auto;
       color: var(--muted);
       font-size: 12px;
     }
