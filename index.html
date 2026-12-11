@@ -375,7 +375,7 @@
       font-size: 14px;
     }
     .qr-panel {
-      width: min(100%, 380px);
+      width: min(100%, 420px);
       display: grid;
       place-items: center;
       margin: 12px auto;
@@ -607,6 +607,10 @@
   let currentFilter = 'all';
   let qrScanner = null;
   let qrScanHandled = false;
+  let nativeQrStream = null;
+  let nativeQrVideo = null;
+  let nativeQrDetector = null;
+  let nativeQrFrame = null;
 
   function waitForIntegritySupport() {
     if (integrityPeerSupport !== null) {
@@ -1069,8 +1073,8 @@
     container.replaceChildren();
     new qrCodeClass(container, {
       text: await encodeQrPayload(description),
-      width: 360,
-      height: 360,
+      width: 420,
+      height: 420,
       colorDark: '#07111f',
       colorLight: '#ffffff',
       correctLevel: qrCodeClass.CorrectLevel.L
@@ -1086,74 +1090,122 @@
     qrScanHandled = false;
     status.innerText = 'جارٍ تشغيل الكاميرا...';
     try {
-      const Html5Qrcode = await loadQrLibrary(
-        'vendor/html5-qrcode.min.js',
-        'Html5Qrcode',
-        'qrScannerLibraryPromise'
-      );
-      qrScanner = new Html5Qrcode('qrReader', { verbose: false });
-      await qrScanner.start(
-        { facingMode: 'environment' },
-        {
-          fps: 15,
-          disableFlip: true,
-          formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE]
-        },
-        async (decodedText) => {
-          if (qrScanHandled) return;
-          qrScanHandled = true;
-          await closeQrScanner();
-          try {
-            const description = await decodeQrPayload(decodedText);
-            if (kind === 'offer') {
-              if (description.type !== 'offer') throw new Error('هذا ليس رمز اتصال صالحاً');
-              document.getElementById('receiverOfferInput').value = decodedText;
-              await connectDirectFromCode();
-            } else {
-              if (description.type !== 'answer') throw new Error('هذا ليس رمز إجابة صالحاً');
-              document.getElementById('senderAnswerInput').value = decodedText;
-              await completeSenderConnection();
-            }
-          } catch (error) {
-            document.getElementById('status').innerText = error.message || 'تعذر قراءة رمز QR';
-          }
-        },
-        () => {}
-      );
-      try {
-        await qrScanner.applyVideoConstraints({
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-          frameRate: { ideal: 30 }
-        });
-      } catch (_) {}
-      try {
-        const capabilities = qrScanner.getRunningTrackCameraCapabilities();
-        if (capabilities.focusMode?.includes('continuous')) {
-          await qrScanner.applyVideoConstraints({ focusMode: 'continuous' });
-        }
-        if (capabilities.zoom) {
-          const zoomControl = document.getElementById('qrZoomControl');
-          const zoomInput = document.getElementById('qrZoom');
-          zoomInput.min = capabilities.zoom.min;
-          zoomInput.max = Math.min(capabilities.zoom.max, 4);
-          zoomInput.step = Math.max((Number(zoomInput.max) - Number(zoomInput.min)) / 30, 0.1);
-          zoomInput.value = capabilities.zoom.min;
-          zoomControl.style.display = 'flex';
-        }
-      } catch (_) {}
-      status.innerText = 'وجّه الكاميرا إلى الرمز؛ سيُقرأ تلقائيًا. كبّر الرمز على الجهاز الآخر إذا لزم.';
+      if ('BarcodeDetector' in window) {
+        nativeQrDetector = new BarcodeDetector({ formats: ['qr_code'] });
+        await startNativeQrScanner(kind, status, reader);
+        return;
+      }
+      await startFallbackQrScanner(kind, status);
     } catch (error) {
-      status.innerText = error.name === 'NotAllowedError'
-        ? 'لم يُسمح باستخدام الكاميرا. فعّل إذن الكاميرا للمتصفح أو استخدم الإدخال اليدوي.'
-        : (error.message || 'تعذر تشغيل الكاميرا؛ استخدم الإدخال اليدوي.');
-      if (qrScanner) {
-        await closeQrScanner();
+      if (error.name === 'NotAllowedError') {
+        status.innerText = 'لم يُسمح باستخدام الكاميرا. فعّل إذن الكاميرا للمتصفح أو استخدم الإدخال اليدوي.';
+      } else if ('BarcodeDetector' in window) {
+        status.innerText = 'تعذر الماسح السريع؛ جارٍ استخدام البديل.';
+        try {
+          await startFallbackQrScanner(kind, status);
+        } catch (fallbackError) {
+          status.innerText = fallbackError.message || 'تعذر تشغيل الكاميرا؛ استخدم الإدخال اليدوي.';
+        }
+      } else {
+        status.innerText = error.message || 'تعذر تشغيل الكاميرا؛ استخدم الإدخال اليدوي.';
       }
     }
   }
 
+  async function handleDecodedQr(kind, decodedText) {
+    if (qrScanHandled) return;
+    qrScanHandled = true;
+    await closeQrScanner();
+    try {
+      const description = await decodeQrPayload(decodedText);
+      if (kind === 'offer') {
+        if (description.type !== 'offer') throw new Error('هذا ليس رمز اتصال صالحاً');
+        document.getElementById('receiverOfferInput').value = decodedText;
+        await connectDirectFromCode();
+      } else {
+        if (description.type !== 'answer') throw new Error('هذا ليس رمز إجابة صالحاً');
+        document.getElementById('senderAnswerInput').value = decodedText;
+        await completeSenderConnection();
+      }
+    } catch (error) {
+      document.getElementById('status').innerText = error.message || 'تعذر قراءة رمز QR';
+    }
+  }
+
+  async function startNativeQrScanner(kind, status, reader) {
+    nativeQrStream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+        frameRate: { ideal: 30, max: 60 }
+      }
+    });
+    nativeQrVideo = document.createElement('video');
+    nativeQrVideo.autoplay = true;
+    nativeQrVideo.muted = true;
+    nativeQrVideo.playsInline = true;
+    nativeQrVideo.srcObject = nativeQrStream;
+    reader.replaceChildren(nativeQrVideo);
+    await nativeQrVideo.play();
+
+    const track = nativeQrStream.getVideoTracks()[0];
+    try {
+      const capabilities = track.getCapabilities?.() || {};
+      if (capabilities.focusMode?.includes('continuous')) {
+        await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+      }
+      if (capabilities.zoom) {
+        const zoomControl = document.getElementById('qrZoomControl');
+        const zoomInput = document.getElementById('qrZoom');
+        zoomInput.min = String(capabilities.zoom.min);
+        zoomInput.max = String(Math.min(capabilities.zoom.max, 4));
+        zoomInput.step = String(Math.max((capabilities.zoom.max - capabilities.zoom.min) / 30, 0.1));
+        zoomInput.value = String(capabilities.zoom.min);
+        zoomControl.style.display = 'flex';
+      }
+    } catch (_) {}
+
+    status.innerText = 'الماسح السريع مفعل؛ قرّب الكاميرا من الرمز.';
+    const detectLoop = async () => {
+      if (qrScanHandled || !nativeQrVideo || !nativeQrDetector) return;
+      try {
+        const barcodes = await nativeQrDetector.detect(nativeQrVideo);
+        if (barcodes.length) {
+          await handleDecodedQr(kind, barcodes[0].rawValue);
+          return;
+        }
+      } catch (_) {}
+      nativeQrFrame = requestAnimationFrame(detectLoop);
+    };
+    nativeQrFrame = requestAnimationFrame(detectLoop);
+  }
+
+  async function startFallbackQrScanner(kind, status) {
+    const Html5Qrcode = await loadQrLibrary(
+      'vendor/html5-qrcode.min.js',
+      'Html5Qrcode',
+      'qrScannerLibraryPromise'
+    );
+    qrScanner = new Html5Qrcode('qrReader', { verbose: false });
+    await qrScanner.start(
+      { facingMode: 'environment' },
+      { fps: 30, disableFlip: true, formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE] },
+      async (decodedText) => handleDecodedQr(kind, decodedText),
+      () => {}
+    );
+    status.innerText = 'الماسح البديل مفعل؛ قرّب الكاميرا من الرمز.';
+  }
+
   async function setQrZoom(value) {
+    if (nativeQrStream) {
+      try {
+        const track = nativeQrStream.getVideoTracks()[0];
+        await track.applyConstraints({ advanced: [{ zoom: Number(value) }] });
+      } catch (_) {}
+      return;
+    }
     if (!qrScanner?.isScanning) return;
     try {
       await qrScanner.applyVideoConstraints({ zoom: Number(value) });
@@ -1166,6 +1218,18 @@
   async function closeQrScanner() {
     const scanner = qrScanner;
     qrScanner = null;
+    if (nativeQrFrame) {
+      cancelAnimationFrame(nativeQrFrame);
+      nativeQrFrame = null;
+    }
+    nativeQrDetector = null;
+    if (nativeQrStream) {
+      nativeQrStream.getTracks().forEach((track) => track.stop());
+      nativeQrStream = null;
+    }
+    nativeQrVideo = null;
+    const reader = document.getElementById('qrReader');
+    reader.replaceChildren();
     document.getElementById('qrZoomControl').style.display = 'none';
     if (scanner) {
       try {
