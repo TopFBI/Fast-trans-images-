@@ -1383,14 +1383,11 @@
   function waitIceComplete(connection) {
     return new Promise((resolve, reject) => {
       let timer;
-      let candidateTimer;
       let settled = false;
-      const startedAt = Date.now();
       const cleanup = () => {
         connection.removeEventListener('icegatheringstatechange', checkState);
         connection.removeEventListener('icecandidate', checkState);
         clearTimeout(timer);
-        clearTimeout(candidateTimer);
       };
       const finish = (error) => {
         if (settled) return;
@@ -1407,42 +1404,21 @@
           finish();
         }
       };
-      const getCandidates = () => connection.localDescription?.sdp || '';
       if (connection.iceGatheringState === 'complete') {
         finishWithCandidates();
         return;
       }
 
-      function checkState(event) {
-        const sdp = getCandidates();
-        const hasPublicCandidate = /\btyp\s+(srflx|relay)\b/.test(sdp);
-        if (event?.candidate?.candidate) {
-          if (/\btyp\s+(srflx|relay)\b/.test(event.candidate.candidate)) {
-            document.getElementById('status').innerText = 'تم العثور على مسار اتصال؛ جارٍ تجهيز الكود...';
-            clearTimeout(candidateTimer);
-            candidateTimer = setTimeout(finishWithCandidates, 350);
-            return;
-          }
-        }
-
+      function checkState() {
         if (connection.iceGatheringState === 'complete') {
           finishWithCandidates();
-        } else if (hasPublicCandidate) {
-          document.getElementById('status').innerText = 'تم العثور على مسار اتصال؛ جارٍ تجهيز الكود...';
-          clearTimeout(candidateTimer);
-          candidateTimer = setTimeout(finishWithCandidates, 350);
-        } else if (sdp.includes('a=candidate:')) {
-          const waitForPublicCandidate = Math.max(0, 2500 - (Date.now() - startedAt));
-          if (waitForPublicCandidate === 0) finishWithCandidates();
-          else if (!candidateTimer) candidateTimer = setTimeout(finishWithCandidates, waitForPublicCandidate);
-        } else {
-          document.getElementById('status').innerText = 'جارٍ البحث عن مسارات اتصال...';
         }
       }
       connection.addEventListener('icegatheringstatechange', checkState);
       connection.addEventListener('icecandidate', checkState);
-      timer = setTimeout(finishWithCandidates, 8000);
-      checkState(null);
+      timer = setTimeout(finishWithCandidates, 15000);
+      document.getElementById('status').innerText = 'جارٍ جمع مسارات الاتصال؛ انتظر قليلاً...';
+      checkState();
     });
   }
 
