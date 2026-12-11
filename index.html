@@ -90,15 +90,32 @@
       border-radius: 999px;
       overflow: hidden;
     }
+    .download-card {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 10px;
+      margin-top: 12px;
+    }
+    .preview-img {
+      display: block;
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #05080f;
+      margin-bottom: 8px;
+    }
     .download-item {
       display: block;
       background: #064e3b;
       color: #6ee7b7;
-      padding: 12px;
-      border-radius: 12px;
-      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
       text-decoration: none;
       font-weight: 700;
+      font-size: 14px;
+      word-break: break-all;
     }
     .hint {
       font-size: 12px;
@@ -199,13 +216,23 @@
   let dataChannel = null;
   let wakeLock = null;
 
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  function isImageFile(fileName, mimeType) {
+    if (mimeType && mimeType.toLowerCase().startsWith('image/')) return true;
+    return /\.(png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(fileName || '');
+  }
+
   function formatProgress(currentBytes, totalBytes, pct) {
     const curMB = (currentBytes / (1024 * 1024)).toFixed(2);
     const totMB = (totalBytes / (1024 * 1024)).toFixed(2);
     return `${curMB} MB / ${totMB} MB (${pct}%)`;
   }
 
-  // تحويل كائن الربط إلى كود أرقام ليظهر ككود رقمي واضح
   function encodePayload(obj) {
     const jsonStr = JSON.stringify(obj);
     const bytes = new TextEncoder().encode(jsonStr);
@@ -283,28 +310,46 @@
         incomingMeta = JSON.parse(event.data);
         receivedChunks = [];
         receivedBytes = 0;
-        document.getElementById('fileName').innerText = `جاري الاستلام: ${incomingMeta.name}`;
+        document.getElementById('fileName').innerHTML = `جاري الاستلام: <span dir="ltr">${escapeHtml(incomingMeta.name)}</span>`;
         document.getElementById('progressBar').value = 0;
-        document.getElementById('progressText').innerText = '0%';
+        document.getElementById('progressText').innerText = formatProgress(0, incomingMeta.size, 0);
       } else {
         receivedChunks.push(event.data);
         receivedBytes += event.data.byteLength;
         const pct = Math.min(100, Math.round((receivedBytes / incomingMeta.size) * 100));
         document.getElementById('progressBar').value = pct;
-        document.getElementById('progressText').innerText =
-          formatProgress(receivedBytes, incomingMeta.size, pct);
+        document.getElementById('progressText').innerText = formatProgress(receivedBytes, incomingMeta.size, pct);
 
         if (receivedBytes === incomingMeta.size) {
+          const safeName = incomingMeta.name || 'file';
           const blob = new Blob(receivedChunks, { type: incomingMeta.type || 'application/octet-stream' });
           const url = URL.createObjectURL(blob);
+
+          const card = document.createElement('div');
+          card.className = 'download-card';
+
+          if (isImageFile(safeName, incomingMeta.type)) {
+            const img = document.createElement('img');
+            img.className = 'preview-img';
+            img.src = url;
+            img.alt = safeName;
+            img.loading = 'lazy';
+            card.appendChild(img);
+          }
+
           const link = document.createElement('a');
           link.href = url;
-          link.download = incomingMeta.name;
+          link.download = safeName;
           link.className = 'download-item';
-          link.innerText = `⬇️ حفظ الملف الأصلي: ${incomingMeta.name}`;
-          document.getElementById('downloads').appendChild(link);
-          document.getElementById('fileName').innerText = `اكتمل الاستلام بدقة 100%: ${incomingMeta.name}`;
+          link.innerHTML = `⬇️ حفظ الملف الأصلي: <span dir="ltr">${escapeHtml(safeName)}</span>`;
+          card.appendChild(link);
+
+          document.getElementById('downloads').appendChild(card);
+          document.getElementById('fileName').innerHTML = `اكتمل الاستلام بدقة 100%: <span dir="ltr">${escapeHtml(safeName)}</span>`;
+
           receivedChunks = [];
+          receivedBytes = 0;
+          incomingMeta = null;
         }
       }
     };
@@ -391,7 +436,9 @@
         type: file.type
       }));
 
-      document.getElementById('fileName').innerText = `جاري الإرسال: ${file.name}`;
+      document.getElementById('fileName').innerHTML = `جاري الإرسال: <span dir="ltr">${escapeHtml(file.name)}</span>`;
+      document.getElementById('progressBar').value = 0;
+      document.getElementById('progressText').innerText = formatProgress(0, file.size, 0);
       let offset = 0;
 
       while (offset < file.size) {
@@ -406,8 +453,7 @@
 
         const pct = Math.min(100, Math.round((offset / file.size) * 100));
         document.getElementById('progressBar').value = pct;
-        document.getElementById('progressText').innerText =
-          formatProgress(offset, file.size, pct);
+        document.getElementById('progressText').innerText = formatProgress(offset, file.size, pct);
       }
     }
 
