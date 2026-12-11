@@ -42,6 +42,11 @@
       border: 1px solid var(--border);
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
     }
+    .copyright {
+      margin: 18px auto 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
     .brand {
       width: 52px;
       height: 52px;
@@ -415,7 +420,11 @@
   </div>
 </div>
 
+<footer class="copyright">© <span id="copyrightYear"></span> TopFBI — جميع الحقوق محفوظة</footer>
+
 <script>
+  document.getElementById('copyrightYear').textContent = new Date().getFullYear();
+
   const rtcConfig = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
