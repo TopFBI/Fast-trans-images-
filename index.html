@@ -149,6 +149,8 @@
       margin-top: 8px;
       box-shadow: none;
     }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row button { flex: 1; margin: 0; }
     .toolbar-row, .filter-row, .card-actions {
       display: flex;
       gap: 8px;
@@ -334,19 +336,18 @@
   <h2>نقل فائق الدقة بدون ضغط</h2>
   <p id="status" style="color:#cbd5e1;">اختر وضع الجهاز لبدء الربط المباشر</p>
 
-  <!-- شاشة البداية -->
   <div id="setupScreen">
     <button onclick="initSender()">📤 إرسال من هذا الجهاز</button>
     <button class="btn-green" onclick="initReceiver()">📥 استلام على هذا الجهاز</button>
   </div>
 
-  <!-- المرسل -->
   <div id="senderBox" style="display:none;">
     <div class="step-box">
-      <div class="step-title">١. انسخ كود العرض وأرسله إلى جهاز الاستلام:</div>
+      <div class="step-title">١. انسخ كود العرض أو شارك رابط الاستلام:</div>
       <textarea id="senderOfferCode" readonly placeholder="جاري تجهيز الكود..."></textarea>
       <button id="copyOfferBtn" class="btn-dark" onclick="copyText('senderOfferCode')" disabled>📋 نسخ الكود</button>
-      <div class="hint">لإتمام الاتصال، سيعيد لك جهاز الاستلام كود إجابة. أبقِ الصفحة مفتوحة على الجهازين.</div>
+      <button id="copyLinkBtn" class="btn-dark" onclick="copyShareLink()" disabled style="display:none;">🔗 نسخ رابط الاستلام</button>
+      <div class="hint">رابط الاستلام أسهل: يفتح صفحة الاستلام تلقائياً ويعبّي كود العرض بنفسه. بعدها سيصلك كود الإجابة لإكمال الاتصال.</div>
     </div>
     <div class="step-box">
       <div class="step-title">٢. الصق كود الإجابة الذي وصلك من جهاز الاستلام:</div>
@@ -356,7 +357,6 @@
     <button class="btn-warn" onclick="resetSession()">🔄 إلغاء / بدء من جديد</button>
   </div>
 
-  <!-- المستلم -->
   <div id="receiverBox" style="display:none;">
     <div class="step-box">
       <div class="step-title">١. الصق كود العرض الذي وصلك من جهاز الإرسال:</div>
@@ -371,7 +371,6 @@
     <button class="btn-warn" onclick="resetSession()">🔄 إلغاء / بدء من جديد</button>
   </div>
 
-  <!-- لوحة إرسال الملفات -->
   <div id="sendPanel" style="display:none; margin-top:14px;">
     <div class="step-box">
       <div class="step-title">اختر الصور أو الفيديوهات الأصلية:</div>
@@ -386,7 +385,6 @@
     </div>
   </div>
 
-  <!-- لوحة تقدم النقل والاستلام والسجل المحفوظ -->
   <div id="transferPanel" style="display:none; margin-top:14px;">
     <div class="step-box">
       <p id="fileName" style="margin:0; font-weight:700; color:#38bdf8;">بانتظار بدء النقل...</p>
@@ -408,7 +406,7 @@
       </div>
 
       <div id="downloads"></div>
-      <button id="repairBtn" class="btn-warn" style="display:none; margin-top:12px;" onclick="resetSession()">🔄 إعادة الربط / اقتران جديد</button>
+      <button id="repairBtn" class="btn-warn" style="display:none; margin-top:12px;">🔄 إعادة الربط / اقتران جديد</button>
     </div>
   </div>
 </div>
@@ -434,13 +432,14 @@
   let isTransferring = false;
   let currentFilter = 'all';
 
+  // === ميزة الاستئناف ===
+  let resumeState = null;          // { files, fileIndex, offset, fileMeta }
+  let pendingFileStartAck = null;  // resolver
+
   function openFilesDB() {
     if (dbPromise) return dbPromise;
     dbPromise = new Promise((resolve) => {
-      if (!('indexedDB' in window)) {
-        resolve(null);
-        return;
-      }
+      if (!('indexedDB' in window)) { resolve(null); return; }
       try {
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => {
@@ -451,9 +450,7 @@
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => resolve(null);
-      } catch (_) {
-        resolve(null);
-      }
+      } catch (_) { resolve(null); }
     });
     return dbPromise;
   }
@@ -469,9 +466,7 @@
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => resolve(null);
         tx.onabort = () => resolve(null);
-      } catch (_) {
-        resolve(null);
-      }
+      } catch (_) { resolve(null); }
     });
   }
 
@@ -486,9 +481,7 @@
         const req = store.delete(id);
         req.onsuccess = () => resolve(true);
         req.onerror = () => resolve(false);
-      } catch (_) {
-        resolve(false);
-      }
+      } catch (_) { resolve(false); }
     });
   }
 
@@ -502,9 +495,7 @@
           const req = store.clear();
           req.onsuccess = () => resolve(true);
           req.onerror = () => resolve(false);
-        } catch (_) {
-          resolve(false);
-        }
+        } catch (_) { resolve(false); }
       });
     }
     const downloads = document.getElementById('downloads');
@@ -523,9 +514,7 @@
         const req = store.getAll();
         req.onsuccess = () => resolve(req.result || []);
         req.onerror = () => resolve([]);
-      } catch (_) {
-        resolve([]);
-      }
+      } catch (_) { resolve([]); }
     });
   }
 
@@ -559,9 +548,7 @@
   }
 
   function writeWindowState(obj) {
-    try {
-      window.name = WINDOW_PREFIX + JSON.stringify(obj);
-    } catch (_) {}
+    try { window.name = WINDOW_PREFIX + JSON.stringify(obj); } catch (_) {}
   }
 
   function clearWindowState() {
@@ -574,9 +561,7 @@
 
   function getSessionState() {
     let fromSession = null;
-    try {
-      fromSession = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
-    } catch (_) {}
+    try { fromSession = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch (_) {}
     const fromWin = readWindowState();
     if (fromSession && fromWin) return { ...fromWin, ...fromSession };
     return fromSession || fromWin || null;
@@ -584,28 +569,30 @@
 
   function saveSessionState(partial) {
     const next = { ...(getSessionState() || {}), ...partial };
-    try {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(next));
-    } catch (_) {}
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(next)); } catch (_) {}
     writeWindowState(next);
   }
 
-  function resetSession() {
+  // === إعادة ربط تحافظ على حالة الاستئناف ===
+  function reconnectSession() { resetSession(true); }
+
+  function resetSession(preserveResume = false) {
     cancelTransferRequested = false;
     isTransferring = false;
     document.getElementById('cancelTransferBtn').style.display = 'none';
     document.getElementById('bgAlert').style.display = 'none';
 
-    try {
-      sessionStorage.removeItem(SESSION_KEY);
-    } catch (_) {}
+    if (pendingFileStartAck) {
+      const resolve = pendingFileStartAck;
+      pendingFileStartAck = null;
+      resolve({ type: 'file_start_ack', accept: false, offset: 0, error: 'reset' });
+    }
+    if (!preserveResume) resumeState = null;
+
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
     clearWindowState();
-    if (dataChannel) {
-      try { dataChannel.close(); } catch (_) {}
-    }
-    if (pc) {
-      try { pc.close(); } catch (_) {}
-    }
+    if (dataChannel) { try { dataChannel.close(); } catch (_) {} }
+    if (pc) { try { pc.close(); } catch (_) {} }
     pc = null;
     dataChannel = null;
 
@@ -614,6 +601,7 @@
     document.getElementById('sendPanel').style.display = 'none';
     document.getElementById('senderOfferCode').value = '';
     document.getElementById('copyOfferBtn').disabled = true;
+    document.getElementById('copyLinkBtn').disabled = true;
     document.getElementById('senderAnswerInput').value = '';
     document.getElementById('receiverOfferInput').value = '';
     document.getElementById('receiverAnswerCode').value = '';
@@ -777,9 +765,7 @@
     const jsonStr = JSON.stringify(obj);
     const bytes = new TextEncoder().encode(jsonStr);
     let bin = '';
-    for (let i = 0; i < bytes.length; i++) {
-      bin += String.fromCharCode(bytes[i]);
-    }
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
@@ -789,18 +775,13 @@
     const pad = clean.length % 4 === 0 ? '' : '='.repeat(4 - (clean.length % 4));
     const bin = atob(clean + pad);
     const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) {
-      bytes[i] = bin.charCodeAt(i);
-    }
-    const jsonStr = new TextDecoder().decode(bytes);
-    return JSON.parse(jsonStr);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
   }
 
   async function keepScreenAwake() {
     try {
-      if ('wakeLock' in navigator) {
-        wakeLock = await navigator.wakeLock.request('screen');
-      }
+      if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
     } catch (_) {}
   }
 
@@ -808,11 +789,47 @@
     const el = document.getElementById(elementId);
     el.select();
     el.setSelectionRange(0, 999999);
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(el.value).catch(() => {});
-    }
+    if (navigator.clipboard) navigator.clipboard.writeText(el.value).catch(() => {});
     document.execCommand('copy');
     alert('تم نسخ الكود');
+  }
+
+  // === ميزة "نسخ رابط الاستلام" ===
+  function copyShareLink() {
+    const code = document.getElementById('senderOfferCode').value;
+    if (!code) { alert('لم يتم تجهيز كود العرض بعد.'); return; }
+    const base = location.href.split('#')[0];
+    const link = `${base}#offer=${code}`;
+    const fallback = () => prompt('انسخ الرابط التالي وأرسله لجهاز الاستلام:', link);
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(link).then(() => {
+        document.getElementById('status').innerText = '✅ تم نسخ رابط الاستلام. أرسله لجهاز الاستلام وسيفتح صفحته تلقائياً.';
+      }).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function tryHandleIncomingOfferLink() {
+    try {
+      const hash = location.hash || '';
+      if (!hash.startsWith('#offer=')) return false;
+      const code = hash.slice(7);
+      if (!code) return false;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+
+      setTimeout(async () => {
+        await initReceiver();
+        document.getElementById('receiverOfferInput').value = code;
+        document.getElementById('status').innerText = '📥 تم استلام كود العرض من الرابط؛ جارٍ إنشاء كود الإجابة...';
+        setTimeout(() => {
+          if (!document.getElementById('connectReceiverBtn').disabled) connectDirectFromCode();
+        }, 250);
+      }, 100);
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   function waitIceComplete(connection) {
@@ -859,367 +876,6 @@
             return;
           }
         }
-
         if (connection.iceGatheringState === 'complete') {
           finishWithCandidates();
-        } else if (hasPublicCandidate) {
-          document.getElementById('status').innerText = 'تم العثور على مسار اتصال؛ جارٍ تجهيز الكود...';
-          clearTimeout(candidateTimer);
-          candidateTimer = setTimeout(finishWithCandidates, 350);
-        } else if (sdp.includes('a=candidate:')) {
-          const waitForPublicCandidate = Math.max(0, 2500 - (Date.now() - startedAt));
-          if (waitForPublicCandidate === 0) finishWithCandidates();
-          else if (!candidateTimer) candidateTimer = setTimeout(finishWithCandidates, waitForPublicCandidate);
-        } else {
-          document.getElementById('status').innerText = 'جارٍ البحث عن مسارات اتصال...';
-        }
-      }
-      connection.addEventListener('icegatheringstatechange', checkState);
-      connection.addEventListener('icecandidate', checkState);
-      timer = setTimeout(finishWithCandidates, 8000);
-      checkState(null);
-    });
-  }
-
-  async function waitForBufferDrain(channel, maxBuffered = 8 * 1024 * 1024) {
-    if (channel.bufferedAmount <= maxBuffered) return;
-    channel.bufferedAmountLowThreshold = Math.floor(maxBuffered / 2);
-    await new Promise((resolve) => {
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        channel.removeEventListener('bufferedamountlow', onLow);
-        clearTimeout(timer);
-        resolve();
-      };
-      const onLow = () => {
-        if (channel.bufferedAmount <= channel.bufferedAmountLowThreshold) finish();
-      };
-      const timer = setTimeout(finish, 40);
-      channel.addEventListener('bufferedamountlow', onLow);
-    });
-  }
-
-  function cancelActiveTransfer() {
-    if (!isTransferring) return;
-    cancelTransferRequested = true;
-    document.getElementById('cancelTransferBtn').disabled = true;
-    document.getElementById('fileName').innerText = 'جارٍ إيقاف النقل الحالي...';
-  }
-
-  let incomingMeta = null;
-  let receivedChunks = [];
-  let receivedBytes = 0;
-
-  function bindChannel(channel) {
-    channel.binaryType = 'arraybuffer';
-
-    channel.onopen = () => {
-      keepScreenAwake();
-      saveSessionState({ role: channel.label === 'senderChannel' ? 'sender' : 'receiver', connected: true });
-      document.getElementById('status').innerText = 'متصل مباشرة ومشفر 🔒 جاهز للنقل';
-      document.getElementById('senderBox').style.display = 'none';
-      document.getElementById('receiverBox').style.display = 'none';
-      document.getElementById('transferPanel').style.display = 'block';
-      document.getElementById('repairBtn').style.display = 'none';
-      if (channel.label === 'senderChannel') {
-        document.getElementById('sendPanel').style.display = 'block';
-      }
-    };
-
-    channel.onclose = () => {
-      isTransferring = false;
-      document.getElementById('cancelTransferBtn').style.display = 'none';
-      saveSessionState({ connected: false });
-      document.getElementById('repairBtn').style.display = 'block';
-    };
-
-    channel.onmessage = async (event) => {
-      if (typeof event.data === 'string') {
-        const msg = JSON.parse(event.data);
-        if (msg.type === 'transfer_cancelled') {
-          receivedChunks = [];
-          receivedBytes = 0;
-          incomingMeta = null;
-          document.getElementById('fileName').innerText = 'تم إلغاء النقل من جهاز الإرسال.';
-          document.getElementById('progressBar').value = 0;
-          return;
-        }
-        incomingMeta = msg;
-        receivedChunks = [];
-        receivedBytes = 0;
-        document.getElementById('transferPanel').style.display = 'block';
-        document.getElementById('fileName').innerHTML = `جاري الاستلام: <span dir="ltr">${escapeHtml(incomingMeta.name)}</span>`;
-        document.getElementById('progressBar').value = 0;
-        document.getElementById('progressText').innerText = formatProgress(0, incomingMeta.size, 0);
-      } else {
-        if (!incomingMeta) return;
-        receivedChunks.push(event.data);
-        receivedBytes += event.data.byteLength;
-        const pct = Math.min(100, Math.round((receivedBytes / incomingMeta.size) * 100));
-        document.getElementById('progressBar').value = pct;
-        document.getElementById('progressText').innerText = formatProgress(receivedBytes, incomingMeta.size, pct);
-
-        if (receivedBytes === incomingMeta.size) {
-          const safeName = incomingMeta.name || 'file';
-          const mimeType = incomingMeta.type || 'application/octet-stream';
-          const totalSize = incomingMeta.size || 0;
-          const blob = new Blob(receivedChunks, { type: mimeType });
-
-          receivedChunks = [];
-          receivedBytes = 0;
-          incomingMeta = null;
-
-          const MAX_PERSIST_BYTES = 200 * 1024 * 1024;
-          let savedId = null;
-          if (totalSize <= MAX_PERSIST_BYTES) {
-            savedId = await saveReceivedItem({ name: safeName, type: mimeType, size: totalSize, blob });
-          }
-
-          appendDownloadCard({ id: savedId, name: safeName, type: mimeType, size: totalSize, blob }, false);
-          document.getElementById('fileName').innerHTML = `اكتمل الاستلام بدقة 100%: <span dir="ltr">${escapeHtml(safeName)}</span>`;
-        }
-      }
-    };
-  }
-
-  function watchPeerConnection(connection) {
-    connection.onconnectionstatechange = () => {
-      if (connection.connectionState === 'failed') {
-        document.getElementById('status').innerText =
-          'تعذر الاتصال بين الشبكتين. جرّب شبكة أخرى؛ قد تحتاج الشبكة المقيدة إلى خادم TURN.';
-        document.getElementById('repairBtn').style.display = 'block';
-      } else if (connection.connectionState === 'disconnected') {
-        document.getElementById('status').innerText =
-          'انقطع الاتصال مؤقتاً؛ جارٍ انتظار عودة الشبكة...';
-      }
-    };
-  }
-
-  async function initSender() {
-    try {
-      keepScreenAwake();
-      saveSessionState({ role: 'sender', connected: false });
-      document.getElementById('setupScreen').style.display = 'none';
-      document.getElementById('senderBox').style.display = 'block';
-      document.getElementById('status').innerText = 'جاري تجهيز كود الإرسال...';
-
-      pc = new RTCPeerConnection(rtcConfig);
-      watchPeerConnection(pc);
-      dataChannel = pc.createDataChannel('senderChannel', { ordered: true });
-      bindChannel(dataChannel);
-
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      await waitIceComplete(pc);
-
-      document.getElementById('senderOfferCode').value = encodePayload(pc.localDescription);
-      document.getElementById('copyOfferBtn').disabled = false;
-      document.getElementById('status').innerText = 'أرسل كود العرض للمستلم، ثم الصق كود إجابته هنا';
-    } catch (error) {
-      document.getElementById('status').innerText = error.message || 'تعذر تجهيز كود الاتصال';
-      document.getElementById('repairBtn').style.display = 'block';
-    }
-  }
-
-  async function initReceiver() {
-    keepScreenAwake();
-    saveSessionState({ role: 'receiver', connected: false });
-    document.getElementById('setupScreen').style.display = 'none';
-    document.getElementById('receiverBox').style.display = 'block';
-    document.getElementById('status').innerText = 'الصق كود المرسل للاتصال المباشر';
-
-    pc = new RTCPeerConnection(rtcConfig);
-    watchPeerConnection(pc);
-    pc.ondatachannel = (event) => {
-      dataChannel = event.channel;
-      bindChannel(dataChannel);
-    };
-  }
-
-  async function connectDirectFromCode() {
-    const connectButton = document.getElementById('connectReceiverBtn');
-    connectButton.disabled = true;
-    try {
-      const raw = document.getElementById('receiverOfferInput').value.trim();
-      const offerDesc = decodePayload(raw);
-      if (offerDesc.type !== 'offer') {
-        throw new Error('هذا ليس كود عرض صالحاً');
-      }
-      await pc.setRemoteDescription(new RTCSessionDescription(offerDesc));
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-      await waitIceComplete(pc);
-      document.getElementById('receiverAnswerCode').value = encodePayload(pc.localDescription);
-      document.getElementById('receiverAnswerBox').style.display = 'block';
-      document.getElementById('status').innerText = 'أرسل كود الإجابة للمرسل لإكمال الاتصال';
-    } catch (error) {
-      connectButton.disabled = false;
-      document.getElementById('status').innerText = error.message || 'تعذر إنشاء كود الإجابة';
-    }
-  }
-
-  async function completeSenderConnection() {
-    const answerInput = document.getElementById('senderAnswerInput');
-    try {
-      const answerDesc = decodePayload(answerInput.value);
-      if (answerDesc.type !== 'answer') {
-        throw new Error('هذا ليس كود إجابة صالحاً');
-      }
-      await pc.setRemoteDescription(new RTCSessionDescription(answerDesc));
-      document.getElementById('completeSenderBtn').disabled = true;
-      document.getElementById('status').innerText = 'تم استلام الإجابة؛ جارٍ إتمام الاتصال المباشر...';
-    } catch (error) {
-      document.getElementById('status').innerText = error.message || 'تعذر إكمال الاتصال؛ تحقق من كود الإجابة';
-    }
-  }
-
-  async function sendFiles() {
-    const fileInput = document.getElementById('fileInput');
-    const files = Array.from(fileInput.files || []);
-    if (files.length === 0) {
-      alert('اختر ملفاً واحداً على الأقل');
-      return;
-    }
-    if (!dataChannel || dataChannel.readyState !== 'open') {
-      alert('القناة غير متصلة بعد؛ اضغط "إعادة الربط / اقتران جديد" لفتح قناة مباشرة');
-      document.getElementById('repairBtn').style.display = 'block';
-      return;
-    }
-
-    await keepScreenAwake();
-    cancelTransferRequested = false;
-    isTransferring = true;
-    const sendBtn = document.getElementById('sendBtn');
-    const cancelBtn = document.getElementById('cancelTransferBtn');
-    sendBtn.disabled = true;
-    cancelBtn.disabled = false;
-    cancelBtn.style.display = 'block';
-    document.getElementById('transferPanel').style.display = 'block';
-
-    const chunkSize = 262144;
-    const queueStates = {};
-    files.forEach((_, i) => { queueStates[i] = 'بانتظار'; });
-    renderQueuePreview(queueStates);
-
-    try {
-      for (let i = 0; i < files.length; i++) {
-        if (cancelTransferRequested) {
-          queueStates[i] = 'ملغى';
-          renderQueuePreview(queueStates);
-          break;
-        }
-        if (dataChannel.readyState !== 'open') {
-          throw new Error('انقطع الاتصال أثناء النقل');
-        }
-
-        const file = files[i];
-        queueStates[i] = 'جاري النقل';
-        renderQueuePreview(queueStates);
-
-        dataChannel.send(JSON.stringify({
-          name: file.name,
-          size: file.size,
-          type: file.type
-        }));
-
-        document.getElementById('fileName').innerHTML = `جاري الإرسال: <span dir="ltr">${escapeHtml(file.name)}</span>`;
-        document.getElementById('progressBar').value = 0;
-        document.getElementById('progressText').innerText = formatProgress(0, file.size, 0);
-        let offset = 0;
-
-        while (offset < file.size) {
-          if (cancelTransferRequested) {
-            try { dataChannel.send(JSON.stringify({ type: 'transfer_cancelled' })); } catch (_) {}
-            queueStates[i] = 'ملغى';
-            renderQueuePreview(queueStates);
-            break;
-          }
-          if (dataChannel.readyState !== 'open') {
-            throw new Error('انقطع الاتصال أثناء النقل');
-          }
-          await waitForBufferDrain(dataChannel, 8 * 1024 * 1024);
-          const slice = file.slice(offset, offset + chunkSize);
-          const buffer = await slice.arrayBuffer();
-          dataChannel.send(buffer);
-          offset += buffer.byteLength;
-
-          const pct = Math.min(100, Math.round((offset / file.size) * 100));
-          document.getElementById('progressBar').value = pct;
-          document.getElementById('progressText').innerText = formatProgress(offset, file.size, pct);
-        }
-
-        if (!cancelTransferRequested && offset >= file.size) {
-          queueStates[i] = 'اكتمل';
-          renderQueuePreview(queueStates);
-        }
-      }
-
-      if (cancelTransferRequested) {
-        document.getElementById('fileName').innerText = 'تم إلغاء النقل الحالي.';
-      } else {
-        document.getElementById('fileName').innerText = 'تم إرسال جميع الملفات بنجاح وبالدقة الأصلية!';
-      }
-    } catch (err) {
-      document.getElementById('fileName').innerText = 'توقف النقل بسبب انقطاع الاتصال؛ أعد الربط ثم جرّب مجدداً.';
-      document.getElementById('repairBtn').style.display = 'block';
-    } finally {
-      isTransferring = false;
-      cancelTransferRequested = false;
-      sendBtn.disabled = false;
-      cancelBtn.style.display = 'none';
-    }
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    const alertBox = document.getElementById('bgAlert');
-    if (document.hidden && isTransferring) {
-      alertBox.style.display = 'block';
-    } else if (!document.hidden) {
-      keepScreenAwake();
-    }
-  });
-
-  let isRestoring = false;
-
-  async function restoreOnLoad() {
-    if (isRestoring) return;
-    isRestoring = true;
-    try {
-      const downloadsEl = document.getElementById('downloads');
-      downloadsEl.querySelectorAll('.download-card').forEach(releaseCardObjectURL);
-      downloadsEl.innerHTML = '';
-
-      const savedItems = await loadSavedItems();
-      if (savedItems.length > 0) {
-        document.getElementById('transferPanel').style.display = 'block';
-        for (const item of savedItems) {
-          appendDownloadCard(item, true);
-        }
-      }
-      syncListActionsVisibility();
-
-      const state = getSessionState();
-      if (state && state.role) {
-        document.getElementById('setupScreen').style.display = 'none';
-        document.getElementById('transferPanel').style.display = 'block';
-        document.getElementById('repairBtn').style.display = 'block';
-        document.getElementById('status').innerText =
-          'تم تحديث الصفحة — الاتصال المباشر السابق يتطلب إعادة اقتران أو إرسال كود جديد';
-        document.getElementById('fileName').innerText = 'الواجهة محفوظة بعد التحديث';
-      }
-    } finally {
-      isRestoring = false;
-    }
-  }
-
-  window.addEventListener('DOMContentLoaded', restoreOnLoad);
-  window.addEventListener('pageshow', (event) => {
-    if (event.persisted || getSessionState()) {
-      restoreOnLoad();
-    }
-  });
-</script>
-</body>
-</html>
+        } else if (hasPublic
