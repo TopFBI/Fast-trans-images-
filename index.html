@@ -374,6 +374,57 @@
       margin-bottom: 8px;
       font-size: 14px;
     }
+    .qr-panel {
+      width: min(100%, 300px);
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      margin: 12px auto;
+      padding: 12px;
+      border-radius: 16px;
+      background: #fff;
+    }
+    .qr-panel:empty { display: none; }
+    .qr-panel img, .qr-panel canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+    details.manual-code {
+      margin-top: 12px;
+      text-align: right;
+    }
+    details.manual-code summary {
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 8px 0;
+    }
+    .scanner-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(0, 0, 0, 0.82);
+    }
+    .scanner-modal.open { display: flex; }
+    .scanner-content {
+      width: min(100%, 460px);
+      padding: 18px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+    }
+    #qrReader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #000;
+    }
+    #qrReader video { object-fit: cover; }
     #setupScreen button {
       min-height: 62px;
       margin: 7px 0;
@@ -413,15 +464,23 @@
   <!-- المرسل -->
   <div id="senderBox" style="display:none;">
     <div class="step-box">
-      <div class="step-title">١. انسخ كود العرض وأرسله إلى جهاز الاستلام:</div>
-      <textarea id="senderOfferCode" readonly placeholder="جاري تجهيز الكود..."></textarea>
-      <button id="copyOfferBtn" class="btn-dark" onclick="copyText('senderOfferCode')" disabled>📋 نسخ الكود</button>
-      <div class="hint">لإتمام الاتصال، سيعيد لك جهاز الاستلام كود إجابة. أبقِ الصفحة مفتوحة على الجهازين.</div>
+      <div class="step-title">١. خلِّ جهاز الاستلام يمسح هذا الرمز:</div>
+      <div id="senderOfferQr" class="qr-panel" aria-label="رمز QR للاتصال"></div>
+      <div class="hint">افتح الكاميرا من جهاز الاستلام وامسح الرمز.</div>
+      <details class="manual-code">
+        <summary>ما تشتغل الكاميرا؟ استخدم الكود اليدوي</summary>
+        <textarea id="senderOfferCode" readonly placeholder="جاري تجهيز الكود..."></textarea>
+        <button id="copyOfferBtn" class="btn-dark" onclick="copyText('senderOfferCode')" disabled>📋 نسخ الكود</button>
+      </details>
     </div>
     <div class="step-box">
-      <div class="step-title">٢. الصق كود الإجابة الذي وصلك من جهاز الاستلام:</div>
-      <textarea id="senderAnswerInput" placeholder="الصق كود الإجابة هنا..."></textarea>
-      <button id="completeSenderBtn" onclick="completeSenderConnection()">🔗 إكمال الاتصال</button>
+      <div class="step-title">٢. امسح رمز الإجابة الذي يظهر على جهاز الاستلام:</div>
+      <button id="scanAnswerBtn" class="btn-green" onclick="startQrScanner('answer')">📷 مسح رمز الإجابة</button>
+      <details class="manual-code">
+        <summary>أو أدخل كود الإجابة يدويًا</summary>
+        <textarea id="senderAnswerInput" placeholder="الصق كود الإجابة هنا..."></textarea>
+        <button id="completeSenderBtn" onclick="completeSenderConnection()">🔗 إكمال الاتصال</button>
+      </details>
     </div>
     <button class="btn-warn" onclick="resetSession()">🔄 إلغاء / بدء من جديد</button>
   </div>
@@ -429,14 +488,23 @@
   <!-- المستلم -->
   <div id="receiverBox" style="display:none;">
     <div class="step-box">
-      <div class="step-title">١. الصق كود العرض الذي وصلك من جهاز الإرسال:</div>
-      <textarea id="receiverOfferInput" placeholder="الصق الكود هنا..."></textarea>
-      <button id="connectReceiverBtn" class="btn-green" onclick="connectDirectFromCode()">⚡ إنشاء كود الإجابة</button>
+      <div class="step-title">١. امسح رمز الاتصال الظاهر على جهاز الإرسال:</div>
+      <button id="scanOfferBtn" class="btn-green" onclick="startQrScanner('offer')">📷 مسح رمز الاتصال</button>
+      <details class="manual-code">
+        <summary>أو أدخل كود الاتصال يدويًا</summary>
+        <textarea id="receiverOfferInput" placeholder="الصق الكود هنا..."></textarea>
+        <button id="connectReceiverBtn" class="btn-green" onclick="connectDirectFromCode()">⚡ إنشاء كود الإجابة</button>
+      </details>
     </div>
     <div id="receiverAnswerBox" class="step-box" style="display:none;">
-      <div class="step-title">٢. أرسل كود الإجابة إلى جهاز الإرسال لإكمال الاتصال:</div>
-      <textarea id="receiverAnswerCode" readonly placeholder="جاري تجهيز كود الإجابة..."></textarea>
-      <button class="btn-dark" onclick="copyText('receiverAnswerCode')">📋 نسخ كود الإجابة</button>
+      <div class="step-title">٢. خلِّ جهاز الإرسال يمسح رمز الإجابة:</div>
+      <div id="receiverAnswerQr" class="qr-panel" aria-label="رمز QR للإجابة"></div>
+      <div class="hint">افتح مسح رمز الإجابة على جهاز الإرسال ووجّه الكاميرا إلى هذا الرمز.</div>
+      <details class="manual-code">
+        <summary>ما تشتغل الكاميرا؟ استخدم الكود اليدوي</summary>
+        <textarea id="receiverAnswerCode" readonly placeholder="جاري تجهيز كود الإجابة..."></textarea>
+        <button class="btn-dark" onclick="copyText('receiverAnswerCode')">📋 نسخ كود الإجابة</button>
+      </details>
     </div>
     <button class="btn-warn" onclick="resetSession()">🔄 إلغاء / بدء من جديد</button>
   </div>
@@ -487,6 +555,15 @@
 
 <footer class="copyright">© <span id="copyrightYear"></span> 6vgt3 — جميع الحقوق محفوظة</footer>
 
+<div id="qrScannerModal" class="scanner-modal" role="dialog" aria-modal="true" aria-labelledby="qrScannerTitle">
+  <div class="scanner-content">
+    <h2 id="qrScannerTitle">وجّه الكاميرا إلى رمز QR</h2>
+    <div id="qrReader"></div>
+    <p id="qrScannerStatus" class="hint">اسمح للمتصفح باستخدام الكاميرا لمسح الرمز.</p>
+    <button class="btn-warn" onclick="closeQrScanner()">إغلاق الكاميرا</button>
+  </div>
+</div>
+
 <script>
   document.getElementById('copyrightYear').textContent = new Date().getFullYear();
 
@@ -516,6 +593,8 @@
   let integritySupportResolver = null;
   let connectionTypeDetection = null;
   let currentFilter = 'all';
+  let qrScanner = null;
+  let qrScanHandled = false;
 
   function waitForIntegritySupport() {
     if (integrityPeerSupport !== null) {
@@ -708,6 +787,7 @@
     if (dataChannel) {
       try { dataChannel.close(); } catch (_) {}
     }
+    closeQrScanner().catch(() => {});
     if (pc) {
       try { pc.close(); } catch (_) {}
     }
@@ -718,8 +798,10 @@
     document.getElementById('receiverBox').style.display = 'none';
     document.getElementById('sendPanel').style.display = 'none';
     document.getElementById('senderOfferCode').value = '';
+    document.getElementById('senderOfferQr').replaceChildren();
     document.getElementById('copyOfferBtn').disabled = true;
     document.getElementById('senderAnswerInput').value = '';
+    document.getElementById('receiverAnswerQr').replaceChildren();
     document.getElementById('receiverOfferInput').value = '';
     document.getElementById('receiverAnswerCode').value = '';
     document.getElementById('receiverAnswerBox').style.display = 'none';
@@ -910,6 +992,140 @@
     }
     const jsonStr = new TextDecoder().decode(bytes);
     return JSON.parse(jsonStr);
+  }
+
+  function loadQrLibrary(path, globalName, promiseName) {
+    if (window[globalName]) return Promise.resolve(window[globalName]);
+    if (window[promiseName]) return window[promiseName];
+    window[promiseName] = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = path;
+      script.onload = () => window[globalName]
+        ? resolve(window[globalName])
+        : reject(new Error('تعذر تشغيل مكتبة رمز QR'));
+      script.onerror = () => reject(new Error('تعذر تحميل أداة QR؛ تحقق من اتصال الإنترنت ثم أعد المحاولة.'));
+      document.head.appendChild(script);
+    }).catch((error) => {
+      window[promiseName] = null;
+      throw error;
+    });
+    return window[promiseName];
+  }
+
+  function bytesToBase64Url(bytes) {
+    let binary = '';
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    }
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlToBytes(value) {
+    const clean = value.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = clean + '='.repeat((4 - clean.length % 4) % 4);
+    const binary = atob(padded);
+    return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  }
+
+  async function encodeQrPayload(description) {
+    const json = JSON.stringify(description);
+    if (typeof CompressionStream === 'function') {
+      const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate'));
+      const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+      const compact = `P2PQR1:${bytesToBase64Url(compressed)}`;
+      if (compact.length < encodePayload(description).length) return compact;
+    }
+    return encodePayload(description);
+  }
+
+  async function decodeQrPayload(value) {
+    const compactPrefix = 'P2PQR1:';
+    const clean = value.trim();
+    if (!clean.startsWith(compactPrefix)) return decodePayload(clean);
+    if (typeof DecompressionStream !== 'function') {
+      throw new Error('هذا المتصفح لا يدعم فك QR؛ استخدم الكود اليدوي بدلاً منه.');
+    }
+    const compressed = base64UrlToBytes(clean.slice(compactPrefix.length));
+    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate'));
+    const json = await new Response(stream).text();
+    return JSON.parse(json);
+  }
+
+  async function renderQrCode(elementId, description) {
+    const qrCodeClass = await loadQrLibrary('vendor/qrcode.min.js', 'QRCode', 'qrGeneratorPromise');
+    const container = document.getElementById(elementId);
+    container.replaceChildren();
+    new qrCodeClass(container, {
+      text: await encodeQrPayload(description),
+      width: 276,
+      height: 276,
+      colorDark: '#07111f',
+      colorLight: '#ffffff',
+      correctLevel: qrCodeClass.CorrectLevel.L
+    });
+  }
+
+  async function startQrScanner(kind) {
+    const modal = document.getElementById('qrScannerModal');
+    const status = document.getElementById('qrScannerStatus');
+    const reader = document.getElementById('qrReader');
+    reader.replaceChildren();
+    modal.classList.add('open');
+    qrScanHandled = false;
+    status.innerText = 'جارٍ تشغيل الكاميرا...';
+    try {
+      const Html5Qrcode = await loadQrLibrary(
+        'vendor/html5-qrcode.min.js',
+        'Html5Qrcode',
+        'qrScannerLibraryPromise'
+      );
+      qrScanner = new Html5Qrcode('qrReader', { verbose: false });
+      await qrScanner.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 240, height: 240 }, aspectRatio: 1 },
+        async (decodedText) => {
+          if (qrScanHandled) return;
+          qrScanHandled = true;
+          await closeQrScanner();
+          try {
+            const description = await decodeQrPayload(decodedText);
+            if (kind === 'offer') {
+              if (description.type !== 'offer') throw new Error('هذا ليس رمز اتصال صالحاً');
+              document.getElementById('receiverOfferInput').value = decodedText;
+              await connectDirectFromCode();
+            } else {
+              if (description.type !== 'answer') throw new Error('هذا ليس رمز إجابة صالحاً');
+              document.getElementById('senderAnswerInput').value = decodedText;
+              await completeSenderConnection();
+            }
+          } catch (error) {
+            document.getElementById('status').innerText = error.message || 'تعذر قراءة رمز QR';
+          }
+        },
+        () => {}
+      );
+      status.innerText = 'وجّه الكاميرا إلى رمز QR الظاهر على الجهاز الثاني.';
+    } catch (error) {
+      status.innerText = error.name === 'NotAllowedError'
+        ? 'لم يُسمح باستخدام الكاميرا. فعّل إذن الكاميرا للمتصفح أو استخدم الإدخال اليدوي.'
+        : (error.message || 'تعذر تشغيل الكاميرا؛ استخدم الإدخال اليدوي.');
+      if (qrScanner) {
+        await closeQrScanner();
+      }
+    }
+  }
+
+  async function closeQrScanner() {
+    const scanner = qrScanner;
+    qrScanner = null;
+    if (scanner) {
+      try {
+        if (scanner.isScanning) await scanner.stop();
+      } finally {
+        scanner.clear();
+      }
+    }
+    document.getElementById('qrScannerModal').classList.remove('open');
   }
 
   async function keepScreenAwake() {
@@ -1338,7 +1554,12 @@
 
       document.getElementById('senderOfferCode').value = encodePayload(pc.localDescription);
       document.getElementById('copyOfferBtn').disabled = false;
-      document.getElementById('status').innerText = 'أرسل كود العرض للمستلم، ثم الصق كود إجابته هنا';
+      try {
+        await renderQrCode('senderOfferQr', pc.localDescription);
+        document.getElementById('status').innerText = 'امسح رمز QR من جهاز الاستلام لإكمال الاتصال';
+      } catch (error) {
+        document.getElementById('status').innerText = `${error.message} يمكنك استخدام الكود اليدوي.`;
+      }
     } catch (error) {
       document.getElementById('status').innerText = error.message || 'تعذر تجهيز كود الاتصال';
       document.getElementById('repairBtn').style.display = 'block';
@@ -1350,7 +1571,7 @@
     saveSessionState({ role: 'receiver', connected: false });
     document.getElementById('setupScreen').style.display = 'none';
     document.getElementById('receiverBox').style.display = 'block';
-    document.getElementById('status').innerText = 'الصق كود المرسل للاتصال المباشر';
+    document.getElementById('status').innerText = 'امسح رمز QR الظاهر على جهاز الإرسال';
 
     pc = new RTCPeerConnection(rtcConfig);
     watchPeerConnection(pc);
@@ -1365,7 +1586,7 @@
     connectButton.disabled = true;
     try {
       const raw = document.getElementById('receiverOfferInput').value.trim();
-      const offerDesc = decodePayload(raw);
+      const offerDesc = await decodeQrPayload(raw);
       if (offerDesc.type !== 'offer') {
         throw new Error('هذا ليس كود عرض صالحاً');
       }
@@ -1375,7 +1596,12 @@
       await waitIceComplete(pc);
       document.getElementById('receiverAnswerCode').value = encodePayload(pc.localDescription);
       document.getElementById('receiverAnswerBox').style.display = 'block';
-      document.getElementById('status').innerText = 'أرسل كود الإجابة للمرسل لإكمال الاتصال';
+      try {
+        await renderQrCode('receiverAnswerQr', pc.localDescription);
+        document.getElementById('status').innerText = 'امسح رمز الإجابة من جهاز الإرسال لإكمال الاتصال';
+      } catch (error) {
+        document.getElementById('status').innerText = `${error.message} أرسل كود الإجابة اليدوي للمرسل.`;
+      }
     } catch (error) {
       connectButton.disabled = false;
       document.getElementById('status').innerText = error.message || 'تعذر إنشاء كود الإجابة';
@@ -1385,7 +1611,7 @@
   async function completeSenderConnection() {
     const answerInput = document.getElementById('senderAnswerInput');
     try {
-      const answerDesc = decodePayload(answerInput.value);
+      const answerDesc = await decodeQrPayload(answerInput.value);
       if (answerDesc.type !== 'answer') {
         throw new Error('هذا ليس كود إجابة صالحاً');
       }
