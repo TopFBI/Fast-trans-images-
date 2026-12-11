@@ -17,6 +17,7 @@
       --primary-dark: #159487;
       --blue: #6fa8ff;
       --danger: #c75a68;
+      --warn: #d49b35;
     }
     * { box-sizing: border-box; }
     body {
@@ -131,6 +132,14 @@
       padding: 11px;
       box-shadow: none;
     }
+    .btn-stop {
+      background: rgba(212, 155, 53, 0.16);
+      color: #f6d58b;
+      border: 1px solid rgba(212, 155, 53, 0.28);
+      font-size: 13px;
+      padding: 11px;
+      box-shadow: none;
+    }
     .btn-danger {
       background: rgba(199, 90, 104, 0.12);
       color: #f0aeb6;
@@ -140,15 +149,65 @@
       margin-top: 8px;
       box-shadow: none;
     }
-    .toolbar-row {
+    .toolbar-row, .filter-row, .card-actions {
       display: flex;
       gap: 8px;
       margin-top: 10px;
     }
-    .toolbar-row button {
+    .toolbar-row button, .filter-row button, .card-actions button, .card-actions a {
       margin: 0;
       font-size: 13px;
       padding: 10px;
+    }
+    .filter-row button {
+      flex: 1;
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .filter-row button.active {
+      background: rgba(40, 183, 166, 0.18);
+      color: #86dbcf;
+      border-color: rgba(40, 183, 166, 0.36);
+    }
+    .queue-list {
+      margin-top: 10px;
+      display: grid;
+      gap: 6px;
+    }
+    .queue-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #091424;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 12px;
+    }
+    .queue-name {
+      color: #e2e8f0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 68%;
+    }
+    .queue-state {
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .bg-alert {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(212, 155, 53, 0.14);
+      border: 1px solid rgba(212, 155, 53, 0.30);
+      color: #f8dc9c;
+      font-size: 12px;
+      display: none;
     }
     textarea {
       direction: ltr;
@@ -232,6 +291,9 @@
       font-size: 14px;
       word-break: break-all;
     }
+    .card-actions .download-item, .card-actions button {
+      flex: 1;
+    }
     .note-muted, .hint {
       font-size: 12px;
       color: var(--muted);
@@ -313,11 +375,13 @@
   <div id="sendPanel" style="display:none; margin-top:14px;">
     <div class="step-box">
       <div class="step-title">اختر الصور أو الفيديوهات الأصلية:</div>
-      <input type="file" id="fileInput" multiple>
+      <input type="file" id="fileInput" multiple onchange="renderQueuePreview()">
       <div class="hint">
         في الآيفون اختر <b>"اختيار ملف / Choose File"</b> وفي الأندرويد اختر <b>"تصفح / Files"</b> لضمان بقاء الدقة الأصلية 100% دون ضغط.
       </div>
+      <div id="queueBox" class="queue-list" style="display:none;"></div>
       <button id="sendBtn" onclick="sendFiles()">🚀 إرسال بالدقة الأصلية</button>
+      <button id="cancelTransferBtn" class="btn-stop" style="display:none;" onclick="cancelActiveTransfer()">🛑 إلغاء النقل الحالي</button>
       <button class="btn-warn" onclick="resetSession()">🔄 اقتران جديد / إعادة ربط</button>
     </div>
   </div>
@@ -328,6 +392,16 @@
       <p id="fileName" style="margin:0; font-weight:700; color:#38bdf8;">بانتظار بدء النقل...</p>
       <progress id="progressBar" value="0" max="100"></progress>
       <p id="progressText" dir="ltr" style="margin:6px 0 0; font-size:13px; color:#94a3b8; text-align:center;">0.00 MB / 0.00 MB (0%)</p>
+
+      <div id="bgAlert" class="bg-alert">
+        ⚠️ تم إخفاء تبويب المتصفح أو تبديل التطبيق أثناء النقل؛ أبقِ الصفحة ظاهرة والشاشة مضاءة لتفادي انقطاع الاتصال.
+      </div>
+
+      <div id="filterRow" class="filter-row" style="display:none;">
+        <button id="filterAll" class="active" onclick="setFilter('all')">الكل</button>
+        <button id="filterImages" onclick="setFilter('image')">الصور</button>
+        <button id="filterVideos" onclick="setFilter('video')">الفيديوهات</button>
+      </div>
 
       <div id="listActions" class="toolbar-row" style="display:none;">
         <button class="btn-danger" onclick="clearAllReceived()">🧹 مسح الكل</button>
@@ -356,6 +430,9 @@
   let dataChannel = null;
   let wakeLock = null;
   let dbPromise = null;
+  let cancelTransferRequested = false;
+  let isTransferring = false;
+  let currentFilter = 'all';
 
   function openFilesDB() {
     if (dbPromise) return dbPromise;
@@ -453,8 +530,23 @@
   }
 
   function syncListActionsVisibility() {
-    const hasItems = document.getElementById('downloads').children.length > 0;
+    const cards = Array.from(document.getElementById('downloads').children);
+    const hasItems = cards.length > 0;
     document.getElementById('listActions').style.display = hasItems ? 'flex' : 'none';
+    document.getElementById('filterRow').style.display = hasItems ? 'flex' : 'none';
+    cards.forEach((card) => {
+      const kind = card.dataset.kind || 'other';
+      const show = currentFilter === 'all' || currentFilter === kind;
+      card.style.display = show ? 'block' : 'none';
+    });
+  }
+
+  function setFilter(mode) {
+    currentFilter = mode;
+    document.getElementById('filterAll').classList.toggle('active', mode === 'all');
+    document.getElementById('filterImages').classList.toggle('active', mode === 'image');
+    document.getElementById('filterVideos').classList.toggle('active', mode === 'video');
+    syncListActionsVisibility();
   }
 
   function readWindowState() {
@@ -499,6 +591,11 @@
   }
 
   function resetSession() {
+    cancelTransferRequested = false;
+    isTransferring = false;
+    document.getElementById('cancelTransferBtn').style.display = 'none';
+    document.getElementById('bgAlert').style.display = 'none';
+
     try {
       sessionStorage.removeItem(SESSION_KEY);
     } catch (_) {}
@@ -561,10 +658,41 @@
     }
   }
 
+  function renderQueuePreview(statesMap = {}) {
+    const files = Array.from(document.getElementById('fileInput').files || []);
+    const queueBox = document.getElementById('queueBox');
+    if (files.length === 0) {
+      queueBox.style.display = 'none';
+      queueBox.innerHTML = '';
+      return;
+    }
+    queueBox.style.display = 'grid';
+    queueBox.innerHTML = '';
+    files.forEach((f, idx) => {
+      const row = document.createElement('div');
+      row.className = 'queue-item';
+      const label = statesMap[idx] || 'بانتظار';
+      row.innerHTML = `<span class="queue-name" dir="ltr">${escapeHtml(f.name)} (${formatSize(f.size)})</span><span class="queue-state">${escapeHtml(label)}</span>`;
+      queueBox.appendChild(row);
+    });
+  }
+
+  async function shareReceivedFile(blob, safeName, mimeType) {
+    try {
+      const file = new File([blob], safeName, { type: mimeType || 'application/octet-stream' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: safeName });
+      } else {
+        alert('المشاركة المباشرة غير مدعومة في هذا المتصفح؛ استخدم زر الحفظ.');
+      }
+    } catch (_) {}
+  }
+
   function appendDownloadCard(item, isAfterReload) {
     const safeName = item.name || 'file';
     const card = document.createElement('div');
     card.className = 'download-card';
+    card.dataset.kind = isImageFile(safeName, item.type) ? 'image' : (isVideoFile(safeName, item.type) ? 'video' : 'other');
 
     if (item.blob) {
       const url = URL.createObjectURL(item.blob);
@@ -594,12 +722,26 @@
         card.appendChild(previewNote);
       }
 
+      const actions = document.createElement('div');
+      actions.className = 'card-actions';
+
       const link = document.createElement('a');
       link.href = url;
       link.download = safeName;
       link.className = 'download-item';
-      link.innerHTML = `⬇️ حفظ الملف الأصلي: <span dir="ltr">${escapeHtml(safeName)}</span>`;
-      card.appendChild(link);
+      link.innerHTML = `⬇️ حفظ: <span dir="ltr">${escapeHtml(safeName)}</span>`;
+      actions.appendChild(link);
+
+      if (navigator.share) {
+        const shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.className = 'btn-dark';
+        shareBtn.innerText = '📤 مشاركة';
+        shareBtn.onclick = () => shareReceivedFile(item.blob, safeName, item.type);
+        actions.appendChild(shareBtn);
+      }
+
+      card.appendChild(actions);
     } else {
       const info = document.createElement('div');
       info.className = 'download-item';
@@ -708,7 +850,6 @@
 
       function checkState(event) {
         const sdp = getCandidates();
-        const hasCandidate = sdp.includes('a=candidate:');
         const hasPublicCandidate = /\btyp\s+(srflx|relay)\b/.test(sdp);
         if (event?.candidate?.candidate) {
           if (/\btyp\s+(srflx|relay)\b/.test(event.candidate.candidate)) {
@@ -725,7 +866,7 @@
           document.getElementById('status').innerText = 'تم العثور على مسار اتصال؛ جارٍ تجهيز الكود...';
           clearTimeout(candidateTimer);
           candidateTimer = setTimeout(finishWithCandidates, 350);
-        } else if (hasCandidate) {
+        } else if (sdp.includes('a=candidate:')) {
           const waitForPublicCandidate = Math.max(0, 2500 - (Date.now() - startedAt));
           if (waitForPublicCandidate === 0) finishWithCandidates();
           else if (!candidateTimer) candidateTimer = setTimeout(finishWithCandidates, waitForPublicCandidate);
@@ -760,6 +901,13 @@
     });
   }
 
+  function cancelActiveTransfer() {
+    if (!isTransferring) return;
+    cancelTransferRequested = true;
+    document.getElementById('cancelTransferBtn').disabled = true;
+    document.getElementById('fileName').innerText = 'جارٍ إيقاف النقل الحالي...';
+  }
+
   let incomingMeta = null;
   let receivedChunks = [];
   let receivedBytes = 0;
@@ -781,13 +929,24 @@
     };
 
     channel.onclose = () => {
+      isTransferring = false;
+      document.getElementById('cancelTransferBtn').style.display = 'none';
       saveSessionState({ connected: false });
       document.getElementById('repairBtn').style.display = 'block';
     };
 
     channel.onmessage = async (event) => {
       if (typeof event.data === 'string') {
-        incomingMeta = JSON.parse(event.data);
+        const msg = JSON.parse(event.data);
+        if (msg.type === 'transfer_cancelled') {
+          receivedChunks = [];
+          receivedBytes = 0;
+          incomingMeta = null;
+          document.getElementById('fileName').innerText = 'تم إلغاء النقل من جهاز الإرسال.';
+          document.getElementById('progressBar').value = 0;
+          return;
+        }
+        incomingMeta = msg;
         receivedChunks = [];
         receivedBytes = 0;
         document.getElementById('transferPanel').style.display = 'block';
@@ -795,6 +954,7 @@
         document.getElementById('progressBar').value = 0;
         document.getElementById('progressText').innerText = formatProgress(0, incomingMeta.size, 0);
       } else {
+        if (!incomingMeta) return;
         receivedChunks.push(event.data);
         receivedBytes += event.data.byteLength;
         const pct = Math.min(100, Math.round((receivedBytes / incomingMeta.size) * 100));
@@ -811,7 +971,6 @@
           receivedBytes = 0;
           incomingMeta = null;
 
-          // حفظ في IndexedDB فقط للملفات حتى 200 MB لتفادي تعليق المتصفح بالملفات الضخمة
           const MAX_PERSIST_BYTES = 200 * 1024 * 1024;
           let savedId = null;
           if (totalSize <= MAX_PERSIST_BYTES) {
@@ -917,8 +1076,9 @@
   }
 
   async function sendFiles() {
-    const files = document.getElementById('fileInput').files;
-    if (!files || files.length === 0) {
+    const fileInput = document.getElementById('fileInput');
+    const files = Array.from(fileInput.files || []);
+    if (files.length === 0) {
       alert('اختر ملفاً واحداً على الأقل');
       return;
     }
@@ -929,18 +1089,34 @@
     }
 
     await keepScreenAwake();
+    cancelTransferRequested = false;
+    isTransferring = true;
     const sendBtn = document.getElementById('sendBtn');
+    const cancelBtn = document.getElementById('cancelTransferBtn');
     sendBtn.disabled = true;
+    cancelBtn.disabled = false;
+    cancelBtn.style.display = 'block';
     document.getElementById('transferPanel').style.display = 'block';
 
-    // حجم جزء 256 KB لسرعة أعلى في الفيديوهات الكبيرة
     const chunkSize = 262144;
+    const queueStates = {};
+    files.forEach((_, i) => { queueStates[i] = 'بانتظار'; });
+    renderQueuePreview(queueStates);
 
     try {
-      for (const file of files) {
+      for (let i = 0; i < files.length; i++) {
+        if (cancelTransferRequested) {
+          queueStates[i] = 'ملغى';
+          renderQueuePreview(queueStates);
+          break;
+        }
         if (dataChannel.readyState !== 'open') {
           throw new Error('انقطع الاتصال أثناء النقل');
         }
+
+        const file = files[i];
+        queueStates[i] = 'جاري النقل';
+        renderQueuePreview(queueStates);
 
         dataChannel.send(JSON.stringify({
           name: file.name,
@@ -954,6 +1130,12 @@
         let offset = 0;
 
         while (offset < file.size) {
+          if (cancelTransferRequested) {
+            try { dataChannel.send(JSON.stringify({ type: 'transfer_cancelled' })); } catch (_) {}
+            queueStates[i] = 'ملغى';
+            renderQueuePreview(queueStates);
+            break;
+          }
           if (dataChannel.readyState !== 'open') {
             throw new Error('انقطع الاتصال أثناء النقل');
           }
@@ -967,16 +1149,37 @@
           document.getElementById('progressBar').value = pct;
           document.getElementById('progressText').innerText = formatProgress(offset, file.size, pct);
         }
+
+        if (!cancelTransferRequested && offset >= file.size) {
+          queueStates[i] = 'اكتمل';
+          renderQueuePreview(queueStates);
+        }
       }
 
-      document.getElementById('fileName').innerText = 'تم إرسال جميع الملفات بنجاح وبالدقة الأصلية!';
+      if (cancelTransferRequested) {
+        document.getElementById('fileName').innerText = 'تم إلغاء النقل الحالي.';
+      } else {
+        document.getElementById('fileName').innerText = 'تم إرسال جميع الملفات بنجاح وبالدقة الأصلية!';
+      }
     } catch (err) {
       document.getElementById('fileName').innerText = 'توقف النقل بسبب انقطاع الاتصال؛ أعد الربط ثم جرّب مجدداً.';
       document.getElementById('repairBtn').style.display = 'block';
     } finally {
+      isTransferring = false;
+      cancelTransferRequested = false;
       sendBtn.disabled = false;
+      cancelBtn.style.display = 'none';
     }
   }
+
+  document.addEventListener('visibilitychange', () => {
+    const alertBox = document.getElementById('bgAlert');
+    if (document.hidden && isTransferring) {
+      alertBox.style.display = 'block';
+    } else if (!document.hidden) {
+      keepScreenAwake();
+    }
+  });
 
   let isRestoring = false;
 
@@ -985,6 +1188,7 @@
     isRestoring = true;
     try {
       const downloadsEl = document.getElementById('downloads');
+      downloadsEl.querySelectorAll('.download-card').forEach(releaseCardObjectURL);
       downloadsEl.innerHTML = '';
 
       const savedItems = await loadSavedItems();
