@@ -181,7 +181,7 @@
     <div class="step-box">
       <p id="fileName" style="margin:0; font-weight:700; color:#38bdf8;">بانتظار بدء النقل...</p>
       <progress id="progressBar" value="0" max="100"></progress>
-      <p id="progressText" style="margin:6px 0 0; font-size:13px; color:#94a3b8;">0%</p>
+      <p id="progressText" dir="ltr" style="margin:6px 0 0; font-size:13px; color:#94a3b8; text-align:center;">0.00 MB / 0.00 MB (0%)</p>
       <div id="downloads"></div>
     </div>
   </div>
@@ -198,6 +198,12 @@
   let pc = null;
   let dataChannel = null;
   let wakeLock = null;
+
+  function formatProgress(currentBytes, totalBytes, pct) {
+    const curMB = (currentBytes / (1024 * 1024)).toFixed(2);
+    const totMB = (totalBytes / (1024 * 1024)).toFixed(2);
+    return `${curMB} MB / ${totMB} MB (${pct}%)`;
+  }
 
   // تحويل كائن الربط إلى كود أرقام ليظهر ككود رقمي واضح
   function encodePayload(obj) {
@@ -286,7 +292,7 @@
         const pct = Math.min(100, Math.round((receivedBytes / incomingMeta.size) * 100));
         document.getElementById('progressBar').value = pct;
         document.getElementById('progressText').innerText =
-          `${pct}% (${(receivedBytes / (1024 * 1024)).toFixed(2)} MB / ${(incomingMeta.size / (1024 * 1024)).toFixed(2)} MB)`;
+          formatProgress(receivedBytes, incomingMeta.size, pct);
 
         if (receivedBytes === incomingMeta.size) {
           const blob = new Blob(receivedChunks, { type: incomingMeta.type || 'application/octet-stream' });
@@ -401,7 +407,7 @@
         const pct = Math.min(100, Math.round((offset / file.size) * 100));
         document.getElementById('progressBar').value = pct;
         document.getElementById('progressText').innerText =
-          `${pct}% (${(offset / (1024 * 1024)).toFixed(2)} MB / ${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+          formatProgress(offset, file.size, pct);
       }
     }
 
