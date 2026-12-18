@@ -1,3 +1,4 @@
+هذا ملف index.html كامل وجاهز للنسخ واللصق مباشرة، مع FIREBASE_API_KEY وAnonymous Auth ودعم الرمز السري المخصص (6 أحرف/أرقام) بحيث تكتب الرمز اللي تريده على المرسل وتدخل نفسه على المستلم ويربطان مباشرة بدون توليد رمز جديد.
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -255,10 +256,12 @@
 
   <div id="senderBox" style="display:none;">
     <div class="step-box">
-      <div class="step-title">كود الاتصال (6 أحرف وأرقام):</div>
+      <div class="step-title">رمز سري من 6 أحرف وأرقام (تلقائي أو من اختيارك):</div>
+      <input id="senderCustomCodeInput" class="code-input" type="text" maxlength="6" placeholder="NAJAF1" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+      <button type="button" class="btn-dark" onclick="initSender(document.getElementById('senderCustomCodeInput').value)">🔐 تفعيل هذا الرمز</button>
       <div id="senderRoomCode" class="code-box">------</div>
       <button id="copyRoomBtn" class="btn-dark" onclick="copyRoomCode(this)" disabled>📋 نسخ الكود</button>
-      <div class="hint">اكتب هذا الكود في جهاز الاستلام ليتم الربط تلقائياً. أبقِ الصفحة مفتوحة على الجهازين.</div>
+      <div class="hint">اكتب نفس الرمز في جهاز الاستلام واضغط «اتصال بالكود» للربط المباشر.</div>
     </div>
     <button class="btn-warn" onclick="resetSession()">🔄 إلغاء / بدء من جديد</button>
   </div>
@@ -884,23 +887,39 @@
     };
   }
 
-  async function initSender() {
+  async function initSender(customCode = '') {
     try {
-      stopRoomPolling(); keepScreenAwake(); saveSessionState({ role: 'sender' });
+      stopRoomPolling();
+      try { pc?.close(); } catch (_) {}
+      try { dataChannel?.close(); } catch (_) {}
+      pc = null;
+      dataChannel = null;
+
+      keepScreenAwake();
+      saveSessionState({ role: 'sender' });
       document.getElementById('setupScreen').style.display = 'none';
       document.getElementById('senderBox').style.display = 'block';
-      document.getElementById('status').innerText = 'جاري إنشاء كود من 6 أحرف...';
-      const code = generateRoomCode(6);
+
+      const cleaned = String(customCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const code = cleaned.length === 6 ? cleaned : generateRoomCode(6);
+
       activeRoomCode = code;
+      document.getElementById('senderCustomCodeInput').value = code;
       document.getElementById('senderRoomCode').innerText = code;
       document.getElementById('copyRoomBtn').disabled = false;
-      pc = new RTCPeerConnection(rtcConfig); watchPeerConnection(pc);
+      document.getElementById('status').innerText = `جاري تجهيز الغرفة بالرمز ${code}...`;
+
+      await dbDelete(code);
+
+      pc = new RTCPeerConnection(rtcConfig);
+      watchPeerConnection(pc);
       dataChannel = pc.createDataChannel('senderChannel', { ordered: true });
       bindChannel(dataChannel);
       await pc.setLocalDescription(await pc.createOffer());
       await waitIceReady(pc);
       await dbPut(code, { offer: JSON.stringify(pc.localDescription), answer: null, createdAt: Date.now() });
-      document.getElementById('status').innerText = `أدخل الكود ${code} على جهاز الاستلام`;
+
+      document.getElementById('status').innerText = `أدخل الرمز ${code} على جهاز الاستلام`;
       roomPollTimer = setInterval(async () => {
         if (!activeRoomCode || !pc || pc.signalingState !== 'have-local-offer') return;
         try {
@@ -1029,3 +1048,4 @@
 </script>
 </body>
 </html>
+
