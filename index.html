@@ -190,330 +190,51 @@
       box-shadow: none;
     }
     .btn-green { background: linear-gradient(135deg, #3aaed8, #367ec6); box-shadow: 0 10px 24px rgba(54, 126, 198, 0.16); }
-    .btn-dark {
-      background: rgba(148, 163, 184, 0.09);
-      border: 1px solid var(--border);
-      box-shadow: none;
-    }
-    .btn-warn {
-      background: rgba(148, 163, 184, 0.08);
-      color: #c9d4e3;
-      border: 1px solid var(--border);
-      font-size: 13px;
-      padding: 11px;
-      box-shadow: none;
-    }
-    .btn-stop {
-      background: rgba(212, 155, 53, 0.16);
-      color: #f6d58b;
-      border: 1px solid rgba(212, 155, 53, 0.28);
-      font-size: 13px;
-      padding: 11px;
-      box-shadow: none;
-    }
-    .btn-danger {
-      background: rgba(199, 90, 104, 0.12);
-      color: #f0aeb6;
-      border: 1px solid rgba(199, 90, 104, 0.20);
-      font-size: 13px;
-      padding: 9px 12px;
-      margin-top: 8px;
-      box-shadow: none;
-    }
-    .toolbar-row, .filter-row, .card-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .toolbar-row button, .filter-row button, .card-actions button, .card-actions a {
-      margin: 0;
-      font-size: 13px;
-      padding: 10px;
-    }
-    .filter-row button {
-      flex: 1;
-      background: rgba(148, 163, 184, 0.08);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      box-shadow: none;
-    }
-    .filter-row button.active {
-      background: rgba(40, 183, 166, 0.18);
-      color: #86dbcf;
-      border-color: rgba(40, 183, 166, 0.36);
-    }
-    .drop-zone {
-      border: 1.5px dashed rgba(148, 163, 184, 0.28);
-      background: rgba(9, 20, 36, 0.72);
-      border-radius: 16px;
-      padding: 10px;
-      margin-top: 8px;
-      transition: border-color 0.2s ease, background 0.2s ease;
-    }
-    .drop-zone.dragover {
-      border-color: #53d3c2;
-      background: rgba(40, 183, 166, 0.12);
-    }
-    .queue-list {
-      margin-top: 10px;
-      display: grid;
-      gap: 6px;
-    }
-    .queue-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: #091424;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 11px;
-      font-size: 12px;
-      animation: fade-up 260ms ease both;
-    }
-    .queue-name {
-      color: #e2e8f0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 68%;
-    }
-    .queue-state {
-      color: var(--muted);
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .chat-box {
-      margin-top: 12px;
-      background: rgba(8, 17, 31, 0.78);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-      text-align: right;
-    }
-    .chat-messages {
-      max-height: 160px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 8px;
-      font-size: 13px;
-    }
-    .chat-msg {
-      padding: 8px 11px;
-      border-radius: 12px;
-      max-width: 88%;
-      word-break: break-word;
-    }
-    .chat-msg.me {
-      align-self: flex-start;
-      background: rgba(40, 183, 166, 0.18);
-      color: #bff2eb;
-      border: 1px solid rgba(40, 183, 166, 0.28);
-    }
-    .chat-msg.peer {
-      align-self: flex-end;
-      background: rgba(111, 168, 255, 0.15);
-      color: #dbeafe;
-      border: 1px solid rgba(111, 168, 255, 0.25);
-    }
-    .chat-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .chat-row input {
-      margin: 0;
-      padding: 10px 12px;
-      font-size: 13px;
-      background: #091424;
-      color: #f8fafc;
-      border: 1px solid var(--border);
-    }
-    .chat-row button {
-      width: auto;
-      margin: 0;
-      padding: 10px 14px;
-      font-size: 13px;
-      white-space: nowrap;
-    }
-    .bg-alert {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(212, 155, 53, 0.14);
-      border: 1px solid rgba(212, 155, 53, 0.30);
-      color: #f8dc9c;
-      font-size: 12px;
-      display: none;
-    }
-    input[type="file"]:focus-visible, input[type="text"]:focus-visible, input.code-input:focus-visible {
-      border-color: rgba(40, 183, 166, 0.55);
-      box-shadow: 0 0 0 3px rgba(40, 183, 166, 0.10);
-      outline: none;
-    }
-    input[type="file"] {
-      direction: rtl;
-      background: #091424;
-      color: var(--muted);
-      border: 1px dashed rgba(148, 163, 184, 0.24);
-      cursor: pointer;
-      margin: 0;
-    }
-    input[type="file"]::file-selector-button {
-      border: 0;
-      border-radius: 9px;
-      padding: 9px 12px;
-      margin-inline-end: 10px;
-      background: rgba(40, 183, 166, 0.14);
-      color: #84dbcf;
-      font-family: inherit;
-      font-weight: 700;
-    }
-    progress {
-      width: 100%;
-      height: 12px;
-      margin-top: 10px;
-      border: 0;
-      border-radius: 999px;
-      overflow: hidden;
-      background: #1e2b40;
-    }
+    .btn-dark { background: rgba(148, 163, 184, 0.09); border: 1px solid var(--border); box-shadow: none; }
+    .btn-warn { background: rgba(148, 163, 184, 0.08); color: #c9d4e3; border: 1px solid var(--border); font-size: 13px; padding: 11px; box-shadow: none; }
+    .btn-stop { background: rgba(212, 155, 53, 0.16); color: #f6d58b; border: 1px solid rgba(212, 155, 53, 0.28); font-size: 13px; padding: 11px; box-shadow: none; }
+    .btn-danger { background: rgba(199, 90, 104, 0.12); color: #f0aeb6; border: 1px solid rgba(199, 90, 104, 0.20); font-size: 13px; padding: 9px 12px; margin-top: 8px; box-shadow: none; }
+    .toolbar-row, .filter-row, .card-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .toolbar-row button, .filter-row button, .card-actions button, .card-actions a { margin: 0; font-size: 13px; padding: 10px; }
+    .filter-row button { flex: 1; background: rgba(148, 163, 184, 0.08); color: var(--muted); border: 1px solid var(--border); box-shadow: none; }
+    .filter-row button.active { background: rgba(40, 183, 166, 0.18); color: #86dbcf; border-color: rgba(40, 183, 166, 0.36); }
+    .drop-zone { border: 1.5px dashed rgba(148, 163, 184, 0.28); background: rgba(9, 20, 36, 0.72); border-radius: 16px; padding: 10px; margin-top: 8px; }
+    .drop-zone.dragover { border-color: #53d3c2; background: rgba(40, 183, 166, 0.12); }
+    .queue-list { margin-top: 10px; display: grid; gap: 6px; }
+    .queue-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #091424; border: 1px solid var(--border); border-radius: 12px; padding: 8px 11px; font-size: 12px; }
+    .queue-name { color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 68%; }
+    .queue-state { color: var(--muted); font-weight: 700; white-space: nowrap; }
+    .chat-box { margin-top: 12px; background: rgba(8, 17, 31, 0.78); border: 1px solid var(--border); border-radius: 16px; padding: 12px; text-align: right; }
+    .chat-messages { max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; font-size: 13px; }
+    .chat-msg { padding: 8px 11px; border-radius: 12px; max-width: 88%; word-break: break-word; }
+    .chat-msg.me { align-self: flex-start; background: rgba(40, 183, 166, 0.18); color: #bff2eb; border: 1px solid rgba(40, 183, 166, 0.28); }
+    .chat-msg.peer { align-self: flex-end; background: rgba(111, 168, 255, 0.15); color: #dbeafe; border: 1px solid rgba(111, 168, 255, 0.25); }
+    .chat-row { display: flex; gap: 8px; align-items: center; }
+    .chat-row input { margin: 0; padding: 10px 12px; font-size: 13px; background: #091424; color: #f8fafc; border: 1px solid var(--border); }
+    .chat-row button { width: auto; margin: 0; padding: 10px 14px; font-size: 13px; white-space: nowrap; }
+    .bg-alert { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(212, 155, 53, 0.14); border: 1px solid rgba(212, 155, 53, 0.30); color: #f8dc9c; font-size: 12px; display: none; }
+    input[type="file"] { direction: rtl; background: #091424; color: var(--muted); border: 1px dashed rgba(148, 163, 184, 0.24); cursor: pointer; margin: 0; }
+    progress { width: 100%; height: 12px; margin-top: 10px; border: 0; border-radius: 999px; overflow: hidden; background: #1e2b40; }
     progress::-webkit-progress-bar { background: #1e2b40; border-radius: 999px; }
-    progress::-webkit-progress-value {
-      background: linear-gradient(90deg, var(--primary), #68cfbf);
-      border-radius: 999px;
-      transition: width 220ms ease;
-    }
-    progress::-moz-progress-bar {
-      background: linear-gradient(90deg, var(--primary), #68cfbf);
-      border-radius: 999px;
-      transition: width 220ms ease;
-    }
-    .download-card {
-      background: #091424;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px;
-      margin-top: 12px;
-      animation: fade-up 320ms ease both;
-    }
-    .preview-img {
-      display: block;
-      width: 100%;
-      max-height: 240px;
-      object-fit: contain;
-      border-radius: 12px;
-      background: #050a12;
-      margin-bottom: 8px;
-      cursor: zoom-in;
-    }
-    .preview-video {
-      display: block;
-      width: 100%;
-      max-height: 320px;
-      border-radius: 12px;
-      background: #000;
-      margin-bottom: 10px;
-    }
-    .download-item {
-      display: block;
-      background: rgba(40, 183, 166, 0.12);
-      color: #86dbcf;
-      padding: 12px;
-      border-radius: 11px;
-      border: 1px solid rgba(40, 183, 166, 0.16);
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 14px;
-      word-break: break-all;
-      transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
-    }
-    .download-item:hover {
-      background: rgba(40, 183, 166, 0.18);
-      border-color: rgba(40, 183, 166, 0.32);
-      transform: translateY(-1px);
-    }
-    .card-actions .download-item, .card-actions button {
-      flex: 1;
-    }
-    .note-muted, .hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 6px 0 12px;
-    }
-    .step-box {
-      background: rgba(8, 17, 31, 0.68);
-      padding: 16px;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      margin-top: 12px;
-      text-align: right;
-      animation: fade-up 380ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
-    }
-    #setupScreen, #senderBox, #receiverBox, #sendPanel, #transferPanel {
-      animation: section-enter 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
-    }
-    @keyframes fade-up {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes section-enter {
-      from { opacity: 0; transform: translateY(8px) scale(0.99); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes gentle-float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-    @keyframes soft-pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.55; }
-    }
-    .step-title {
-      font-weight: 800;
-      color: #86dbcf;
-      margin-bottom: 8px;
-      font-size: 14px;
-    }
-    .scanner-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(0, 0, 0, 0.86);
-    }
+    progress::-webkit-progress-value { background: linear-gradient(90deg, var(--primary), #68cfbf); border-radius: 999px; transition: width 220ms ease; }
+    .download-card { background: #091424; border: 1px solid var(--border); border-radius: 16px; padding: 10px; margin-top: 12px; }
+    .preview-img { display: block; width: 100%; max-height: 240px; object-fit: contain; border-radius: 12px; background: #050a12; margin-bottom: 8px; cursor: zoom-in; }
+    .preview-video { display: block; width: 100%; max-height: 320px; border-radius: 12px; background: #000; margin-bottom: 10px; }
+    .download-item { display: block; background: rgba(40, 183, 166, 0.12); color: #86dbcf; padding: 12px; border-radius: 11px; border: 1px solid rgba(40, 183, 166, 0.16); text-decoration: none; font-weight: 800; font-size: 14px; word-break: break-all; }
+    .note-muted, .hint { font-size: 12px; color: var(--muted); margin: 6px 0 12px; }
+    .step-box { background: rgba(8, 17, 31, 0.68); padding: 16px; border-radius: 18px; border: 1px solid var(--border); margin-top: 12px; text-align: right; }
+    .step-title { font-weight: 800; color: #86dbcf; margin-bottom: 8px; font-size: 14px; }
+    .scanner-modal { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0, 0, 0, 0.86); }
     .scanner-modal.open { display: flex; }
-    .lightbox-img {
-      max-width: 95vw;
-      max-height: 85vh;
-      object-fit: contain;
-      border-radius: 14px;
-      background: #000;
-    }
-    #setupScreen button {
-      min-height: 62px;
-      margin: 7px 0;
-    }
+    .lightbox-img { max-width: 95vw; max-height: 85vh; object-fit: contain; border-radius: 14px; background: #000; }
+    #setupScreen button { min-height: 62px; margin: 7px 0; }
+    @keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes gentle-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes soft-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
     @media (max-width: 480px) {
       body { padding: 10px; }
       .card { padding: 20px 16px; border-radius: 21px; }
-      .brand { width: 46px; height: 46px; border-radius: 14px; }
-      .badge { max-width: 100%; font-size: 11px; }
-      .step-box { padding: 13px; }
       .code-box { font-size: 24px; letter-spacing: 5px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-      }
     }
   </style>
 </head>
@@ -527,13 +248,11 @@
   <p id="connectionType" class="connection-type" role="status" aria-live="polite"></p>
   <div id="wakeIndicator" class="wake-pill">وضع الشاشة: تلقائي</div>
 
-  <!-- شاشة البداية -->
   <div id="setupScreen">
     <button onclick="initSender()">📤 إرسال من هذا الجهاز</button>
     <button class="btn-green" onclick="initReceiver()">📥 استلام على هذا الجهاز</button>
   </div>
 
-  <!-- المرسل -->
   <div id="senderBox" style="display:none;">
     <div class="step-box">
       <div class="step-title">كود الاتصال (6 أحرف وأرقام):</div>
@@ -544,7 +263,6 @@
     <button class="btn-warn" onclick="resetSession()">🔄 إلغاء / بدء من جديد</button>
   </div>
 
-  <!-- المستلم -->
   <div id="receiverBox" style="display:none;">
     <div class="step-box">
       <div class="step-title">أدخل كود الاتصال المكوّن من 6 أحرف وأرقام:</div>
@@ -555,7 +273,6 @@
     <button class="btn-warn" onclick="resetSession()">🔄 إلغاء / بدء من جديد</button>
   </div>
 
-  <!-- لوحة إرسال الملفات -->
   <div id="sendPanel" style="display:none; margin-top:14px;">
     <div class="step-box">
       <div class="step-title">اختر الصور أو الفيديوهات الأصلية:</div>
@@ -564,7 +281,7 @@
         <div class="hint" style="margin:6px 0 0;">اسحب الملفات هنا أو الصق صورة مباشرة (Ctrl+V).</div>
       </div>
       <div class="hint">
-        في الآيفون اختر <b>"اختيار ملف / Files"</b> بعد حفظ الفيديو في تطبيق الملفات، وفي الأندرويد اختر <b>"تصفح / Files"</b> لتقليل تحضير البداية وضمان الدقة الأصلية.
+        في الآيفون اختر <b>"اختيار ملف / Files"</b> بعد حفظ الفيديو في تطبيق الملفات، وفي الأندرويد اختر <b>"تصفح / Files"</b>.
       </div>
       <div id="queueBox" class="queue-list" style="display:none;"></div>
       <div class="toolbar-row">
@@ -586,32 +303,23 @@
     </div>
   </div>
 
-  <!-- لوحة تقدم النقل والاستلام والسجل المحفوظ -->
   <div id="transferPanel" style="display:none; margin-top:14px;">
     <div class="step-box">
       <p id="fileName" style="margin:0; font-weight:700; color:#38bdf8;">بانتظار بدء النقل...</p>
       <progress id="progressBar" value="0" max="100"></progress>
       <p id="progressText" dir="ltr" style="margin:6px 0 0; font-size:13px; color:#94a3b8; text-align:center;">0.00 MB / 0.00 MB (0%)</p>
-
-      <div id="bgAlert" class="bg-alert">
-        ⚠️ تم إخفاء تبويب المتصفح أو تبديل التطبيق أثناء النقل؛ أبقِ الصفحة ظاهرة والشاشة مضاءة لتفادي انقطاع الاتصال.
-      </div>
-
+      <div id="bgAlert" class="bg-alert">⚠️ تم إخفاء التبويب أثناء النقل؛ أبقِ الصفحة ظاهرة والشاشة مضاءة.</div>
       <div id="filterRow" class="filter-row" style="display:none;">
         <button id="filterAll" class="active" onclick="setFilter('all')">الكل</button>
         <button id="filterImages" onclick="setFilter('image')">الصور</button>
         <button id="filterVideos" onclick="setFilter('video')">الفيديوهات</button>
       </div>
-
       <div id="listActions" class="toolbar-row" style="display:none;">
         <button class="btn-danger" onclick="clearAllReceived()">🧹 مسح الكل</button>
       </div>
-
       <div id="downloads"></div>
       <button id="repairBtn" class="btn-warn" style="display:none; margin-top:12px;" onclick="resetSession()">🔄 إعادة الربط / اقتران جديد</button>
     </div>
-
-    <!-- دردشة نصية فورية مشفرة P2P -->
     <div id="chatBox" class="chat-box" style="display:none;">
       <div class="step-title">💬 رسالة نصية أو رابط مباشر مشفر</div>
       <div id="chatMessages" class="chat-messages"></div>
@@ -636,6 +344,7 @@
   document.getElementById('copyrightYear').textContent = new Date().getFullYear();
 
   const DB_URL = 'https://p2p-transfer-1eeb7-default-rtdb.europe-west1.firebasedatabase.app';
+  const FIREBASE_API_KEY = 'AIzaSyAAKXV2F_kr6U0alKwsOQ0_93lDRN82Msc';
   const LARGE_FILE_STREAM_THRESHOLD = 100 * 1024 * 1024;
   const MAX_BUFFERED_BYTES = 1.5 * 1024 * 1024;
   const MAX_PERSIST_BYTES = 150 * 1024 * 1024;
@@ -656,6 +365,69 @@
     ]
   };
 
+  let fbAuthSession = { idToken: null, expiresAt: 0 };
+
+  async function ensureAnonymousAuth() {
+    const now = Date.now();
+    if (fbAuthSession.idToken && now < fbAuthSession.expiresAt - 60000) {
+      return fbAuthSession.idToken;
+    }
+    const res = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(FIREBASE_API_KEY)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ returnSecureToken: true })
+      }
+    );
+    if (!res.ok) {
+      throw new Error(`فشل تسجيل الدخول المجهول (${res.status})؛ تأكد من تفعيل Anonymous Auth`);
+    }
+    const data = await res.json();
+    fbAuthSession = {
+      idToken: data.idToken,
+      expiresAt: now + Number(data.expiresIn || 3600) * 1000
+    };
+    return fbAuthSession.idToken;
+  }
+
+  async function roomEndpoint(code) {
+    const token = await ensureAnonymousAuth();
+    return `${DB_URL}/rooms/${encodeURIComponent(code)}.json?auth=${encodeURIComponent(token)}`;
+  }
+
+  async function dbPut(code, payload) {
+    const res = await fetch(await roomEndpoint(code), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`فشل إنشاء الغرفة (${res.status})`);
+  }
+
+  async function dbPatch(code, partial) {
+    const res = await fetch(await roomEndpoint(code), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(partial)
+    });
+    if (!res.ok) throw new Error(`فشل تحديث الغرفة (${res.status})`);
+  }
+
+  async function dbGet(code) {
+    const res = await fetch(await roomEndpoint(code));
+    if (res.status === 401 || res.status === 403) {
+      throw new Error(`مرفوض من قواعد Firebase (${res.status})`);
+    }
+    if (!res.ok) throw new Error(`تعذر قراءة كود الاتصال (${res.status})`);
+    return res.json();
+  }
+
+  async function dbDelete(code) {
+    if (!code) return;
+    try { await fetch(await roomEndpoint(code), { method: 'DELETE' }); } catch (_) {}
+  }
+
   const SESSION_KEY = 'p2p_transfer_state_v1';
   const WINDOW_PREFIX = 'P2P_WIN_STATE:';
   const DB_NAME = 'p2p_transfer_db_v1';
@@ -663,80 +435,28 @@
   const TRANSFER_RETRY_DELAY_MS = 2500;
   const CHUNK_INTEGRITY_SCHEME = 'sha256-chunks-v1';
 
-  let pc = null;
-  let dataChannel = null;
-  let wakeLock = null;
-  let dbPromise = null;
-  let cancelTransferRequested = false;
-  let isTransferring = false;
-  let pausedTransfer = null;
-  let transferIntegrityError = false;
-  let integrityPeerSupport = null;
-  let integritySupportResolver = null;
-  let connectionTypeDetection = null;
-  let currentFilter = 'all';
-  let soundEnabled = true;
-  let activeRoomCode = '';
-  let roomPollTimer = null;
+  let pc = null, dataChannel = null, wakeLock = null, dbPromise = null;
+  let cancelTransferRequested = false, isTransferring = false, pausedTransfer = null;
+  let transferIntegrityError = false, integrityPeerSupport = null, integritySupportResolver = null;
+  let connectionTypeDetection = null, currentFilter = 'all', soundEnabled = true;
+  let activeRoomCode = '', roomPollTimer = null;
+  let incomingMeta = null, receivedChunks = [], receivedBytes = 0, receiveStartTime = 0;
+  let expectedChunk = null, verifiedBytes = 0, integrityFailed = false, diskWriter = null;
 
   function generateRoomCode(length = 6) {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const arr = new Uint32Array(length);
     crypto.getRandomValues(arr);
-    let out = '';
-    for (let i = 0; i < length; i++) {
-      out += chars[arr[i] % chars.length];
-    }
-    return out;
-  }
-
-  function roomEndpoint(code) {
-    return `${DB_URL}/rooms/${encodeURIComponent(code)}.json`;
-  }
-
-  async function dbPut(code, payload) {
-    const res = await fetch(roomEndpoint(code), {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) throw new Error('تعذر الاتصال بقاعدة الإشارات (Firebase)');
-  }
-
-  async function dbPatch(code, partial) {
-    const res = await fetch(roomEndpoint(code), {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(partial)
-    });
-    if (!res.ok) throw new Error('تعذر تحديث بيانات الغرفة');
-  }
-
-  async function dbGet(code) {
-    const res = await fetch(roomEndpoint(code));
-    if (!res.ok) throw new Error('تعذر قراءة كود الاتصال');
-    return res.json();
-  }
-
-  async function dbDelete(code) {
-    if (!code) return;
-    try {
-      await fetch(roomEndpoint(code), { method: 'DELETE' });
-    } catch (_) {}
+    return Array.from(arr, (n) => chars[n % chars.length]).join('');
   }
 
   function stopRoomPolling() {
-    if (roomPollTimer) {
-      clearInterval(roomPollTimer);
-      roomPollTimer = null;
-    }
+    if (roomPollTimer) { clearInterval(roomPollTimer); roomPollTimer = null; }
   }
 
   function copyRoomCode(btnEl = null) {
     if (!activeRoomCode) return;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(activeRoomCode).catch(() => {});
-    }
+    navigator.clipboard?.writeText(activeRoomCode).catch(() => {});
     if (btnEl) {
       const old = btnEl.innerText;
       btnEl.innerText = 'تم النسخ ✓';
@@ -750,9 +470,7 @@
   }
 
   function notifyComplete() {
-    if (navigator.vibrate) {
-      try { navigator.vibrate([80, 40, 80]); } catch (_) {}
-    }
+    try { navigator.vibrate?.([80, 40, 80]); } catch (_) {}
     if (!soundEnabled) return;
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -763,10 +481,8 @@
       osc.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.14);
       gain.gain.setValueAtTime(0.08, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.26);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.26);
     } catch (_) {}
   }
 
@@ -775,7 +491,6 @@
     document.getElementById('lightboxImg').alt = alt || 'معاينة الصورة';
     document.getElementById('lightboxModal').classList.add('open');
   }
-
   function closeLightbox() {
     document.getElementById('lightboxModal').classList.remove('open');
     document.getElementById('lightboxImg').src = '';
@@ -787,14 +502,10 @@
     div.className = `chat-msg ${senderType}`;
     const urlMatch = text.match(/https?:\/\/[^\s]+/i);
     if (urlMatch) {
-      const link = document.createElement('a');
-      link.href = urlMatch[0];
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.style.color = '#86dbcf';
-      link.style.fontWeight = '700';
-      link.innerText = text;
-      div.appendChild(link);
+      const a = document.createElement('a');
+      a.href = urlMatch[0]; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.style.color = '#86dbcf'; a.style.fontWeight = '700'; a.innerText = text;
+      div.appendChild(a);
     } else {
       div.innerText = text;
     }
@@ -804,24 +515,16 @@
 
   function sendChatMessage() {
     const input = document.getElementById('chatInput');
-    const text = (input.value || '').trim();
+    const text = (input.value || '').trim().slice(0, 1000);
     if (!text) return;
-    if (!dataChannel || dataChannel.readyState !== 'open') {
-      alert('القناة غير متصلة بعد');
-      return;
-    }
-    try {
-      dataChannel.send(JSON.stringify({ type: 'chat_message', text }));
-      appendChatBubble(text, 'me');
-      input.value = '';
-    } catch (_) {
-      alert('تعذر إرسال الرسالة');
-    }
+    if (!dataChannel || dataChannel.readyState !== 'open') return alert('القناة غير متصلة بعد');
+    dataChannel.send(JSON.stringify({ type: 'chat_message', text }));
+    appendChatBubble(text, 'me');
+    input.value = '';
   }
 
   function clearSelectionQueue() {
-    const fileInput = document.getElementById('fileInput');
-    fileInput.value = '';
+    document.getElementById('fileInput').value = '';
     pausedTransfer = null;
     document.getElementById('resumeTransferBtn').style.display = 'none';
     document.getElementById('sendExtraActions').style.display = 'none';
@@ -829,41 +532,21 @@
   }
 
   function waitForIntegritySupport() {
-    if (integrityPeerSupport !== null) {
-      return Promise.resolve(integrityPeerSupport);
-    }
+    if (integrityPeerSupport !== null) return Promise.resolve(integrityPeerSupport);
     return new Promise((resolve) => {
-      let timeout;
-      integritySupportResolver = (supported) => {
-        clearTimeout(timeout);
-        integrityPeerSupport = supported;
-        integritySupportResolver = null;
-        resolve(supported);
-      };
-      timeout = setTimeout(() => integritySupportResolver?.(false), 600);
+      const t = setTimeout(() => { integrityPeerSupport = false; resolve(false); }, 600);
+      integritySupportResolver = (ok) => { clearTimeout(t); integrityPeerSupport = ok; resolve(ok); };
     });
   }
 
   function openFilesDB() {
     if (dbPromise) return dbPromise;
     dbPromise = new Promise((resolve) => {
-      if (!('indexedDB' in window)) {
-        resolve(null);
-        return;
-      }
-      try {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => resolve(null);
-      } catch (_) {
-        resolve(null);
-      }
+      if (!('indexedDB' in window)) return resolve(null);
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
     });
     return dbPromise;
   }
@@ -872,53 +555,24 @@
     const db = await openFilesDB();
     if (!db) return null;
     return new Promise((resolve) => {
-      try {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.add(record);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => resolve(null);
-        tx.onabort = () => resolve(null);
-      } catch (_) {
-        resolve(null);
-      }
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const req = tx.objectStore(STORE_NAME).add(record);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
     });
   }
 
   async function deleteReceivedItem(id) {
-    if (!id) return;
     const db = await openFilesDB();
-    if (!db) return;
-    return new Promise((resolve) => {
-      try {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.delete(id);
-        req.onsuccess = () => resolve(true);
-        req.onerror = () => resolve(false);
-      } catch (_) {
-        resolve(false);
-      }
-    });
+    if (!db || !id) return;
+    db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(id);
   }
 
   async function clearAllReceived() {
     const db = await openFilesDB();
-    if (db) {
-      await new Promise((resolve) => {
-        try {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          const store = tx.objectStore(STORE_NAME);
-          const req = store.clear();
-          req.onsuccess = () => resolve(true);
-          req.onerror = () => resolve(false);
-        } catch (_) {
-          resolve(false);
-        }
-      });
-    }
+    if (db) db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).clear();
     const downloads = document.getElementById('downloads');
-    downloads.querySelectorAll('.download-card').forEach(releaseCardObjectURL);
+    downloads.querySelectorAll('.download-card').forEach((c) => { if (c.objectUrl) URL.revokeObjectURL(c.objectUrl); });
     downloads.innerHTML = '';
     syncListActionsVisibility();
   }
@@ -927,15 +581,9 @@
     const db = await openFilesDB();
     if (!db) return [];
     return new Promise((resolve) => {
-      try {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => resolve([]);
-      } catch (_) {
-        resolve([]);
-      }
+      const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
     });
   }
 
@@ -945,9 +593,7 @@
     document.getElementById('listActions').style.display = hasItems ? 'flex' : 'none';
     document.getElementById('filterRow').style.display = hasItems ? 'flex' : 'none';
     cards.forEach((card) => {
-      const kind = card.dataset.kind || 'other';
-      const show = currentFilter === 'all' || currentFilter === kind;
-      card.style.display = show ? 'block' : 'none';
+      card.style.display = (currentFilter === 'all' || currentFilter === card.dataset.kind) ? 'block' : 'none';
     });
   }
 
@@ -959,200 +605,75 @@
     syncListActionsVisibility();
   }
 
-  function readWindowState() {
-    try {
-      if (typeof window.name === 'string' && window.name.startsWith(WINDOW_PREFIX)) {
-        return JSON.parse(window.name.slice(WINDOW_PREFIX.length));
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  function writeWindowState(obj) {
-    try {
-      window.name = WINDOW_PREFIX + JSON.stringify(obj);
-    } catch (_) {}
-  }
-
-  function clearWindowState() {
-    try {
-      if (typeof window.name === 'string' && window.name.startsWith(WINDOW_PREFIX)) {
-        window.name = '';
-      }
-    } catch (_) {}
-  }
-
   function getSessionState() {
-    let fromSession = null;
-    try {
-      fromSession = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
-    } catch (_) {}
-    const fromWin = readWindowState();
-    if (fromSession && fromWin) return { ...fromWin, ...fromSession };
-    return fromSession || fromWin || null;
+    try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch (_) { return null; }
   }
 
   function saveSessionState(partial) {
-    const next = { ...(getSessionState() || {}), ...partial };
     try {
+      const next = { ...(getSessionState() || {}), ...partial };
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(next));
+      window.name = WINDOW_PREFIX + JSON.stringify(next);
     } catch (_) {}
-    writeWindowState(next);
   }
 
   function resetSession() {
     stopRoomPolling();
-    if (activeRoomCode) {
-      dbDelete(activeRoomCode);
-      activeRoomCode = '';
-    }
-    if (diskWriter) {
-      diskWriter.abort?.();
-      diskWriter = null;
-    }
-    cancelTransferRequested = false;
-    isTransferring = false;
-    pausedTransfer = null;
-    transferIntegrityError = false;
-    connectionTypeDetection = null;
-    if (integritySupportResolver) integritySupportResolver(false);
-    integrityPeerSupport = null;
-    incomingMeta = null;
-    receivedChunks = [];
-    receivedBytes = 0;
-    expectedChunk = null;
-    verifiedBytes = 0;
-    integrityFailed = false;
-
+    if (activeRoomCode) { dbDelete(activeRoomCode); activeRoomCode = ''; }
+    diskWriter?.abort?.(); diskWriter = null;
+    cancelTransferRequested = false; isTransferring = false; pausedTransfer = null;
+    transferIntegrityError = false; connectionTypeDetection = null;
+    integrityPeerSupport = null; incomingMeta = null; receivedChunks = []; receivedBytes = 0;
+    expectedChunk = null; verifiedBytes = 0; integrityFailed = false;
+    try { dataChannel?.close(); } catch (_) {}
+    try { pc?.close(); } catch (_) {}
+    pc = null; dataChannel = null;
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+    document.getElementById('senderBox').style.display = 'none';
+    document.getElementById('receiverBox').style.display = 'none';
+    document.getElementById('sendPanel').style.display = 'none';
+    document.getElementById('chatBox').style.display = 'none';
     document.getElementById('connectionType').style.display = 'none';
     document.getElementById('resumeTransferBtn').style.display = 'none';
     document.getElementById('cancelTransferBtn').style.display = 'none';
     document.getElementById('sendExtraActions').style.display = 'none';
-    document.getElementById('chatBox').style.display = 'none';
-    document.getElementById('bgAlert').style.display = 'none';
-
-    try {
-      sessionStorage.removeItem(SESSION_KEY);
-    } catch (_) {}
-    clearWindowState();
-    if (dataChannel) {
-      try { dataChannel.close(); } catch (_) {}
-    }
-    if (pc) {
-      try { pc.close(); } catch (_) {}
-    }
-    pc = null;
-    dataChannel = null;
-
-    document.getElementById('senderBox').style.display = 'none';
-    document.getElementById('receiverBox').style.display = 'none';
-    document.getElementById('sendPanel').style.display = 'none';
-    document.getElementById('senderRoomCode').innerText = '------';
-    document.getElementById('copyRoomBtn').disabled = true;
-    document.getElementById('receiverRoomInput').value = '';
     document.getElementById('connectReceiverBtn').disabled = false;
     document.getElementById('setupScreen').style.display = 'block';
     document.getElementById('status').innerText = 'اختر وضع الجهاز لبدء الربط المباشر';
   }
 
-  function escapeHtml(str) {
-    return String(str || '').replace(/[&<>"']/g, (m) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[m]));
-  }
+  const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const isImageFile = (n, t) => (t && t.toLowerCase().startsWith('image/')) || /\.(png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(n || '');
+  const isVideoFile = (n, t) => (t && t.toLowerCase().startsWith('video/')) || /\.(mp4|mov|mkv|webm|avi|m4v|3gp)$/i.test(n || '');
+  const formatSize = (b) => b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(2)} GB` : `${(b / 1024 ** 2).toFixed(2)} MB`;
+  const bytesToHex = (buf) => Array.from(new Uint8Array(buf), (x) => x.toString(16).padStart(2, '0')).join('');
 
-  function isImageFile(fileName, mimeType) {
-    if (mimeType && mimeType.toLowerCase().startsWith('image/')) return true;
-    return /\.(png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(fileName || '');
-  }
-
-  function isVideoFile(fileName, mimeType) {
-    if (mimeType && mimeType.toLowerCase().startsWith('video/')) return true;
-    return /\.(mp4|mov|mkv|webm|avi|m4v|3gp)$/i.test(fileName || '');
-  }
-
-  function formatSize(bytes) {
-    if (bytes >= 1024 * 1024 * 1024) {
-      return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
-    }
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  }
-
-  function formatEta(seconds) {
-    if (!Number.isFinite(seconds) || seconds <= 0) return '';
-    if (seconds < 60) return ` • باقي ${Math.ceil(seconds)} ث`;
-    const m = Math.floor(seconds / 60);
-    const s = Math.ceil(seconds % 60);
-    return ` • باقي ${m}:${String(s).padStart(2, '0')} د`;
-  }
-
-  function formatProgress(currentBytes, totalBytes, pct, speedMBps = null) {
+  function formatProgress(cur, total, pct, speedMBps = null) {
     let extra = '';
-    if (typeof speedMBps === 'number' && speedMBps > 0) {
-      extra += ` • ${speedMBps.toFixed(1)} MB/s`;
-      const remainingBytes = Math.max(0, totalBytes - currentBytes);
-      const remainingSec = remainingBytes / (speedMBps * 1024 * 1024);
-      extra += formatEta(remainingSec);
+    if (speedMBps > 0) {
+      const remSec = Math.max(0, total - cur) / (speedMBps * 1024 * 1024);
+      const eta = remSec < 60 ? `${Math.ceil(remSec)} ث` : `${Math.floor(remSec / 60)}:${String(Math.ceil(remSec % 60)).padStart(2, '0')} د`;
+      extra = ` • ${speedMBps.toFixed(1)} MB/s • باقي ${eta}`;
     }
-    return `${formatSize(currentBytes)} / ${formatSize(totalBytes)} (${pct}%)${extra}`;
-  }
-
-  function bytesToHex(bytes) {
-    return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('');
-  }
-
-  function releaseCardObjectURL(card) {
-    if (card.objectUrl) {
-      URL.revokeObjectURL(card.objectUrl);
-      card.objectUrl = null;
-    }
+    return `${formatSize(cur)} / ${formatSize(total)} (${pct}%)${extra}`;
   }
 
   function renderQueuePreview(statesMap = {}) {
     const files = Array.from(document.getElementById('fileInput').files || []);
-    const queueBox = document.getElementById('queueBox');
-    if (files.length === 0) {
-      queueBox.style.display = 'none';
-      queueBox.innerHTML = '';
-      return;
-    }
-    queueBox.style.display = 'grid';
-    queueBox.innerHTML = '';
-    files.forEach((f, idx) => {
-      const row = document.createElement('div');
-      row.className = 'queue-item';
-      const label = statesMap[idx] || 'بانتظار';
-      row.innerHTML = `<span class="queue-name" dir="ltr">${escapeHtml(f.name)} (${formatSize(f.size)})</span><span class="queue-state">${escapeHtml(label)}</span>`;
-      queueBox.appendChild(row);
-    });
+    const box = document.getElementById('queueBox');
+    if (!files.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.style.display = 'grid';
+    box.innerHTML = files.map((f, i) => `<div class="queue-item"><span class="queue-name" dir="ltr">${escapeHtml(f.name)} (${formatSize(f.size)})</span><span class="queue-state">${escapeHtml(statesMap[i] || 'بانتظار')}</span></div>`).join('');
   }
 
   function handleFileSelection() {
-    const fileInput = document.getElementById('fileInput');
-    const sendBtn = document.getElementById('sendBtn');
-    const files = Array.from(fileInput.files || []);
+    const files = Array.from(document.getElementById('fileInput').files || []);
     pausedTransfer = null;
-    document.getElementById('resumeTransferBtn').style.display = 'none';
+    document.getElementById('sendBtn').disabled = files.length === 0;
     document.getElementById('sendExtraActions').style.display = files.length > 0 ? 'flex' : 'none';
-    sendBtn.disabled = files.length === 0;
-
-    if (files.length === 0) {
-      renderQueuePreview();
-      document.getElementById('fileName').innerText = 'بانتظار بدء النقل...';
-      return;
-    }
-
-    const preparing = files.some((file) => file.size === 0);
-    document.getElementById('transferPanel').style.display = 'block';
-    document.getElementById('fileName').innerText = preparing
-      ? 'جارٍ تجهيز الملفات الأصلية من الجهاز أو iCloud...'
-      : `تم اختيار ${files.length} ملف — جاهز للإرسال`;
+    document.getElementById('transferPanel').style.display = files.length ? 'block' : 'none';
+    document.getElementById('fileName').innerText = files.length ? `تم اختيار ${files.length} ملف — جاهز للإرسال` : 'بانتظار بدء النقل...';
     renderQueuePreview();
-
-    requestAnimationFrame(() => {
-      const box = document.getElementById('queueBox');
-      if (box) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    });
   }
 
   async function createDirectDiskWriter(fileName) {
@@ -1160,24 +681,14 @@
     try {
       const handle = await window.showSaveFilePicker({ suggestedName: fileName });
       const writable = await handle.createWritable();
-      return {
-        write: (buf) => writable.write(buf),
-        close: () => writable.close(),
-        abort: () => writable.abort().catch(() => {})
-      };
-    } catch (_) {
-      return null;
-    }
+      return { write: (b) => writable.write(b), close: () => writable.close(), abort: () => writable.abort().catch(() => {}) };
+    } catch (_) { return null; }
   }
 
   async function shareReceivedFile(blob, safeName, mimeType) {
     try {
       const file = new File([blob], safeName, { type: mimeType || 'application/octet-stream' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: safeName });
-      } else {
-        alert('المشاركة المباشرة غير مدعومة في هذا المتصفح؛ استخدم زر الحفظ.');
-      }
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: safeName });
     } catch (_) {}
   }
 
@@ -1188,136 +699,69 @@
     card.dataset.kind = isImageFile(safeName, item.type) ? 'image' : (isVideoFile(safeName, item.type) ? 'video' : 'other');
 
     if (item.savedDirectly) {
-      const div = document.createElement('div');
-      div.className = 'download-item';
-      div.innerHTML = `✅ تم حفظه مباشرة على القرص: <span dir="ltr">${escapeHtml(safeName)}</span> (${formatSize(item.size || 0)})`;
-      card.appendChild(div);
+      card.innerHTML = `<div class="download-item">✅ تم حفظه مباشرة على القرص: <span dir="ltr">${escapeHtml(safeName)}</span> (${formatSize(item.size || 0)})</div>`;
     } else if (item.blob) {
       const url = URL.createObjectURL(item.blob);
       card.objectUrl = url;
       if (isImageFile(safeName, item.type)) {
         const img = document.createElement('img');
-        img.className = 'preview-img';
-        img.src = url;
-        img.alt = safeName;
-        img.loading = 'lazy';
+        img.className = 'preview-img'; img.src = url; img.alt = safeName;
         img.onclick = () => openLightbox(url, safeName);
         card.appendChild(img);
       } else if (isVideoFile(safeName, item.type)) {
-        const video = document.createElement('video');
-        video.className = 'preview-video';
-        video.src = url;
-        video.controls = true;
-        video.playsInline = true;
-        video.preload = 'metadata';
-        video.setAttribute('aria-label', `معاينة الفيديو: ${safeName}`);
-        const previewNote = document.createElement('div');
-        previewNote.className = 'note-muted';
-        previewNote.innerText = 'شغّل الفيديو هنا لمعاينته قبل حفظه.';
-        video.addEventListener('error', () => {
-          previewNote.innerText = 'تعذرت معاينة هذا التنسيق في المتصفح؛ يمكنك حفظ الملف الأصلي.';
-        });
-        card.appendChild(video);
-        card.appendChild(previewNote);
+        const v = document.createElement('video');
+        v.className = 'preview-video'; v.src = url; v.controls = true; v.playsInline = true;
+        card.appendChild(v);
       }
-
       const actions = document.createElement('div');
       actions.className = 'card-actions';
-
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = safeName;
-      link.className = 'download-item';
-      link.innerHTML = `⬇️ حفظ: <span dir="ltr">${escapeHtml(safeName)}</span>`;
-      actions.appendChild(link);
-
+      const a = document.createElement('a');
+      a.href = url; a.download = safeName; a.className = 'download-item';
+      a.innerHTML = `⬇️ حفظ: <span dir="ltr">${escapeHtml(safeName)}</span>`;
+      actions.appendChild(a);
       if (navigator.share) {
-        const shareBtn = document.createElement('button');
-        shareBtn.type = 'button';
-        shareBtn.className = 'btn-dark';
-        shareBtn.innerText = '📤 مشاركة';
-        shareBtn.onclick = () => shareReceivedFile(item.blob, safeName, item.type);
-        actions.appendChild(shareBtn);
+        const sb = document.createElement('button');
+        sb.type = 'button'; sb.className = 'btn-dark'; sb.innerText = '📤 مشاركة';
+        sb.onclick = () => shareReceivedFile(item.blob, safeName, item.type);
+        actions.appendChild(sb);
       }
-
       card.appendChild(actions);
     } else {
-      const info = document.createElement('div');
-      info.className = 'download-item';
-      info.style.background = '#1e293b';
-      info.style.color = '#cbd5e1';
-      info.innerHTML = `🎬 <span dir="ltr">${escapeHtml(safeName)}</span> (${formatSize(item.size || 0)})`;
-      card.appendChild(info);
-
-      const note = document.createElement('div');
-      note.className = 'note-muted';
-      note.innerText = isAfterReload
-        ? 'تم تحديث الصفحة؛ الملفات الضخمة لا تُخزَّن تلقائياً داخل ذاكرة المتصفح لتجنب التعليق.'
-        : 'ملف كبير جداً للحفظ التلقائي داخل ذاكرة المتصفح؛ احفظه مباشرة أو استخدم أداة نقل ملفات ضخمة.';
-      card.appendChild(note);
+      card.innerHTML = `<div class="download-item" style="background:#1e293b;color:#cbd5e1;">🎬 <span dir="ltr">${escapeHtml(safeName)}</span> (${formatSize(item.size || 0)})</div><div class="note-muted">${isAfterReload ? 'تم تحديث الصفحة؛ الملفات الضخمة لا تُخزّن تلقائياً.' : 'ملف كبير جداً للحفظ التلقائي.'}</div>`;
     }
 
-    const delBtn = document.createElement('button');
-    delBtn.className = 'btn-danger';
-    delBtn.innerText = '🗑️ إزالة من القائمة';
-    delBtn.onclick = async () => {
+    const del = document.createElement('button');
+    del.className = 'btn-danger'; del.innerText = '🗑️ إزالة من القائمة';
+    del.onclick = async () => {
       if (item.id) await deleteReceivedItem(item.id);
-      releaseCardObjectURL(card);
-      card.remove();
-      syncListActionsVisibility();
+      if (card.objectUrl) URL.revokeObjectURL(card.objectUrl);
+      card.remove(); syncListActionsVisibility();
     };
-    card.appendChild(delBtn);
-
+    card.appendChild(del);
     document.getElementById('downloads').appendChild(card);
     syncListActionsVisibility();
-  }
-
-  function updateWakeIndicator(active) {
-    const el = document.getElementById('wakeIndicator');
-    if (!el) return;
-    el.innerText = active ? 'وضع الشاشة: منع الإطفاء نشط ✓' : 'وضع الشاشة: تلقائي';
   }
 
   async function keepScreenAwake() {
     try {
       if ('wakeLock' in navigator) {
         wakeLock = await navigator.wakeLock.request('screen');
-        updateWakeIndicator(true);
-        wakeLock.addEventListener('release', () => updateWakeIndicator(false));
+        document.getElementById('wakeIndicator').innerText = 'وضع الشاشة: منع الإطفاء نشط ✓';
       }
-    } catch (_) {
-      updateWakeIndicator(false);
-    }
+    } catch (_) {}
   }
 
   function waitIceReady(connection) {
     return new Promise((resolve) => {
-      if (connection.iceGatheringState === 'complete') {
-        resolve();
-        return;
-      }
+      if (connection.iceGatheringState === 'complete') return resolve();
       let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        connection.removeEventListener('icegatheringstatechange', onState);
-        connection.removeEventListener('icecandidate', onCandidate);
-        clearTimeout(maxTimer);
-        resolve();
-      };
-      const onCandidate = (event) => {
-        if (!event.candidate) {
-          finish();
-        } else if (/\btyp\s+(srflx|relay)\b/.test(event.candidate.candidate)) {
-          setTimeout(finish, 400);
-        }
-      };
-      const onState = () => {
-        if (connection.iceGatheringState === 'complete') finish();
-      };
-      connection.addEventListener('icegatheringstatechange', onState);
-      connection.addEventListener('icecandidate', onCandidate);
-      const maxTimer = setTimeout(finish, 3500);
+      const finish = () => { if (!done) { done = true; clearTimeout(t); resolve(); } };
+      connection.addEventListener('icecandidate', (e) => {
+        if (!e.candidate) finish();
+        else if (/\btyp\s+(srflx|relay)\b/.test(e.candidate.candidate)) setTimeout(finish, 400);
+      });
+      connection.addEventListener('icegatheringstatechange', () => { if (connection.iceGatheringState === 'complete') finish(); });
+      const t = setTimeout(finish, 3500);
     });
   }
 
@@ -1326,42 +770,22 @@
     channel.bufferedAmountLowThreshold = Math.floor(maxBuffered / 2);
     await new Promise((resolve) => {
       let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        channel.removeEventListener('bufferedamountlow', onLow);
-        clearTimeout(timer);
-        resolve();
-      };
-      const onLow = () => {
-        if (channel.bufferedAmount <= channel.bufferedAmountLowThreshold) finish();
-      };
-      const timer = setTimeout(finish, 45);
+      const finish = () => { if (!done) { done = true; channel.removeEventListener('bufferedamountlow', onLow); clearTimeout(t); resolve(); } };
+      const onLow = () => { if (channel.bufferedAmount <= channel.bufferedAmountLowThreshold) finish(); };
+      const t = setTimeout(finish, 45);
       channel.addEventListener('bufferedamountlow', onLow);
     });
   }
 
-  function waitRetryDelay() {
-    return new Promise((resolve) => setTimeout(resolve, TRANSFER_RETRY_DELAY_MS));
-  }
-
   async function sendWithTransferRetry(payload, beforeRetry = null) {
     while (!cancelTransferRequested) {
-      if (dataChannel && dataChannel.readyState === 'open') {
-        try {
-          dataChannel.send(payload);
-          return true;
-        } catch (_) {}
+      if (dataChannel?.readyState === 'open') {
+        try { dataChannel.send(payload); return true; } catch (_) {}
       }
-
-      document.getElementById('fileName').innerText =
-        'انقطع الاتصال؛ ستتم إعادة المحاولة تلقائياً...';
-      await waitRetryDelay();
-
-      if (!cancelTransferRequested && dataChannel && dataChannel.readyState === 'open' && beforeRetry) {
-        try {
-          beforeRetry();
-        } catch (_) {}
+      document.getElementById('fileName').innerText = 'انقطع الاتصال؛ إعادة المحاولة تلقائياً...';
+      await new Promise((r) => setTimeout(r, TRANSFER_RETRY_DELAY_MS));
+      if (!cancelTransferRequested && dataChannel?.readyState === 'open' && beforeRetry) {
+        try { beforeRetry(); } catch (_) {}
       }
     }
     return false;
@@ -1371,667 +795,237 @@
     if (!isTransferring) return;
     cancelTransferRequested = true;
     document.getElementById('cancelTransferBtn').disabled = true;
-    document.getElementById('fileName').innerText = 'جارٍ إيقاف النقل الحالي...';
   }
-
-  let incomingMeta = null;
-  let receivedChunks = [];
-  let receivedBytes = 0;
-  let receiveStartTime = 0;
-  let expectedChunk = null;
-  let verifiedBytes = 0;
-  let integrityFailed = false;
-  let diskWriter = null;
 
   function bindChannel(channel) {
     channel.binaryType = 'arraybuffer';
-
     channel.onopen = () => {
       stopRoomPolling();
-      if (activeRoomCode) {
-        dbDelete(activeRoomCode);
-        activeRoomCode = '';
-      }
+      if (activeRoomCode) { dbDelete(activeRoomCode); activeRoomCode = ''; }
       keepScreenAwake();
-      saveSessionState({ role: channel.label === 'senderChannel' ? 'sender' : 'receiver', connected: true });
       document.getElementById('status').innerText = 'متصل ومشفر 🔒 جاهز للنقل';
       document.getElementById('senderBox').style.display = 'none';
       document.getElementById('receiverBox').style.display = 'none';
       document.getElementById('transferPanel').style.display = 'block';
       document.getElementById('chatBox').style.display = 'block';
       document.getElementById('repairBtn').style.display = 'none';
-      if (channel.label === 'senderChannel') {
-        document.getElementById('sendPanel').style.display = 'block';
-      }
+      if (channel.label === 'senderChannel') document.getElementById('sendPanel').style.display = 'block';
     };
-
     channel.onclose = () => {
       isTransferring = false;
       document.getElementById('cancelTransferBtn').style.display = 'none';
-      saveSessionState({ connected: false });
-      document.getElementById('status').innerText =
-        'انقطع الاتصال؛ اضغط "إعادة الربط" للمتابعة.';
+      document.getElementById('status').innerText = 'انقطع الاتصال؛ اضغط إعادة الربط.';
       document.getElementById('repairBtn').style.display = 'block';
     };
 
-    let incomingMessageQueue = Promise.resolve();
+    let queue = Promise.resolve();
     channel.onmessage = (event) => {
-      const failIncomingIntegrity = (message) => {
-        integrityFailed = true;
-        expectedChunk = null;
-        receivedChunks = [];
-        receivedBytes = 0;
-        verifiedBytes = 0;
-        if (diskWriter) {
-          diskWriter.abort?.();
-          diskWriter = null;
-        }
-        document.getElementById('fileName').innerText = message;
-        document.getElementById('progressBar').value = 0;
-        if (channel.readyState === 'open') {
-          try { channel.send(JSON.stringify({ type: 'integrity_error' })); } catch (_) {}
-        }
-      };
-
-      incomingMessageQueue = incomingMessageQueue.then(async () => {
+      queue = queue.then(async () => {
         if (typeof event.data === 'string') {
           const msg = JSON.parse(event.data);
-          if (msg.type === 'chat_message' && typeof msg.text === 'string') {
-            document.getElementById('chatBox').style.display = 'block';
-            appendChatBubble(msg.text, 'peer');
-            notifyComplete();
-            return;
-          }
-          if (msg.type === 'transfer_cancelled') {
-            receivedChunks = [];
-            receivedBytes = 0;
-            incomingMeta = null;
-            expectedChunk = null;
-            verifiedBytes = 0;
-            integrityFailed = false;
-            if (diskWriter) { diskWriter.abort?.(); diskWriter = null; }
-            document.getElementById('fileName').innerText = 'تم إلغاء النقل من جهاز الإرسال.';
-            document.getElementById('progressBar').value = 0;
-            return;
-          }
-          if (msg.type === 'transfer_paused') {
-            document.getElementById('fileName').innerText = 'تم إيقاف النقل مؤقتاً من جهاز الإرسال.';
-            return;
-          }
-          if (msg.type === 'integrity_supported') {
-            integrityPeerSupport = true;
-            if (integritySupportResolver) integritySupportResolver(true);
-            return;
-          }
-          if (msg.type === 'integrity_error') {
-            transferIntegrityError = true;
-            cancelTransferRequested = true;
-            document.getElementById('fileName').innerText =
-              'فشل التحقق من سلامة الملف لدى جهاز الاستلام؛ لم يُعتمد الملف.';
-            return;
-          }
-          if (msg.type === 'integrity_verified') {
-            document.getElementById('fileName').innerText =
-              `اكتمل النقل وتم التحقق من سلامة الملف: ${msg.name || ''}`;
-            return;
-          }
-          if (msg.type === 'file_chunk') {
-            if (!incomingMeta) {
-              failIncomingIntegrity('وصل جزء ملف دون بياناته؛ تعذر التحقق من سلامته.');
-              return;
-            }
-            expectedChunk = msg;
-            return;
-          }
-          if (typeof msg.name !== 'string' ||
-              !Number.isSafeInteger(msg.size) ||
-              msg.size < 0) {
-            failIncomingIntegrity('بيانات الملف غير صالحة؛ حدّث الصفحة على الجهازين ثم أعد المحاولة.');
-            return;
-          }
-
-          const resumeOffset = Number.isFinite(msg.offset) ? msg.offset : 0;
-          if (!incomingMeta ||
-              incomingMeta.name !== msg.name ||
-              incomingMeta.size !== msg.size ||
-              incomingMeta.integrity !== msg.integrity ||
-              resumeOffset === 0) {
-            incomingMeta = msg;
-            receivedChunks = [];
-            receivedBytes = 0;
-            verifiedBytes = 0;
-            integrityFailed = false;
+          if (msg.type === 'chat_message') { appendChatBubble(msg.text, 'peer'); notifyComplete(); return; }
+          if (msg.type === 'integrity_supported') { integrityPeerSupport = true; integritySupportResolver?.(true); return; }
+          if (msg.type === 'file_chunk') { expectedChunk = msg; return; }
+          if (typeof msg.name === 'string' && Number.isSafeInteger(msg.size)) {
+            incomingMeta = msg; receivedChunks = []; receivedBytes = 0; verifiedBytes = 0; integrityFailed = false; expectedChunk = null;
             receiveStartTime = performance.now();
             diskWriter = msg.size >= LARGE_FILE_STREAM_THRESHOLD ? await createDirectDiskWriter(msg.name) : null;
-          } else {
-            incomingMeta = msg;
-            receivedBytes = Math.min(resumeOffset, msg.size);
+            if (msg.integrity === CHUNK_INTEGRITY_SCHEME && channel.readyState === 'open') {
+              try { channel.send(JSON.stringify({ type: 'integrity_supported' })); } catch (_) {}
+            }
+            document.getElementById('transferPanel').style.display = 'block';
+            document.getElementById('fileName').innerHTML = `جاري الاستلام: <span dir="ltr">${escapeHtml(msg.name)}</span>`;
           }
-          expectedChunk = null;
-          if (msg.integrity === CHUNK_INTEGRITY_SCHEME && channel.readyState === 'open') {
-            try { channel.send(JSON.stringify({ type: 'integrity_supported' })); } catch (_) {}
-          }
-          document.getElementById('transferPanel').style.display = 'block';
-          document.getElementById('fileName').innerHTML = `جاري الاستلام: <span dir="ltr">${escapeHtml(incomingMeta.name)}</span>`;
-          const resumePercent = incomingMeta.size > 0
-            ? Math.min(100, Math.round((receivedBytes / incomingMeta.size) * 100))
-            : 0;
-          document.getElementById('progressBar').value = resumePercent;
-          document.getElementById('progressText').innerText =
-            formatProgress(receivedBytes, incomingMeta.size, resumePercent);
           return;
         }
-
         if (!incomingMeta || integrityFailed) return;
-        if (incomingMeta.integrity === CHUNK_INTEGRITY_SCHEME) {
-          if (!expectedChunk ||
-              !Number.isSafeInteger(expectedChunk.offset) ||
-              expectedChunk.offset !== receivedBytes ||
-              expectedChunk.length !== event.data.byteLength ||
-              !/^[a-f0-9]{64}$/i.test(expectedChunk.hash || '')) {
-            failIncomingIntegrity('فشل التحقق من سلامة أجزاء الملف؛ لم يتم حفظ الملف.');
-            return;
-          }
-          let actualHash;
-          try {
-            actualHash = bytesToHex(await crypto.subtle.digest('SHA-256', event.data));
-          } catch (error) {
-            failIncomingIntegrity(`تعذر التحقق من سلامة الملف: ${error.message}`);
-            return;
-          }
-          if (actualHash !== expectedChunk.hash.toLowerCase()) {
-            failIncomingIntegrity('فشل التحقق من سلامة أجزاء الملف؛ لم يتم حفظ الملف.');
+        if (incomingMeta.integrity === CHUNK_INTEGRITY_SCHEME && expectedChunk) {
+          const actual = bytesToHex(await crypto.subtle.digest('SHA-256', event.data));
+          if (actual !== expectedChunk.hash.toLowerCase()) {
+            integrityFailed = true;
+            document.getElementById('fileName').innerText = 'فشل التحقق من سلامة جزء الملف.';
             return;
           }
           verifiedBytes += event.data.byteLength;
         }
         expectedChunk = null;
-        if (receivedBytes + event.data.byteLength > incomingMeta.size) {
-          failIncomingIntegrity('حجم الأجزاء لا يطابق الملف؛ لم يتم حفظ الملف.');
-          return;
-        }
-
-        if (diskWriter) {
-          await diskWriter.write(event.data);
-        } else {
-          receivedChunks.push(event.data);
-        }
+        if (diskWriter) await diskWriter.write(event.data); else receivedChunks.push(event.data);
         receivedBytes += event.data.byteLength;
 
         const pct = Math.min(100, Math.round((receivedBytes / incomingMeta.size) * 100));
-        const elapsedSec = Math.max(0.25, (performance.now() - receiveStartTime) / 1000);
-        const speedMBps = (receivedBytes / (1024 * 1024)) / elapsedSec;
+        const speedMBps = (receivedBytes / (1024 * 1024)) / Math.max(0.25, (performance.now() - receiveStartTime) / 1000);
         document.getElementById('progressBar').value = pct;
         document.getElementById('progressText').innerText = formatProgress(receivedBytes, incomingMeta.size, pct, speedMBps);
 
-        if (receivedBytes === incomingMeta.size) {
-          const safeName = incomingMeta.name || 'file';
-          const mimeType = incomingMeta.type || 'application/octet-stream';
-          const totalSize = incomingMeta.size || 0;
-          const integrityVerified = incomingMeta.integrity === CHUNK_INTEGRITY_SCHEME &&
-            !integrityFailed && verifiedBytes === totalSize;
-
-          incomingMeta = null;
-          expectedChunk = null;
-          receivedBytes = 0;
-          verifiedBytes = 0;
-
+        if (receivedBytes >= incomingMeta.size) {
+          const safeName = incomingMeta.name, mimeType = incomingMeta.type || 'application/octet-stream', totalSize = incomingMeta.size;
+          incomingMeta = null; receivedBytes = 0; verifiedBytes = 0;
           if (diskWriter) {
-            await diskWriter.close();
-            diskWriter = null;
+            await diskWriter.close(); diskWriter = null;
             appendDownloadCard({ name: safeName, type: mimeType, size: totalSize, savedDirectly: true }, false);
           } else {
-            const blob = new Blob(receivedChunks, { type: mimeType });
-            receivedChunks = [];
-            let savedId = null;
-            if (totalSize <= MAX_PERSIST_BYTES) {
-              savedId = await saveReceivedItem({ name: safeName, type: mimeType, size: totalSize, blob });
-            }
+            const blob = new Blob(receivedChunks, { type: mimeType }); receivedChunks = [];
+            const savedId = totalSize <= MAX_PERSIST_BYTES ? await saveReceivedItem({ name: safeName, type: mimeType, size: totalSize, blob }) : null;
             appendDownloadCard({ id: savedId, name: safeName, type: mimeType, size: totalSize, blob }, false);
           }
-
           notifyComplete();
-          document.getElementById('fileName').innerHTML = integrityVerified
-            ? `اكتمل الاستلام والتحقق (SHA-256): <span dir="ltr">${escapeHtml(safeName)}</span>`
-            : `اكتمل الاستلام بدقة 100%: <span dir="ltr">${escapeHtml(safeName)}</span>`;
-          if (integrityVerified && channel.readyState === 'open') {
-            try { channel.send(JSON.stringify({ type: 'integrity_verified', name: safeName })); } catch (_) {}
-          }
+          document.getElementById('fileName').innerHTML = `اكتمل الاستلام: <span dir="ltr">${escapeHtml(safeName)}</span>`;
         }
-      }).catch((error) => {
-        document.getElementById('fileName').innerText =
-          `تعذرت معالجة النقل: ${error.message}`;
       });
     };
   }
 
-  function getConnectionType(stats) {
-    let activePair = null;
-    stats.forEach((report) => {
-      if (report.type === 'transport' && report.selectedCandidatePairId) {
-        activePair = stats.get(report.selectedCandidatePairId);
-      }
-    });
-    if (!activePair) {
-      stats.forEach((report) => {
-        if (report.type === 'candidate-pair' &&
-            report.state === 'succeeded' &&
-            (report.selected || report.nominated)) {
-          activePair = report;
-        }
-      });
-    }
-    if (!activePair) return null;
-
-    const localCandidate = stats.get(activePair.localCandidateId);
-    const remoteCandidate = stats.get(activePair.remoteCandidateId);
-    if (!localCandidate || !remoteCandidate) return null;
-    if (localCandidate.candidateType === 'relay' || remoteCandidate.candidateType === 'relay') {
-      return 'TURN (اتصال مرحّل)';
-    }
-    if (localCandidate.candidateType === 'host' && remoteCandidate.candidateType === 'host') {
-      return 'اتصال محلي (الشبكة نفسها)';
-    }
-    return 'P2P مباشر';
-  }
-
-  async function detectConnectionType(connection) {
-    if (connectionTypeDetection) return connectionTypeDetection;
-    const indicator = document.getElementById('connectionType');
-    indicator.style.display = 'block';
-    indicator.innerText = 'نوع الاتصال: جارٍ التحديد...';
-
-    connectionTypeDetection = (async () => {
-      for (let attempt = 0; attempt < 10; attempt++) {
-        try {
-          const stats = await connection.getStats();
-          const type = getConnectionType(stats);
-          if (type) {
-            indicator.innerText = `نوع الاتصال: ${type}`;
-            return;
-          }
-        } catch (_) {
-          indicator.innerText = 'تعذر تحديد نوع الاتصال';
-          return;
-        }
-        await new Promise((resolve) => setTimeout(resolve, 300));
-      }
-      indicator.innerText = 'تعذر تحديد نوع الاتصال';
-    })().finally(() => {
-      connectionTypeDetection = null;
-    });
-    return connectionTypeDetection;
-  }
-
   function watchPeerConnection(connection) {
     connection.onconnectionstatechange = () => {
-      if (connection.connectionState === 'connected') {
-        detectConnectionType(connection);
-      } else if (connection.connectionState === 'failed') {
-        document.getElementById('status').innerText =
-          'تعذر الاتصال بين الشبكتين. جرّب شبكة أخرى؛ قد تحتاج الشبكة المقيدة إلى خادم TURN.';
+      if (connection.connectionState === 'failed') {
+        document.getElementById('status').innerText = 'تعذر الاتصال المباشر؛ أعد المحاولة.';
         document.getElementById('repairBtn').style.display = 'block';
-      } else if (connection.connectionState === 'disconnected') {
-        document.getElementById('status').innerText =
-          'انقطع الاتصال مؤقتاً؛ ستتم إعادة المحاولة تلقائياً...';
       }
     };
   }
 
   async function initSender() {
     try {
-      stopRoomPolling();
-      keepScreenAwake();
-      saveSessionState({ role: 'sender', connected: false });
+      stopRoomPolling(); keepScreenAwake(); saveSessionState({ role: 'sender' });
       document.getElementById('setupScreen').style.display = 'none';
       document.getElementById('senderBox').style.display = 'block';
       document.getElementById('status').innerText = 'جاري إنشاء كود من 6 أحرف...';
-
       const code = generateRoomCode(6);
       activeRoomCode = code;
       document.getElementById('senderRoomCode').innerText = code;
       document.getElementById('copyRoomBtn').disabled = false;
-
-      pc = new RTCPeerConnection(rtcConfig);
-      watchPeerConnection(pc);
+      pc = new RTCPeerConnection(rtcConfig); watchPeerConnection(pc);
       dataChannel = pc.createDataChannel('senderChannel', { ordered: true });
       bindChannel(dataChannel);
-
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
+      await pc.setLocalDescription(await pc.createOffer());
       await waitIceReady(pc);
-
-      await dbPut(code, {
-        offer: JSON.stringify(pc.localDescription),
-        answer: null,
-        createdAt: Date.now()
-      });
-
+      await dbPut(code, { offer: JSON.stringify(pc.localDescription), answer: null, createdAt: Date.now() });
       document.getElementById('status').innerText = `أدخل الكود ${code} على جهاز الاستلام`;
-
       roomPollTimer = setInterval(async () => {
         if (!activeRoomCode || !pc || pc.signalingState !== 'have-local-offer') return;
         try {
           const room = await dbGet(activeRoomCode);
-          if (room && room.answer) {
+          if (room?.answer) {
             stopRoomPolling();
-            const answerDesc = JSON.parse(room.answer);
-            await pc.setRemoteDescription(new RTCSessionDescription(answerDesc));
-            document.getElementById('status').innerText = 'تم استلام الإجابة؛ جارٍ إتمام الاتصال المباشر...';
+            await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(room.answer)));
           }
         } catch (_) {}
       }, 1200);
-    } catch (error) {
-      document.getElementById('status').innerText = error.message || 'تعذر إنشاء الكود';
+    } catch (e) {
+      document.getElementById('status').innerText = e.message || 'تعذر إنشاء الكود';
       document.getElementById('repairBtn').style.display = 'block';
     }
   }
 
   async function initReceiver() {
-    stopRoomPolling();
-    keepScreenAwake();
-    saveSessionState({ role: 'receiver', connected: false });
+    stopRoomPolling(); keepScreenAwake(); saveSessionState({ role: 'receiver' });
     document.getElementById('setupScreen').style.display = 'none';
     document.getElementById('receiverBox').style.display = 'block';
-    document.getElementById('status').innerText = 'اكتب الكود المكوّن من 6 أحرف للاتصال';
-
-    pc = new RTCPeerConnection(rtcConfig);
-    watchPeerConnection(pc);
-    pc.ondatachannel = (event) => {
-      dataChannel = event.channel;
-      bindChannel(dataChannel);
-    };
+    pc = new RTCPeerConnection(rtcConfig); watchPeerConnection(pc);
+    pc.ondatachannel = (e) => { dataChannel = e.channel; bindChannel(dataChannel); };
   }
 
   async function joinRoomByCode() {
-    const btn = document.getElementById('connectReceiverBtn');
     const code = (document.getElementById('receiverRoomInput').value || '').trim().toUpperCase();
-    if (code.length !== 6) {
-      alert('أدخل كوداً مكوّناً من 6 أحرف وأرقام');
-      return;
-    }
-    btn.disabled = true;
+    if (code.length !== 6) return alert('أدخل كوداً من 6 أحرف وأرقام');
+    const btn = document.getElementById('connectReceiverBtn'); btn.disabled = true;
     try {
-      document.getElementById('status').innerText = 'جارٍ البحث عن الكود...';
       const room = await dbGet(code);
-      if (!room || !room.offer) {
-        throw new Error('الكود غير موجود أو انتهت صلاحيته');
-      }
+      if (!room?.offer) throw new Error('الكود غير موجود أو انتهت صلاحيته');
       activeRoomCode = code;
-      const offerDesc = JSON.parse(room.offer);
-      await pc.setRemoteDescription(new RTCSessionDescription(offerDesc));
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
+      await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(room.offer)));
+      await pc.setLocalDescription(await pc.createAnswer());
       await waitIceReady(pc);
-
       await dbPatch(code, { answer: JSON.stringify(pc.localDescription) });
-      document.getElementById('status').innerText = 'تم إرسال الإجابة؛ جارٍ فتح القناة المباشرة...';
-    } catch (error) {
+      document.getElementById('status').innerText = 'تم إرسال الإجابة؛ جارٍ فتح القناة...';
+    } catch (e) {
       btn.disabled = false;
-      document.getElementById('status').innerText = error.message || 'تعذر الاتصال بالكود';
+      document.getElementById('status').innerText = e.message || 'تعذر قراءة كود الاتصال';
     }
   }
 
   async function sendFiles(resume = false) {
-    const fileInput = document.getElementById('fileInput');
-    const files = Array.from(fileInput.files || []);
-    if (files.length === 0) {
-      alert('اختر ملفاً واحداً على الأقل');
-      return;
-    }
-    if (!dataChannel || dataChannel.readyState !== 'open') {
-      alert('القناة غير متصلة بعد؛ اضغط "إعادة الربط / اقتران جديد" لفتح قناة مباشرة');
-      document.getElementById('repairBtn').style.display = 'block';
-      return;
-    }
-    if (!window.crypto || !window.crypto.subtle) {
-      alert('التحقق من سلامة الملفات غير مدعوم في هذا المتصفح؛ افتح الصفحة عبر HTTPS.');
-      return;
-    }
-
+    const files = Array.from(document.getElementById('fileInput').files || []);
+    if (!files.length) return alert('اختر ملفاً واحداً على الأقل');
+    if (dataChannel?.readyState !== 'open') return alert('القناة غير متصلة بعد');
     await keepScreenAwake();
-    cancelTransferRequested = false;
-    transferIntegrityError = false;
-    isTransferring = true;
-    const sendBtn = document.getElementById('sendBtn');
-    const cancelBtn = document.getElementById('cancelTransferBtn');
-    const resumeBtn = document.getElementById('resumeTransferBtn');
-    sendBtn.disabled = true;
-    cancelBtn.disabled = false;
-    cancelBtn.style.display = 'block';
-    resumeBtn.style.display = 'none';
-    document.getElementById('transferPanel').style.display = 'block';
-
+    cancelTransferRequested = false; transferIntegrityError = false; isTransferring = true;
+    const sendBtn = document.getElementById('sendBtn'), cancelBtn = document.getElementById('cancelTransferBtn'), resumeBtn = document.getElementById('resumeTransferBtn');
+    sendBtn.disabled = true; cancelBtn.disabled = false; cancelBtn.style.display = 'block'; resumeBtn.style.display = 'none';
     const chunkSize = Number(document.getElementById('chunkSizeSelect')?.value) || 131072;
-    const transfer = resume && pausedTransfer
-      ? pausedTransfer
-      : { files, fileIndex: 0, offset: 0, queueStates: {} };
-    const queueStates = transfer.queueStates;
-    files.forEach((_, i) => {
-      if (!queueStates[i]) queueStates[i] = 'بانتظار';
-    });
-    renderQueuePreview(queueStates);
+    const transfer = resume && pausedTransfer ? pausedTransfer : { files, fileIndex: 0, offset: 0, queueStates: {} };
+    renderQueuePreview(transfer.queueStates);
 
     try {
       for (let i = transfer.fileIndex; i < files.length; i++) {
-        if (cancelTransferRequested) {
-          queueStates[i] = 'ملغى';
-          renderQueuePreview(queueStates);
-          break;
-        }
-        if (dataChannel.readyState !== 'open') {
-          throw new Error('انقطع الاتصال أثناء النقل');
-        }
-
+        if (cancelTransferRequested) break;
         const file = files[i];
-        queueStates[i] = 'جاري النقل';
-        renderQueuePreview(queueStates);
+        transfer.queueStates[i] = 'جاري النقل'; renderQueuePreview(transfer.queueStates);
         let offset = i === transfer.fileIndex ? transfer.offset : 0;
         const useIntegrity = file.size < LARGE_FILE_STREAM_THRESHOLD && integrityPeerSupport !== false;
+        const meta = () => JSON.stringify({ name: file.name, size: file.size, type: file.type, offset, ...(useIntegrity ? { integrity: CHUNK_INTEGRITY_SCHEME } : {}) });
+        if (!await sendWithTransferRetry(meta())) break;
+        if (useIntegrity && integrityPeerSupport === null) await waitForIntegritySupport();
 
-        const metadataForOffset = (currentOffset, includeIntegrity = useIntegrity) => JSON.stringify({
-          name: file.name,
-          size: file.size,
-          type: file.type,
-          offset: currentOffset,
-          ...(includeIntegrity ? { integrity: CHUNK_INTEGRITY_SCHEME } : {})
-        });
-
-        const metadataSent = await sendWithTransferRetry(metadataForOffset(offset));
-        if (!metadataSent) break;
-        if (useIntegrity && integrityPeerSupport === null) {
-          const supported = await waitForIntegritySupport();
-          if (!supported) {
-            const compatibleMetadataSent = await sendWithTransferRetry(metadataForOffset(offset, false));
-            if (!compatibleMetadataSent) break;
-          }
-        }
-
-        const sendStartTime = performance.now();
+        const start = performance.now();
         document.getElementById('fileName').innerHTML = `جاري الإرسال: <span dir="ltr">${escapeHtml(file.name)}</span>`;
-        const initialPercent = file.size > 0
-          ? Math.min(100, Math.round((offset / file.size) * 100))
-          : 0;
-        document.getElementById('progressBar').value = initialPercent;
-        document.getElementById('progressText').innerText = formatProgress(offset, file.size, initialPercent);
-
         while (offset < file.size) {
-          if (cancelTransferRequested) {
-            transfer.fileIndex = i;
-            transfer.offset = offset;
-            queueStates[i] = 'متوقف';
-            renderQueuePreview(queueStates);
-            break;
-          }
-          if (dataChannel.readyState !== 'open') {
-            throw new Error('انقطع الاتصال أثناء النقل');
-          }
+          if (cancelTransferRequested) { transfer.fileIndex = i; transfer.offset = offset; break; }
           await waitForBufferDrain(dataChannel, MAX_BUFFERED_BYTES);
-          const slice = file.slice(offset, offset + chunkSize);
-          const buffer = await slice.arrayBuffer();
-          let chunkMetadata = null;
+          const buffer = await file.slice(offset, offset + chunkSize).arrayBuffer();
           if (useIntegrity) {
-            const chunkHash = bytesToHex(await crypto.subtle.digest('SHA-256', buffer));
-            chunkMetadata = JSON.stringify({
-              type: 'file_chunk',
-              offset,
-              length: buffer.byteLength,
-              hash: chunkHash
-            });
-            const chunkMetadataSent = await sendWithTransferRetry(chunkMetadata, () => {
-              dataChannel.send(metadataForOffset(offset));
-            });
-            if (!chunkMetadataSent) break;
+            const hash = bytesToHex(await crypto.subtle.digest('SHA-256', buffer));
+            await sendWithTransferRetry(JSON.stringify({ type: 'file_chunk', offset, length: buffer.byteLength, hash }));
           }
-          const chunkSent = await sendWithTransferRetry(buffer, () => {
-            dataChannel.send(metadataForOffset(offset));
-            if (chunkMetadata) dataChannel.send(chunkMetadata);
-          });
-          if (!chunkSent) break;
-          offset += buffer.byteLength;
-          transfer.offset = offset;
-
+          if (!await sendWithTransferRetry(buffer)) break;
+          offset += buffer.byteLength; transfer.offset = offset;
           const pct = Math.min(100, Math.round((offset / file.size) * 100));
-          const elapsedSec = Math.max(0.25, (performance.now() - sendStartTime) / 1000);
-          const speedMBps = (offset / (1024 * 1024)) / elapsedSec;
+          const speed = (offset / (1024 * 1024)) / Math.max(0.25, (performance.now() - start) / 1000);
           document.getElementById('progressBar').value = pct;
-          document.getElementById('progressText').innerText = formatProgress(offset, file.size, pct, speedMBps);
+          document.getElementById('progressText').innerText = formatProgress(offset, file.size, pct, speed);
         }
-
         if (!cancelTransferRequested && offset >= file.size) {
-          queueStates[i] = 'اكتمل';
-          transfer.fileIndex = i + 1;
-          transfer.offset = 0;
-          renderQueuePreview(queueStates);
+          transfer.queueStates[i] = 'اكتمل'; transfer.fileIndex = i + 1; transfer.offset = 0; renderQueuePreview(transfer.queueStates);
         }
-        if (cancelTransferRequested) break;
       }
-
-      if (cancelTransferRequested && transferIntegrityError) {
-        pausedTransfer = null;
-        resumeBtn.style.display = 'none';
-        document.getElementById('fileName').innerText =
-          'فشل التحقق من سلامة الملف لدى جهاز الاستلام؛ أوقف النقل لحماية الملف.';
-      } else if (cancelTransferRequested) {
-        pausedTransfer = transfer;
-        queueStates[transfer.fileIndex] = 'متوقف';
-        renderQueuePreview(queueStates);
-        if (dataChannel && dataChannel.readyState === 'open') {
-          try { dataChannel.send(JSON.stringify({ type: 'transfer_paused' })); } catch (_) {}
-        }
-        document.getElementById('fileName').innerText = 'تم إيقاف النقل مؤقتاً؛ اضغط استئناف للمتابعة من موضع التوقف.';
-        resumeBtn.style.display = 'block';
+      if (cancelTransferRequested) {
+        pausedTransfer = transfer; resumeBtn.style.display = 'block';
+        document.getElementById('fileName').innerText = 'تم إيقاف النقل مؤقتاً؛ اضغط استئناف.';
       } else {
-        pausedTransfer = null;
-        notifyComplete();
-        document.getElementById('fileName').innerText = 'تم إرسال جميع الملفات بنجاح وبالدقة الأصلية!';
+        pausedTransfer = null; notifyComplete();
+        document.getElementById('fileName').innerText = 'تم إرسال جميع الملفات بنجاح!';
       }
-    } catch (err) {
-      document.getElementById('fileName').innerText = 'توقف النقل بسبب انقطاع الاتصال؛ أعد الربط ثم جرّب مجدداً.';
-      document.getElementById('repairBtn').style.display = 'block';
     } finally {
-      isTransferring = false;
-      cancelTransferRequested = false;
-      sendBtn.disabled = false;
-      cancelBtn.style.display = 'none';
+      isTransferring = false; cancelTransferRequested = false; sendBtn.disabled = false; cancelBtn.style.display = 'none';
     }
-  }
-
-  function applyDroppedOrPastedFiles(fileList) {
-    if (!fileList || fileList.length === 0) return;
-    const input = document.getElementById('fileInput');
-    const dt = new DataTransfer();
-    Array.from(input.files || []).forEach((f) => dt.items.add(f));
-    Array.from(fileList).forEach((f) => dt.items.add(f));
-    input.files = dt.files;
-    handleFileSelection();
   }
 
   const dropZone = document.getElementById('dropZone');
-  if (dropZone) {
-    ['dragenter', 'dragover'].forEach((ev) => {
-      dropZone.addEventListener(ev, (e) => {
-        e.preventDefault();
-        dropZone.classList.add('dragover');
-      });
-    });
-    ['dragleave', 'drop'].forEach((ev) => {
-      dropZone.addEventListener(ev, (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('dragover');
-      });
-    });
-    dropZone.addEventListener('drop', (e) => {
-      if (e.dataTransfer && e.dataTransfer.files) {
-        applyDroppedOrPastedFiles(e.dataTransfer.files);
-      }
-    });
-  }
-
-  document.addEventListener('paste', (e) => {
-    const items = e.clipboardData?.items;
-    if (!items) return;
-    const pastedFiles = [];
-    for (const item of items) {
-      if (item.kind === 'file') {
-        const f = item.getAsFile();
-        if (f) pastedFiles.push(f);
-      }
-    }
-    if (pastedFiles.length > 0 && document.getElementById('sendPanel').style.display !== 'none') {
-      applyDroppedOrPastedFiles(pastedFiles);
+  dropZone?.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone?.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone?.addEventListener('drop', (e) => {
+    e.preventDefault(); dropZone.classList.remove('dragover');
+    if (e.dataTransfer?.files?.length) {
+      const dt = new DataTransfer();
+      Array.from(document.getElementById('fileInput').files || []).forEach((f) => dt.items.add(f));
+      Array.from(e.dataTransfer.files).forEach((f) => dt.items.add(f));
+      document.getElementById('fileInput').files = dt.files;
+      handleFileSelection();
     }
   });
 
   document.addEventListener('visibilitychange', () => {
-    const alertBox = document.getElementById('bgAlert');
-    if (document.hidden && isTransferring) {
-      alertBox.style.display = 'block';
-    } else if (!document.hidden) {
-      keepScreenAwake();
-    }
+    document.getElementById('bgAlert').style.display = (document.hidden && isTransferring) ? 'block' : 'none';
+    if (!document.hidden) keepScreenAwake();
   });
 
-  let isRestoring = false;
-
-  async function restoreOnLoad() {
-    if (isRestoring) return;
-    isRestoring = true;
-    try {
-      const downloadsEl = document.getElementById('downloads');
-      downloadsEl.querySelectorAll('.download-card').forEach(releaseCardObjectURL);
-      downloadsEl.innerHTML = '';
-
-      const savedItems = await loadSavedItems();
-      if (savedItems.length > 0) {
-        document.getElementById('transferPanel').style.display = 'block';
-        for (const item of savedItems) {
-          appendDownloadCard(item, true);
-        }
-      }
-      syncListActionsVisibility();
-
-      const state = getSessionState();
-      if (state && state.role) {
-        document.getElementById('setupScreen').style.display = 'none';
-        document.getElementById('transferPanel').style.display = 'block';
-        document.getElementById('repairBtn').style.display = 'block';
-        document.getElementById('status').innerText =
-          'تم تحديث الصفحة — الاتصال المباشر السابق يتطلب إعادة اقتران أو إرسال كود جديد';
-        document.getElementById('fileName').innerText = 'الواجهة محفوظة بعد التحديث';
-      }
-    } finally {
-      isRestoring = false;
-    }
-  }
-
-  window.addEventListener('DOMContentLoaded', restoreOnLoad);
-  window.addEventListener('pageshow', (event) => {
-    if (event.persisted || getSessionState()) {
-      restoreOnLoad();
+  window.addEventListener('DOMContentLoaded', async () => {
+    const saved = await loadSavedItems();
+    if (saved.length) {
+      document.getElementById('transferPanel').style.display = 'block';
+      saved.forEach((item) => appendDownloadCard(item, true));
     }
   });
 </script>
 </body>
 </html>
-
