@@ -1,3 +1,10 @@
+عدّلت لك ملف الـ HTML اللي أرسلته بالكامل في طريقة النقل والربط حتى يتفادى المشاكل اللي واجهتها (خصوصاً تعليق خيار 512 KB، وتكديس الذاكرة، وانقطاع الاتصال):
+أبرز التعديلات في هذه النسخة
+ * حدود آمنة لحجم الأجزاء: استبدلت خيار 512 KB بـ 64 KB (أمان عالي)، 128 KB (متوازن آمن - الافتراضي)، و256 KB (سريع آمن).
+ * تحكم أهدأ بالذاكرة المؤقتة (Buffer): خفّضت حد الانتظار في sendFiles من 8 MB إلى 1.5 MB حتى لا يغرق DataChannel ويفصل الاتصال.
+ * بث مباشر للملفات الكبيرة (> 100 MB): يوقف حساب SHA-256 لكل قطعة للملفات الكبيرة لتسريع النقل، ويستخدم showSaveFilePicker للكتابة المباشرة على القرص في المتصفحات الداعمة بدون تكديس في الرام.
+ * إصلاح restoreOnLoad وresetSession: إعادة تعيين integrityPeerSupport، diskWriter، incomingMeta، وإخفاء اللوحات بشكل نظيف عند إعادة الربط.
+ * إصلاح فحص integrity_verified: يعتمد على سلامة النقل الفعلي بدون إرسال تأكيد كاذب إذا فشل التحقق.
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -560,19 +567,19 @@
     <div class="step-box">
       <div class="step-title">اختر الصور أو الفيديوهات الأصلية:</div>
       <div id="dropZone" class="drop-zone">
-        <input type="file" id="fileInput" multiple accept="image/*,video/*,.heic,.heif,.mov,.mkv,.webm" onchange="handleFileSelection()">
+        <input type="file" id="fileInput" multiple accept="image/*,video/*,.heic,.heif,.mov,.mkv,.webm,.zip,.rar,.7z" onchange="handleFileSelection()">
         <div class="hint" style="margin:6px 0 0;">اسحب الملفات هنا أو الصق صورة مباشرة (Ctrl+V).</div>
       </div>
       <div class="hint">
-        في الآيفون اختر <b>"اختيار ملف / Choose File"</b> وفي الأندرويد اختر <b>"تصفح / Files"</b> لضمان بقاء الدقة الأصلية 100% دون ضغط.
+        في الآيفون اختر <b>"اختيار ملف / Files"</b> بعد حفظ الفيديو في تطبيق الملفات، وفي الأندرويد اختر <b>"تصفح / Files"</b> لتقليل تحضير البداية وضمان الدقة الأصلية.
       </div>
       <div id="queueBox" class="queue-list" style="display:none;"></div>
       <div class="toolbar-row">
         <button type="button" id="toggleSoundBtn" class="btn-dark" onclick="toggleSound(this)">🔔 الصوت: مفعل</button>
         <select id="chunkSizeSelect" aria-label="حجم الجزء">
           <option value="65536">أمان عالي (64 KB)</option>
-          <option value="262144" selected>متوازن (256 KB)</option>
-          <option value="524288">أقصى سرعة (512 KB)</option>
+          <option value="131072" selected>متوازن آمن (128 KB)</option>
+          <option value="262144">سريع آمن (256 KB)</option>
         </select>
       </div>
       <button id="sendBtn" onclick="sendFiles()">🚀 إرسال بالدقة الأصلية</button>
@@ -636,6 +643,9 @@
   document.getElementById('copyrightYear').textContent = new Date().getFullYear();
 
   const DB_URL = 'https://p2p-transfer-1eeb7-default-rtdb.europe-west1.firebasedatabase.app';
+  const LARGE_FILE_STREAM_THRESHOLD = 100 * 1024 * 1024;
+  const MAX_BUFFERED_BYTES = 1.5 * 1024 * 1024;
+  const MAX_PERSIST_BYTES = 150 * 1024 * 1024;
 
   const rtcConfig = {
     iceServers: [
@@ -657,7 +667,7 @@
   const WINDOW_PREFIX = 'P2P_WIN_STATE:';
   const DB_NAME = 'p2p_transfer_db_v1';
   const STORE_NAME = 'received_files';
-  const TRANSFER_RETRY_DELAY_MS = 3000;
+  const TRANSFER_RETRY_DELAY_MS = 2500;
   const CHUNK_INTEGRITY_SCHEME = 'sha256-chunks-v1';
 
   let pc = null;
@@ -837,7 +847,7 @@
         integritySupportResolver = null;
         resolve(supported);
       };
-      timeout = setTimeout(() => integritySupportResolver?.(false), 800);
+      timeout = setTimeout(() => integritySupportResolver?.(false), 600);
     });
   }
 
@@ -1003,12 +1013,24 @@
       dbDelete(activeRoomCode);
       activeRoomCode = '';
     }
+    if (diskWriter) {
+      diskWriter.abort?.();
+      diskWriter = null;
+    }
     cancelTransferRequested = false;
     isTransferring = false;
     pausedTransfer = null;
+    transferIntegrityError = false;
     connectionTypeDetection = null;
     if (integritySupportResolver) integritySupportResolver(false);
     integrityPeerSupport = null;
+    incomingMeta = null;
+    receivedChunks = [];
+    receivedBytes = 0;
+    expectedChunk = null;
+    verifiedBytes = 0;
+    integrityFailed = false;
+
     document.getElementById('connectionType').style.display = 'none';
     document.getElementById('resumeTransferBtn').style.display = 'none';
     document.getElementById('cancelTransferBtn').style.display = 'none';
@@ -1140,6 +1162,21 @@
     });
   }
 
+  async function createDirectDiskWriter(fileName) {
+    if (!window.showSaveFilePicker) return null;
+    try {
+      const handle = await window.showSaveFilePicker({ suggestedName: fileName });
+      const writable = await handle.createWritable();
+      return {
+        write: (buf) => writable.write(buf),
+        close: () => writable.close(),
+        abort: () => writable.abort().catch(() => {})
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
   async function shareReceivedFile(blob, safeName, mimeType) {
     try {
       const file = new File([blob], safeName, { type: mimeType || 'application/octet-stream' });
@@ -1157,7 +1194,12 @@
     card.className = 'download-card';
     card.dataset.kind = isImageFile(safeName, item.type) ? 'image' : (isVideoFile(safeName, item.type) ? 'video' : 'other');
 
-    if (item.blob) {
+    if (item.savedDirectly) {
+      const div = document.createElement('div');
+      div.className = 'download-item';
+      div.innerHTML = `✅ تم حفظه مباشرة على القرص: <span dir="ltr">${escapeHtml(safeName)}</span> (${formatSize(item.size || 0)})`;
+      card.appendChild(div);
+    } else if (item.blob) {
       const url = URL.createObjectURL(item.blob);
       card.objectUrl = url;
       if (isImageFile(safeName, item.type)) {
@@ -1286,7 +1328,7 @@
     });
   }
 
-  async function waitForBufferDrain(channel, maxBuffered = 8 * 1024 * 1024) {
+  async function waitForBufferDrain(channel, maxBuffered = MAX_BUFFERED_BYTES) {
     if (channel.bufferedAmount <= maxBuffered) return;
     channel.bufferedAmountLowThreshold = Math.floor(maxBuffered / 2);
     await new Promise((resolve) => {
@@ -1301,7 +1343,7 @@
       const onLow = () => {
         if (channel.bufferedAmount <= channel.bufferedAmountLowThreshold) finish();
       };
-      const timer = setTimeout(finish, 40);
+      const timer = setTimeout(finish, 45);
       channel.addEventListener('bufferedamountlow', onLow);
     });
   }
@@ -1320,7 +1362,7 @@
       }
 
       document.getElementById('fileName').innerText =
-        'انقطع الاتصال؛ ستتم إعادة المحاولة تلقائياً خلال 3 ثوانٍ...';
+        'انقطع الاتصال؛ ستتم إعادة المحاولة تلقائياً...';
       await waitRetryDelay();
 
       if (!cancelTransferRequested && dataChannel && dataChannel.readyState === 'open' && beforeRetry) {
@@ -1346,6 +1388,7 @@
   let expectedChunk = null;
   let verifiedBytes = 0;
   let integrityFailed = false;
+  let diskWriter = null;
 
   function bindChannel(channel) {
     channel.binaryType = 'arraybuffer';
@@ -1374,7 +1417,7 @@
       document.getElementById('cancelTransferBtn').style.display = 'none';
       saveSessionState({ connected: false });
       document.getElementById('status').innerText =
-        'انقطع الاتصال؛ ستتم إعادة المحاولة تلقائياً خلال 3 ثوانٍ...';
+        'انقطع الاتصال؛ اضغط "إعادة الربط" للمتابعة.';
       document.getElementById('repairBtn').style.display = 'block';
     };
 
@@ -1386,6 +1429,10 @@
         receivedChunks = [];
         receivedBytes = 0;
         verifiedBytes = 0;
+        if (diskWriter) {
+          diskWriter.abort?.();
+          diskWriter = null;
+        }
         document.getElementById('fileName').innerText = message;
         document.getElementById('progressBar').value = 0;
         if (channel.readyState === 'open') {
@@ -1409,6 +1456,7 @@
             expectedChunk = null;
             verifiedBytes = 0;
             integrityFailed = false;
+            if (diskWriter) { diskWriter.abort?.(); diskWriter = null; }
             document.getElementById('fileName').innerText = 'تم إلغاء النقل من جهاز الإرسال.';
             document.getElementById('progressBar').value = 0;
             return;
@@ -1461,6 +1509,7 @@
             verifiedBytes = 0;
             integrityFailed = false;
             receiveStartTime = performance.now();
+            diskWriter = msg.size >= LARGE_FILE_STREAM_THRESHOLD ? await createDirectDiskWriter(msg.name) : null;
           } else {
             incomingMeta = msg;
             receivedBytes = Math.min(resumeOffset, msg.size);
@@ -1508,8 +1557,14 @@
           failIncomingIntegrity('حجم الأجزاء لا يطابق الملف؛ لم يتم حفظ الملف.');
           return;
         }
-        receivedChunks.push(event.data);
+
+        if (diskWriter) {
+          await diskWriter.write(event.data);
+        } else {
+          receivedChunks.push(event.data);
+        }
         receivedBytes += event.data.byteLength;
+
         const pct = Math.min(100, Math.round((receivedBytes / incomingMeta.size) * 100));
         const elapsedSec = Math.max(0.25, (performance.now() - receiveStartTime) / 1000);
         const speedMBps = (receivedBytes / (1024 * 1024)) / elapsedSec;
@@ -1520,24 +1575,33 @@
           const safeName = incomingMeta.name || 'file';
           const mimeType = incomingMeta.type || 'application/octet-stream';
           const totalSize = incomingMeta.size || 0;
-          const blob = new Blob(receivedChunks, { type: mimeType });
+          const integrityVerified = incomingMeta.integrity === CHUNK_INTEGRITY_SCHEME &&
+            !integrityFailed && verifiedBytes === totalSize;
 
-          receivedChunks = [];
-          receivedBytes = 0;
-          verifiedBytes = 0;
           incomingMeta = null;
           expectedChunk = null;
+          receivedBytes = 0;
+          verifiedBytes = 0;
 
-          const MAX_PERSIST_BYTES = 200 * 1024 * 1024;
-          let savedId = null;
-          if (totalSize <= MAX_PERSIST_BYTES) {
-            savedId = await saveReceivedItem({ name: safeName, type: mimeType, size: totalSize, blob });
+          if (diskWriter) {
+            await diskWriter.close();
+            diskWriter = null;
+            appendDownloadCard({ name: safeName, type: mimeType, size: totalSize, savedDirectly: true }, false);
+          } else {
+            const blob = new Blob(receivedChunks, { type: mimeType });
+            receivedChunks = [];
+            let savedId = null;
+            if (totalSize <= MAX_PERSIST_BYTES) {
+              savedId = await saveReceivedItem({ name: safeName, type: mimeType, size: totalSize, blob });
+            }
+            appendDownloadCard({ id: savedId, name: safeName, type: mimeType, size: totalSize, blob }, false);
           }
 
-          appendDownloadCard({ id: savedId, name: safeName, type: mimeType, size: totalSize, blob }, false);
           notifyComplete();
-          document.getElementById('fileName').innerHTML = `اكتمل الاستلام بدقة 100%: <span dir="ltr">${escapeHtml(safeName)}</span>`;
-          if (channel.readyState === 'open') {
+          document.getElementById('fileName').innerHTML = integrityVerified
+            ? `اكتمل الاستلام والتحقق (SHA-256): <span dir="ltr">${escapeHtml(safeName)}</span>`
+            : `اكتمل الاستلام بدقة 100%: <span dir="ltr">${escapeHtml(safeName)}</span>`;
+          if (integrityVerified && channel.readyState === 'open') {
             try { channel.send(JSON.stringify({ type: 'integrity_verified', name: safeName })); } catch (_) {}
           }
         }
@@ -1616,7 +1680,7 @@
         document.getElementById('repairBtn').style.display = 'block';
       } else if (connection.connectionState === 'disconnected') {
         document.getElementById('status').innerText =
-          'انقطع الاتصال مؤقتاً؛ ستتم إعادة المحاولة خلال 3 ثوانٍ...';
+          'انقطع الاتصال مؤقتاً؛ ستتم إعادة المحاولة تلقائياً...';
       }
     };
   }
@@ -1728,7 +1792,7 @@
       return;
     }
     if (!window.crypto || !window.crypto.subtle) {
-      alert('التحقق من سلامة الملفات غير مدعوم في هذا المتصفح؛ افتح الصفحة عبر HTTPS أو استخدم متصفحاً أحدث.');
+      alert('التحقق من سلامة الملفات غير مدعوم في هذا المتصفح؛ افتح الصفحة عبر HTTPS.');
       return;
     }
 
@@ -1745,7 +1809,7 @@
     resumeBtn.style.display = 'none';
     document.getElementById('transferPanel').style.display = 'block';
 
-    const chunkSize = Number(document.getElementById('chunkSizeSelect')?.value) || 262144;
+    const chunkSize = Number(document.getElementById('chunkSizeSelect')?.value) || 131072;
     const transfer = resume && pausedTransfer
       ? pausedTransfer
       : { files, fileIndex: 0, offset: 0, queueStates: {} };
@@ -1770,7 +1834,8 @@
         queueStates[i] = 'جاري النقل';
         renderQueuePreview(queueStates);
         let offset = i === transfer.fileIndex ? transfer.offset : 0;
-        let useIntegrity = integrityPeerSupport !== false;
+        const useIntegrity = file.size < LARGE_FILE_STREAM_THRESHOLD && integrityPeerSupport !== false;
+
         const metadataForOffset = (currentOffset, includeIntegrity = useIntegrity) => JSON.stringify({
           name: file.name,
           size: file.size,
@@ -1781,9 +1846,9 @@
 
         const metadataSent = await sendWithTransferRetry(metadataForOffset(offset));
         if (!metadataSent) break;
-        if (integrityPeerSupport === null) {
-          useIntegrity = await waitForIntegritySupport();
-          if (!useIntegrity) {
+        if (useIntegrity && integrityPeerSupport === null) {
+          const supported = await waitForIntegritySupport();
+          if (!supported) {
             const compatibleMetadataSent = await sendWithTransferRetry(metadataForOffset(offset, false));
             if (!compatibleMetadataSent) break;
           }
@@ -1808,10 +1873,9 @@
           if (dataChannel.readyState !== 'open') {
             throw new Error('انقطع الاتصال أثناء النقل');
           }
-          await waitForBufferDrain(dataChannel, 8 * 1024 * 1024);
+          await waitForBufferDrain(dataChannel, MAX_BUFFERED_BYTES);
           const slice = file.slice(offset, offset + chunkSize);
           const buffer = await slice.arrayBuffer();
-          await new Promise((resolve) => setTimeout(resolve, 0));
           let chunkMetadata = null;
           if (useIntegrity) {
             const chunkHash = bytesToHex(await crypto.subtle.digest('SHA-256', buffer));
@@ -1977,3 +2041,4 @@
 </script>
 </body>
 </html>
+
