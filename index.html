@@ -44,7 +44,6 @@
         linear-gradient(155deg, var(--bg-1), var(--bg-2) 52%, var(--bg-3));
     }
 
-    /* خلفية متحركة بأشكال ناعمة */
     .ambient-layer {
       position: fixed;
       inset: 0;
@@ -300,7 +299,7 @@
 
   <div class="card">
     <div class="brand" aria-hidden="true">⇄</div>
-    <span class="badge">WebRTC P2P + Relay • أجزاء ثابتة 200 KB + ACK • E2EE</span>
+    <span class="badge">WebRTC P2P + Relay • أجزاء ثابتة 300 KB + ACK • E2EE</span>
     <h2>نقل فائق الدقة بدون ضغط</h2>
     <p id="status">اختر وضع الجهاز لبدء الربط المباشر</p>
     <div id="wakeIndicator" class="wake-pill">وضع الشاشة: تلقائي</div>
@@ -374,12 +373,12 @@
         <div id="queueBox" class="queue-list" style="display:none;"></div>
 
         <div class="toolbar-row">
-          <div class="chunk-pill">⚡ حجم الجزء الثابت: 200 KB (ACK)</div>
+          <div class="chunk-pill">⚡ حجم الجزء الثابت: 300 KB (ACK)</div>
           <button type="button" id="toggleSoundBtn" class="btn-soft" onclick="toggleSound(this)">🔔 زر الصوت: مفعل</button>
           <button type="button" class="btn-soft" onclick="requestWakeLockBtn()">☀️ زر منع إطفاء الشاشة</button>
         </div>
 
-        <button id="sendBtn" class="btn-teal" onclick="sendFiles()">🚀 زر إرسال الملفات (200 KB)</button>
+        <button id="sendBtn" class="btn-teal" onclick="sendFiles()">🚀 زر إرسال الملفات (300 KB)</button>
 
         <div id="sendExtraActions" class="toolbar-row" style="display:none;">
           <button type="button" class="btn-indigo" onclick="sendFiles()">🔁 زر إعادة إرسال الدفعة</button>
@@ -449,12 +448,11 @@
     const ROOM_TTL_MS = 15 * 60 * 1000;
     const POLL_BASE_MS = 2000;
     const CHANNEL_OPEN_TIMEOUT_MS = 14000;
-    const FIXED_CHUNK_BYTES = 200 * 1024; // 200 KB ثابت دائماً
-    const MAX_BUFFERED_BYTES = 600 * 1024; // 3 أجزاء كحد أقصى في المخزن المؤقت
-    const ACK_TIMEOUT_MS = 9000;
+    const FIXED_CHUNK_BYTES = 300 * 1024; // 300 KB ثابت دائماً
+    const MAX_BUFFERED_BYTES = 900 * 1024; // 3 أجزاء كحد أقصى في المخزن المؤقت
+    const ACK_TIMEOUT_MS = 12000;
     const LARGE_FILE_STREAM_THRESHOLD = 10 * 1024 * 1024;
     const MAX_PERSIST_BYTES = 150 * 1024 * 1024;
-    const SMART_ZIP_MAX_BATCH_BYTES = 250 * 1024 * 1024;
     const RESUME_STORAGE_KEY = 'p2p_resume_offsets_v2';
     const TURN_STORAGE_KEY = 'p2p_custom_turn_v1';
     const DB_NAME = 'p2p_transfer_db_v2';
@@ -707,7 +705,7 @@
       document.getElementById('sendBtn').disabled = queuedFiles.length === 0;
       document.getElementById('sendExtraActions').style.display = queuedFiles.length ? 'flex' : 'none';
       document.getElementById('transferPanel').style.display = queuedFiles.length ? 'block' : 'none';
-      document.getElementById('fileName').innerText = queuedFiles.length ? `تم اختيار ${queuedFiles.length} ملف — جاهز (200 KB)` : 'بانتظار بدء النقل...';
+      document.getElementById('fileName').innerText = queuedFiles.length ? `تم اختيار ${queuedFiles.length} ملف — جاهز (300 KB)` : 'بانتظار بدء النقل...';
       renderQueuePreview();
     }
 
@@ -822,7 +820,7 @@
       if (!cards.length) return alert('لا توجد ملفات جاهزة.');
       const zipBlob = await buildZipBlob(cards.map(c => ({ name: c.fileName, blob: c.fileBlob })));
       const url = URL.createObjectURL(zipBlob);
-      const a = document.createElement('a'); a.href = url; a.download = `transfer-200kb-${Date.now()}.zip`;
+      const a = document.createElement('a'); a.href = url; a.download = `transfer-300kb-${Date.now()}.zip`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
@@ -938,7 +936,7 @@
           try { channel.send(JSON.stringify({ type: 'sender_info', device: detectDeviceName() })); } catch (_) {}
         }
         keepScreenAwake();
-        onConnectedUI('متصل ومشفر 🔒 (أجزاء 200 KB)');
+        onConnectedUI('متصل ومشفر 🔒 (أجزاء 300 KB)');
       };
       channel.onclose = () => {
         if (!getActiveDataChannel() && !relayMode) {
@@ -1131,7 +1129,7 @@
       cancelTransferRequested = false; isTransferring = true;
       const sendBtn = document.getElementById('sendBtn'), cancelBtn = document.getElementById('cancelTransferBtn'), resumeBtn = document.getElementById('resumeTransferBtn');
       sendBtn.disabled = true; cancelBtn.style.display = 'block'; resumeBtn.style.display = 'none';
-      const chunkSize = FIXED_CHUNK_BYTES; // 200 KB دائماً
+      const chunkSize = FIXED_CHUNK_BYTES; // 300 KB دائماً
       const resumeMap = loadResumeMap();
       const transfer = resume && pausedTransfer ? pausedTransfer : { fileIndex: 0, offset: 0, queueStates: {} };
       renderQueuePreview(transfer.queueStates);
