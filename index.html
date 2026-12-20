@@ -127,12 +127,7 @@
       margin-top: 12px;
       text-align: right;
     }
-    .approval-device {
-      font-size: 16px;
-      font-weight: 800;
-      color: #86dbcf;
-      margin: 8px 0;
-    }
+    .approval-device { font-size: 16px; font-weight: 800; color: #86dbcf; margin: 8px 0; }
     .chat-box { margin-top: 12px; background: rgba(8, 17, 31, 0.78); border: 1px solid var(--border); border-radius: 16px; padding: 12px; text-align: right; }
     .chat-messages { max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; font-size: 13px; }
     .chat-msg { padding: 8px 11px; border-radius: 12px; max-width: 88%; word-break: break-word; }
@@ -284,6 +279,8 @@
   const ROOM_TTL_MS = 15 * 60 * 1000;
   const POLL_BASE_MS = 2600;
   const POLL_MAX_BACKOFF_MS = 10000;
+  const MAX_FAILED_JOIN_ATTEMPTS = 5;
+  const RATE_LIMIT_LOCK_MS = 30 * 1000;
   const LARGE_FILE_STREAM_THRESHOLD = 100 * 1024 * 1024;
   const MAX_BUFFERED_BYTES = 1.5 * 1024 * 1024;
   const MAX_PERSIST_BYTES = 150 * 1024 * 1024;
@@ -295,6 +292,7 @@
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
       {
         urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turns:openrelay.metered.ca:443?transport=tcp'],
         username: 'openrelayproject',
@@ -418,7 +416,7 @@
   function copyRoomCode(btnEl = null) {
     if (!activeRoomCode) return;
     navigator.clipboard?.writeText(activeRoomCode).catch(() => {});
-    if (btnEl) { const old = btnEl.innerText; btnEl.innerText = 'تم النسخ ✓'; setTimeout(() => { btnEl.innerText = old; }, 1400); }
+    if (btnEl) { const old = btnEl.innerText; btnEl.innerText = 'تم النسخ ✓'; setTimeout(() => { btn.innerText = old; }, 1400); }
   }
   function toggleSound(btn) { soundEnabled = !soundEnabled; if (btn) btn.innerText = soundEnabled ? '🔔 الصوت: مفعل' : '🔕 الصوت: صامت'; }
   function notifyComplete() {
@@ -837,9 +835,9 @@
       if (connection.iceGatheringState === 'complete') return resolve();
       let done = false;
       const finish = () => { if (!done) { done = true; clearTimeout(t); resolve(); } };
-      connection.addEventListener('icecandidate', (e) => { if (!e.candidate) finish(); else if (/\btyp\s+(srflx|relay)\b/.test(e.candidate.candidate)) setTimeout(finish, 400); });
+      connection.addEventListener('icecandidate', (e) => { if (!e.candidate) finish(); else if (/\btyp\s+(srflx|relay)\b/.test(e.candidate.candidate)) setTimeout(finish, 500); });
       connection.addEventListener('icegatheringstatechange', () => { if (connection.iceGatheringState === 'complete') finish(); });
-      const t = setTimeout(finish, 3500);
+      const t = setTimeout(finish, 4500);
     });
   }
 
@@ -995,6 +993,8 @@
       if (connection.connectionState === 'failed') {
         document.getElementById('status').innerText = 'تعذر الاتصال المباشر؛ أعد المحاولة.';
         document.getElementById('repairBtn').style.display = 'block';
+        document.getElementById('approveInviteBtn').disabled = false;
+        document.getElementById('rejectInviteBtn').disabled = false;
       }
     };
   }
@@ -1007,10 +1007,7 @@
       try {
         const room = await dbGet(code);
         pollErrors = 0;
-        if (!room) {
-          roomPollTimer = setTimeout(step, nextDelay);
-          return;
-        }
+        if (!room) { roomPollTimer = setTimeout(step, nextDelay); return; }
         if (Date.now() - Number(room.createdAt || 0) > ROOM_TTL_MS) {
           stopRoomPolling(); await dbDelete(code);
           document.getElementById('status').innerText = 'انتهت صلاحية الغرفة (15 دقيقة)؛ فعّل رمزاً جديداً.';
@@ -1039,7 +1036,7 @@
     try {
       stopRoomPolling();
       try { pc?.close(); } catch (_) {}
-      pc = null; dataChannel = null; backupChannel = null; isSenderRole = true;
+      pc = null; dataChannel = null; backupChannel = null; integrityPeerSupport = null; isSenderRole = true;
       keepScreenAwake(); saveSessionState({ role: 'sender' });
       document.getElementById('setupScreen').style.display = 'none';
       document.getElementById('senderBox').style.display = 'block';
@@ -1078,7 +1075,10 @@
   }
 
   async function initReceiver(prefillCode = '') {
-    stopRoomPolling(); isSenderRole = false; keepScreenAwake(); saveSessionState({ role: 'receiver' });
+    stopRoomPolling();
+    try { pc?.close(); } catch (_) {}
+    pc = null; dataChannel = null; backupChannel = null; integrityPeerSupport = null; isSenderRole = false;
+    keepScreenAwake(); saveSessionState({ role: 'receiver' });
     document.getElementById('setupScreen').style.display = 'none';
     document.getElementById('receiverBox').style.display = 'block';
     if (prefillCode) document.getElementById('receiverRoomInput').value = prefillCode;
@@ -1160,7 +1160,7 @@
     const now = Date.now();
     if (now < rateLimitUntil) {
       const waitSec = Math.ceil((rateLimitUntil - now) / 1000);
-      return alert(`تم تجاوز الحد المسموح للمحاولات؛ انتظر ${waitSec} ثانية.`);
+      return alert(`تم تجاوز الحد المسموح للمحاولات (${MAX_FAILED_JOIN_ATTEMPTS} محاولات)؛ انتظر ${waitSec} ثانية.`);
     }
     const code = (document.getElementById('receiverRoomInput').value || '').trim().toUpperCase();
     if (code.length !== 6) return alert('أدخل كوداً من 6 أحرف وأرقام');
@@ -1183,7 +1183,10 @@
       document.getElementById('status').innerText = `متصل مع ${room.senderDevice || 'المرسل'}؛ جارٍ فتح القناة...`;
     } catch (e) {
       failedJoinAttempts += 1;
-      if (failedJoinAttempts >= 3) rateLimitUntil = Date.now() + Math.min(60000, failedJoinAttempts * 10000);
+      if (failedJoinAttempts >= MAX_FAILED_JOIN_ATTEMPTS) {
+        rateLimitUntil = Date.now() + RATE_LIMIT_LOCK_MS;
+        failedJoinAttempts = 0;
+      }
       btn.disabled = false;
       document.getElementById('status').innerText = e.message || 'تعذر قراءة كود الاتصال';
     }
@@ -1292,4 +1295,3 @@
 </script>
 </body>
 </html>
-
