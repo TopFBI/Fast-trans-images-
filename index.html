@@ -1,3 +1,4 @@
+هذا ملف index.html الكامل وجاهز للنسخ واللصق مباشرة، مدمج فيه كل اللي سويناه سابقاً بالإضافة إلى نظام التقسيم والتنزيل الذكي (Smart Batching & ZIP Organizer) اللي يفرز الصور والفيديوهات والملفات الأخرى ويقسّمها إلى أرشيفات .zip مرتبة بحد أقصى 250 MB لكل دفعة.
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -250,7 +251,8 @@
         <button id="filterVideos" onclick="setFilter('video')">الفيديوهات</button>
       </div>
       <div id="listActions" class="toolbar-row" style="display:none;">
-        <button class="btn-danger" onclick="clearAllReceived()">🧹 مسح الكل</button>
+        <button type="button" id="smartZipBtn" class="btn-green" onclick="smartBatchDownloadZip()">📦 تنزيل ذكي (مقسّم ZIP)</button>
+        <button type="button" class="btn-danger" style="margin:0;" onclick="clearAllReceived()">🧹 مسح الكل</button>
       </div>
       <div id="downloads"></div>
       <button id="repairBtn" class="btn-warn" style="display:none; margin-top:12px;" onclick="resetSession()">🔄 إعادة الربط / اقتران جديد</button>
@@ -284,6 +286,7 @@
   const LARGE_FILE_STREAM_THRESHOLD = 100 * 1024 * 1024;
   const MAX_BUFFERED_BYTES = 1.5 * 1024 * 1024;
   const MAX_PERSIST_BYTES = 150 * 1024 * 1024;
+  const SMART_ZIP_MAX_BATCH_BYTES = 250 * 1024 * 1024;
   const RESUME_STORAGE_KEY = 'p2p_resume_offsets_v1';
   const DANGEROUS_EXT_REGEX = /\.(exe|apk|ipa|msi|bat|cmd|sh|scr|jar|com|pif|vbs|ps1)$/i;
 
@@ -637,6 +640,10 @@
     const safeName = item.name || 'file';
     const card = document.createElement('div'); card.className = 'download-card';
     card.dataset.kind = isImageFile(safeName, item.type) ? 'image' : (isVideoFile(safeName, item.type) ? 'video' : 'other');
+    card.fileBlob = item.blob || null;
+    card.fileName = safeName;
+    card.fileSize = item.size || (item.blob ? item.blob.size : 0);
+
     if (item.savedDirectly) {
       card.innerHTML = `<div class="download-item">✅ تم حفظه مباشرة على القرص: <span dir="ltr">${escapeHtml(safeName)}</span> (${formatSize(item.size || 0)})</div>`;
     } else if (item.blob) {
@@ -658,6 +665,162 @@
     const del = document.createElement('button'); del.className = 'btn-danger'; del.innerText = '🗑️ إزالة من القائمة';
     del.onclick = async () => { if (item.id) await deleteReceivedItem(item.id); if (card.objectUrl) URL.revokeObjectURL(card.objectUrl); card.remove(); syncListActionsVisibility(); };
     card.appendChild(del); document.getElementById('downloads').appendChild(card); syncListActionsVisibility();
+  }
+
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function sanitizeZipName(name, usedNames) {
+    const clean = String(name || 'file').replace(/[\\/:*?"<>|]/g, '_');
+    if (!usedNames.has(clean)) { usedNames.add(clean); return clean; }
+    const dot = clean.lastIndexOf('.');
+    const base = dot > 0 ? clean.slice(0, dot) : clean;
+    const ext = dot > 0 ? clean.slice(dot) : '';
+    let idx = 1;
+    while (usedNames.has(`${base} (${idx})${ext}`)) idx++;
+    const finalName = `${base} (${idx})${ext}`;
+    usedNames.add(finalName);
+    return finalName;
+  }
+
+  async function buildZipBlob(items) {
+    const enc = new TextEncoder();
+    const usedNames = new Set();
+    const localParts = [], centralParts = [];
+    let offset = 0;
+
+    for (const item of items) {
+      const name = sanitizeZipName(item.name, usedNames);
+      const nameBytes = enc.encode(name);
+      const data = new Uint8Array(await item.blob.arrayBuffer());
+      const checksum = crc32(data);
+
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint32(14, checksum, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lh.set(nameBytes, 30);
+      localParts.push(lh, data);
+
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint32(16, checksum, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      centralParts.push(ch);
+
+      offset += lh.length + data.length;
+    }
+
+    const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, items.length, true);
+    ev.setUint16(10, items.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+
+    return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+  }
+
+  function groupFilesIntoSmartBatches(files, maxBatchBytes = SMART_ZIP_MAX_BATCH_BYTES) {
+    const buckets = { image: [], video: [], other: [] };
+    for (const f of files) {
+      const kind = buckets[f.kind] ? f.kind : 'other';
+      buckets[kind].push(f);
+    }
+
+    const batches = [];
+    const labelMap = { image: 'photos', video: 'videos', other: 'files' };
+
+    for (const kind of ['image', 'video', 'other']) {
+      const list = buckets[kind];
+      if (!list.length) continue;
+
+      let current = [], currentSize = 0, part = 1;
+      for (const file of list) {
+        const sz = file.blob.size || file.size || 0;
+        if (current.length && currentSize + sz > maxBatchBytes) {
+          batches.push({ prefix: `${labelMap[kind]}-part${part++}`, items: current });
+          current = []; currentSize = 0;
+        }
+        current.push(file);
+        currentSize += sz;
+        if (sz >= maxBatchBytes) {
+          batches.push({ prefix: `${labelMap[kind]}-part${part++}`, items: current });
+          current = []; currentSize = 0;
+        }
+      }
+      if (current.length) batches.push({ prefix: `${labelMap[kind]}-part${part++}`, items: current });
+    }
+    return batches;
+  }
+
+  async function smartBatchDownloadZip() {
+    const btn = document.getElementById('smartZipBtn');
+    const cards = Array.from(document.getElementById('downloads').children)
+      .filter((c) => (currentFilter === 'all' || c.dataset.kind === currentFilter) && c.fileBlob);
+
+    if (!cards.length) return alert('لا توجد ملفات جاهزة للتقسيم والتنزيل');
+
+    const files = cards.map((c) => ({
+      name: c.fileName || 'file',
+      blob: c.fileBlob,
+      size: c.fileSize || c.fileBlob.size,
+      kind: c.dataset.kind || 'other'
+    }));
+
+    const batches = groupFilesIntoSmartBatches(files);
+    const oldText = btn.innerText;
+    btn.disabled = true;
+
+    try {
+      const stamp = new Date().toISOString().slice(0, 10);
+      for (let i = 0; i < batches.length; i++) {
+        const b = batches[i];
+        btn.innerText = `⏳ دفعة ${i + 1}/${batches.length} (${b.prefix})...`;
+        const zipBlob = await buildZipBlob(b.items);
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${b.prefix}-${stamp}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        if (i < batches.length - 1) await new Promise((r) => setTimeout(r, 900));
+      }
+      btn.innerText = '✅ اكتمل التنزيل الذكي';
+      setTimeout(() => { btn.innerText = oldText; }, 1800);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   async function keepScreenAwake() {
@@ -1109,3 +1272,4 @@
 </script>
 </body>
 </html>
+
