@@ -254,8 +254,9 @@
         <select id="chunkSizeSelect" aria-label="حجم الجزء">
           <option value="65536">64 KB</option>
           <option value="131072">128 KB</option>
-          <option value="262144" selected>256 KB</option>
-          <option value="1048576">سريع جداً (1 MB)</option>
+          <option value="262144">256 KB</option>
+          <option value="524288" selected>متوازن سريع (512 KB)</option>
+          <option value="1048576">سريع جداً (1 MB - يُقيد لـ 512KB في P2P)</option>
         </select>
       </div>
       <button id="sendBtn" onclick="sendFiles()">🚀 إرسال بالدقة الأصلية</button>
@@ -321,7 +322,8 @@
   const MAX_FAILED_JOIN_ATTEMPTS = 5;
   const RATE_LIMIT_LOCK_MS = 30 * 1000;
   const LARGE_FILE_STREAM_THRESHOLD = 10 * 1024 * 1024;
-  const MAX_BUFFERED_BYTES = 4 * 1024 * 1024;
+  const MAX_BUFFERED_BYTES = 2 * 1024 * 1024;
+  const MAX_P2P_CHUNK_BYTES = 524288;
   const MAX_PERSIST_BYTES = 150 * 1024 * 1024;
   const SMART_ZIP_MAX_BATCH_BYTES = 250 * 1024 * 1024;
   const RESUME_STORAGE_KEY = 'p2p_resume_offsets_v1';
@@ -556,6 +558,18 @@
   const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const isImageFile = (n, t) => (t && t.toLowerCase().startsWith('image/')) || /\.(png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(n || '');
   const isVideoFile = (n, t) => (t && t.toLowerCase().startsWith('video/')) || /\.(mp4|mov|mkv|webm|avi|m4v|3gp)$/i.test(n || '');
+  function inferMimeType(name, rawType) {
+    if (rawType && rawType.trim()) return rawType.trim();
+    const n = String(name || '').toLowerCase();
+    if (n.endsWith('.mp4') || n.endsWith('.m4v')) return 'video/mp4';
+    if (n.endsWith('.mov')) return 'video/quicktime';
+    if (n.endsWith('.webm')) return 'video/webm';
+    if (n.endsWith('.mkv')) return 'video/x-matroska';
+    if (n.endsWith('.jpg') || n.endsWith('.jpeg')) return 'image/jpeg';
+    if (n.endsWith('.png')) return 'image/png';
+    if (n.endsWith('.webp')) return 'image/webp';
+    return 'application/octet-stream';
+  }
   const formatSize = (b) => b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(2)} GB` : `${(b / 1024 ** 2).toFixed(2)} MB`;
   const bytesToHex = (buf) => Array.from(new Uint8Array(buf), (x) => x.toString(16).padStart(2, '0')).join('');
 
@@ -649,7 +663,7 @@
   }
   async function shareReceivedFile(blob, safeName, mimeType) {
     try {
-      const file = new File([blob], safeName, { type: mimeType || 'application/octet-stream' });
+      const file = new File([blob], safeName, { type: inferMimeType(safeName, mimeType) });
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: safeName });
     } catch (_) {}
   }
@@ -706,23 +720,30 @@
 
   function appendDownloadCard(item, isAfterReload) {
     const safeName = item.name || 'file';
+    const mimeType = inferMimeType(safeName, item.type);
     const card = document.createElement('div'); card.className = 'download-card';
-    card.dataset.kind = isImageFile(safeName, item.type) ? 'image' : (isVideoFile(safeName, item.type) ? 'video' : 'other');
+    card.dataset.kind = isImageFile(safeName, mimeType) ? 'image' : (isVideoFile(safeName, mimeType) ? 'video' : 'other');
     card.fileBlob = item.blob || null; card.fileName = safeName; card.fileSize = item.size || (item.blob ? item.blob.size : 0);
 
     if (item.savedDirectly) {
       card.innerHTML = `<div class="download-item">✅ تم حفظه مباشرة على القرص: <span dir="ltr">${escapeHtml(safeName)}</span> (${formatSize(item.size || 0)})</div>`;
     } else if (item.blob) {
-      const url = URL.createObjectURL(item.blob); card.objectUrl = url;
-      if (isImageFile(safeName, item.type)) {
+      const normalizedBlob = item.blob.type === mimeType ? item.blob : new Blob([item.blob], { type: mimeType });
+      card.fileBlob = normalizedBlob;
+      const url = URL.createObjectURL(normalizedBlob); card.objectUrl = url;
+      if (isImageFile(safeName, mimeType)) {
         const img = document.createElement('img'); img.className = 'preview-img'; img.src = url; img.alt = safeName; img.onclick = () => openLightbox(url, safeName); card.appendChild(img);
-      } else if (isVideoFile(safeName, item.type)) {
-        const v = document.createElement('video'); v.className = 'preview-video'; v.src = url; v.controls = true; v.playsInline = true; card.appendChild(v);
+      } else if (isVideoFile(safeName, mimeType)) {
+        const v = document.createElement('video'); v.className = 'preview-video'; v.src = url; v.controls = true; v.playsInline = true; v.preload = 'metadata';
+        const fallbackNote = document.createElement('div'); fallbackNote.className = 'note-muted'; fallbackNote.style.display = 'none';
+        fallbackNote.innerText = 'تعذر تشغيل المعاينة داخل المتصفح (قد يكون ترميز الفيديو غير مدعوم)؛ استخدم حفظ أو مشاركة.';
+        v.onerror = () => { fallbackNote.style.display = 'block'; };
+        card.appendChild(v); card.appendChild(fallbackNote);
       }
       const actions = document.createElement('div'); actions.className = 'card-actions';
       const a = document.createElement('a'); a.href = url; a.download = safeName; a.className = 'download-item'; a.innerHTML = `⬇️ حفظ: <span dir="ltr">${escapeHtml(safeName)}</span>`; actions.appendChild(a);
       if (navigator.share) {
-        const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'btn-dark'; sb.innerText = '📤 مشاركة'; sb.onclick = () => shareReceivedFile(item.blob, safeName, item.type); actions.appendChild(sb);
+        const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'btn-dark'; sb.innerText = '📤 مشاركة'; sb.onclick = () => shareReceivedFile(normalizedBlob, safeName, mimeType); actions.appendChild(sb);
       }
       card.appendChild(actions);
     } else {
@@ -839,21 +860,21 @@
   }
   async function waitForBufferDrain(channel, maxBuffered = MAX_BUFFERED_BYTES) {
     if (channel.bufferedAmount <= maxBuffered) return;
-    channel.bufferedAmountLowThreshold = 1024 * 1024;
+    channel.bufferedAmountLowThreshold = 512 * 1024;
     await new Promise((resolve) => {
       let done = false;
       const finish = () => { if (!done) { done = true; channel.removeEventListener('bufferedamountlow', onLow); clearTimeout(t); resolve(); } };
       const onLow = () => { if (channel.bufferedAmount <= channel.bufferedAmountLowThreshold) finish(); };
-      const t = setTimeout(finish, 25); channel.addEventListener('bufferedamountlow', onLow);
+      const t = setTimeout(finish, 30); channel.addEventListener('bufferedamountlow', onLow);
     });
   }
   async function sendWithTransferRetry(payload) {
     let retries = 0;
-    while (!cancelTransferRequested && retries < 8) {
+    while (!cancelTransferRequested && retries < 6) {
       const ch = getActiveDataChannel();
       if (ch && ch.readyState === 'open') { try { ch.send(payload); return true; } catch (_) {} }
       retries += 1;
-      document.getElementById('fileName').innerText = `تذبذب القناة؛ محاولة ${retries}/8...`;
+      document.getElementById('fileName').innerText = `تذبذب القناة؛ محاولة ${retries}/6...`;
       await new Promise((r) => setTimeout(r, TRANSFER_RETRY_DELAY_MS));
     }
     cancelTransferRequested = true;
@@ -889,7 +910,7 @@
             if (!msg || seenRelayIds.has(id)) continue;
             seenRelayIds.add(id);
             if (msg.kind === 'chat') { appendChatBubble(msg.text, 'peer'); notifyComplete(); }
-            if (msg.kind === 'file_meta') incomingRelayFile = { name: msg.name, type: msg.type, size: msg.size, chunks: new Array(msg.totalChunks), got: 0 };
+            if (msg.kind === 'file_meta') incomingRelayFile = { name: msg.name, type: inferMimeType(msg.name, msg.type), size: msg.size, chunks: new Array(msg.totalChunks), got: 0 };
             if (msg.kind === 'file_chunk' && incomingRelayFile) {
               incomingRelayFile.chunks[msg.idx] = msg.data; incomingRelayFile.got += 1;
               const pct = Math.round((incomingRelayFile.got / incomingRelayFile.chunks.length) * 100);
@@ -897,7 +918,7 @@
               document.getElementById('progressText').innerText = `${incomingRelayFile.got}/${incomingRelayFile.chunks.length} (${pct}%)`;
               if (incomingRelayFile.got === incomingRelayFile.chunks.length) {
                 const bytes = incomingRelayFile.chunks.map(b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
-                const blob = new Blob(bytes, { type: incomingRelayFile.type || 'application/octet-stream' });
+                const blob = new Blob(bytes, { type: incomingRelayFile.type });
                 const savedId = incomingRelayFile.size <= MAX_PERSIST_BYTES ? await saveReceivedItem({ name: incomingRelayFile.name, type: incomingRelayFile.type, size: incomingRelayFile.size, blob }) : null;
                 appendDownloadCard({ id: savedId, name: incomingRelayFile.name, type: incomingRelayFile.type, size: incomingRelayFile.size, blob }, false);
                 notifyComplete(); incomingRelayFile = null;
@@ -973,7 +994,7 @@
         document.getElementById('progressText').innerText = formatProgress(receivedBytes, incomingMeta.size, pct, speedMBps);
 
         if (receivedBytes >= incomingMeta.size) {
-          const safeName = incomingMeta.name, mimeType = incomingMeta.type || 'application/octet-stream', totalSize = incomingMeta.size;
+          const safeName = incomingMeta.name, mimeType = inferMimeType(safeName, incomingMeta.type), totalSize = incomingMeta.size;
           incomingMeta = null; receivedBytes = 0;
           if (diskWriter) {
             await diskWriter.close(); diskWriter = null;
@@ -1155,7 +1176,12 @@
 
   async function sendFiles(resume = false) {
     if (!queuedFiles.length) return alert('اختر ملفاً واحداً على الأقل');
-    if (!getActiveDataChannel() && !relayMode) return alert('القناة غير متصلة بعد');
+    const hasChannel = Boolean(getActiveDataChannel());
+    if (!hasChannel && !relayMode) {
+      document.getElementById('relayFallbackBtn').style.display = 'block';
+      document.getElementById('retryIceBtn').style.display = 'block';
+      return alert('القناة غير متصلة؛ أعد الربط أو فعّل السحابة.');
+    }
     const risky = queuedFiles.filter((f) => DANGEROUS_EXT_REGEX.test(f.name));
     if (risky.length && !confirm(`⚠️ تنبيه ملفات تنفيذية: يحتوي الطابور على (${risky.map((f) => f.name).join(', ')}). هل أنت متأكد من إرسالها؟`)) return;
 
@@ -1163,7 +1189,8 @@
     cancelTransferRequested = false; isTransferring = true;
     const sendBtn = document.getElementById('sendBtn'), cancelBtn = document.getElementById('cancelTransferBtn'), resumeBtn = document.getElementById('resumeTransferBtn');
     sendBtn.disabled = true; cancelBtn.disabled = false; cancelBtn.style.display = 'block'; resumeBtn.style.display = 'none';
-    const chunkSize = Number(document.getElementById('chunkSizeSelect')?.value) || 262144;
+    const selectedChunk = Number(document.getElementById('chunkSizeSelect')?.value) || MAX_P2P_CHUNK_BYTES;
+    const chunkSize = !hasChannel && relayMode ? Math.min(selectedChunk, 262144) : Math.min(selectedChunk, MAX_P2P_CHUNK_BYTES);
     const resumeMap = loadResumeMap();
     const transfer = resume && pausedTransfer ? pausedTransfer : { fileIndex: 0, offset: 0, queueStates: {} };
     renderQueuePreview(transfer.queueStates);
@@ -1172,13 +1199,14 @@
       for (let i = transfer.fileIndex; i < queuedFiles.length; i++) {
         if (cancelTransferRequested) break;
         const file = queuedFiles[i];
+        const mimeType = inferMimeType(file.name, file.type);
         transfer.queueStates[i] = 'جاري النقل'; renderQueuePreview(transfer.queueStates);
         let offset = (i === transfer.fileIndex && transfer.offset > 0) ? transfer.offset : (resumeMap[fileKey(file)]?.offset || 0);
         if (offset >= file.size) offset = 0;
 
         if (!getActiveDataChannel() && relayMode && activeRoomCode) {
           const totalChunks = Math.ceil(file.size / chunkSize);
-          await dbPost(activeRoomCode, 'relay/s2r', { kind: 'file_meta', name: file.name, type: file.type, size: file.size, totalChunks });
+          await dbPost(activeRoomCode, 'relay/s2r', { kind: 'file_meta', name: file.name, type: mimeType, size: file.size, totalChunks });
           for (let idx = 0; idx < totalChunks; idx++) {
             if (cancelTransferRequested) break;
             const buf = await file.slice(idx * chunkSize, (idx + 1) * chunkSize).arrayBuffer();
@@ -1194,7 +1222,7 @@
         }
 
         const useIntegrity = file.size < LARGE_FILE_STREAM_THRESHOLD && integrityPeerSupport !== false;
-        const meta = () => JSON.stringify({ name: file.name, size: file.size, type: file.type, offset, ...(useIntegrity ? { integrity: CHUNK_INTEGRITY_SCHEME } : {}) });
+        const meta = () => JSON.stringify({ name: file.name, size: file.size, type: mimeType, offset, ...(useIntegrity ? { integrity: CHUNK_INTEGRITY_SCHEME } : {}) });
         if (!await sendWithTransferRetry(meta())) break;
         if (useIntegrity && integrityPeerSupport === null) await waitForIntegritySupport();
 
@@ -1222,7 +1250,8 @@
         }
       }
       if (cancelTransferRequested) {
-        pausedTransfer = transfer; resumeBtn.style.display = 'block';
+        pausedTransfer = transfer;
+        if (getActiveDataChannel() || relayMode) resumeBtn.style.display = 'block';
         document.getElementById('fileName').innerText = 'تم إيقاف النقل مؤقتاً؛ تم حفظ آخر بايت للاستئناف.';
       } else {
         pausedTransfer = null; notifyComplete();
