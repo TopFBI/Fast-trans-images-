@@ -249,7 +249,8 @@
         <button type="button" class="btn-danger" style="margin:0;" onclick="clearAllReceived()">🧹 مسح الكل</button>
       </div>
       <div id="downloads"></div>
-      <button id="repairBtn" class="btn-warn" style="display:none; margin-top:12px;" onclick="resetSession()">🔄 إعادة الربط / اقتران جديد</button>
+      <button id="retryIceBtn" class="btn-green" style="display:none; margin-top:12px;" onclick="retryDirectConnection()">⚡ إعادة محاولة / ICE Restart</button>
+      <button id="repairBtn" class="btn-warn" style="display:none; margin-top:8px;" onclick="resetSession()">🔄 إعادة الربط / اقتران جديد</button>
     </div>
     <div id="chatBox" class="chat-box" style="display:none;">
       <div class="step-title">💬 رسالة نصية أو رابط مباشر مشفر</div>
@@ -277,8 +278,9 @@
   const DB_URL = 'https://p2p-transfer-1eeb7-default-rtdb.europe-west1.firebasedatabase.app';
   const FIREBASE_API_KEY = 'AIzaSyAAKXV2F_kr6U0alKwsOQ0_93lDRN82Msc';
   const ROOM_TTL_MS = 15 * 60 * 1000;
-  const POLL_BASE_MS = 2600;
+  const POLL_BASE_MS = 2200;
   const POLL_MAX_BACKOFF_MS = 10000;
+  const CHANNEL_OPEN_TIMEOUT_MS = 18000;
   const MAX_FAILED_JOIN_ATTEMPTS = 5;
   const RATE_LIMIT_LOCK_MS = 30 * 1000;
   const LARGE_FILE_STREAM_THRESHOLD = 100 * 1024 * 1024;
@@ -334,9 +336,10 @@
     return fbAuthSession.idToken;
   }
 
-  async function roomEndpoint(code) {
+  async function roomEndpoint(code, subPath = '') {
     const token = await ensureAnonymousAuth();
-    return `${DB_URL}/rooms/${encodeURIComponent(code)}.json?auth=${encodeURIComponent(token)}`;
+    const suffix = subPath ? `/${subPath}` : '';
+    return `${DB_URL}/rooms/${encodeURIComponent(code)}${suffix}.json?auth=${encodeURIComponent(token)}`;
   }
   async function dbPut(code, payload) {
     const res = await fetch(await roomEndpoint(code), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -346,8 +349,13 @@
     const res = await fetch(await roomEndpoint(code), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(partial) });
     if (!res.ok) throw new Error(`فشل تحديث الغرفة (${res.status})`);
   }
-  async function dbGet(code) {
-    const res = await fetch(await roomEndpoint(code));
+  async function dbPost(code, subPath, payload) {
+    try {
+      await fetch(await roomEndpoint(code, subPath), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    } catch (_) {}
+  }
+  async function dbGet(code, subPath = '') {
+    const res = await fetch(await roomEndpoint(code, subPath));
     if (res.status === 401 || res.status === 403) throw new Error(`مرفوض من قواعد Firebase (${res.status})`);
     if (!res.ok) throw new Error(`تعذر قراءة الكود (${res.status})`);
     return res.json();
@@ -367,12 +375,31 @@
   let cancelTransferRequested = false, isTransferring = false, pausedTransfer = null;
   let integrityPeerSupport = null, integritySupportResolver = null;
   let currentFilter = 'all', soundEnabled = true;
-  let activeRoomCode = '', roomPollTimer = null, pollErrors = 0, pollingStopped = false, isSenderRole = false;
+  let activeRoomCode = '', roomPollTimer = null, channelOpenTimer = null, pollErrors = 0, pollingStopped = false, isSenderRole = false;
+  let seenCandidateKeys = new Set(), pendingRemoteCandidates = [];
   let pendingInviteRoom = null;
   let queuedFiles = [];
   let incomingMeta = null, receivedChunks = [], receivedBytes = 0, receiveStartTime = 0;
   let expectedChunk = null, integrityFailed = false, diskWriter = null;
   let failedJoinAttempts = 0, rateLimitUntil = 0;
+
+  function clearChannelTimeout() {
+    if (channelOpenTimer) { clearTimeout(channelOpenTimer); channelOpenTimer = null; }
+  }
+  function armChannelTimeout(code) {
+    clearChannelTimeout();
+    channelOpenTimer = setTimeout(async () => {
+      if (getActiveDataChannel()) return;
+      document.getElementById('status').innerText = 'تعذر فتح القناة المباشرة؛ أعد المحاولة.';
+      document.getElementById('retryIceBtn').style.display = 'block';
+      document.getElementById('repairBtn').style.display = 'block';
+      document.getElementById('approveInviteBtn').disabled = false;
+      document.getElementById('rejectInviteBtn').disabled = false;
+      if (code) {
+        try { await dbPatch(code, { locked: false, peersCount: 1 }); } catch (_) {}
+      }
+    }, CHANNEL_OPEN_TIMEOUT_MS);
+  }
 
   function fileKey(file) { return `${file.name}::${file.size}::${file.lastModified}`; }
   function loadResumeMap() {
@@ -456,12 +483,13 @@
 
   function resetSession() {
     stopRoomPolling();
+    clearChannelTimeout();
     if (activeRoomCode) { dbDelete(activeRoomCode); activeRoomCode = ''; }
     diskWriter?.abort?.(); diskWriter = null;
     cancelTransferRequested = false; isTransferring = false; pausedTransfer = null;
     integrityPeerSupport = null; incomingMeta = null; receivedChunks = []; receivedBytes = 0;
     expectedChunk = null; integrityFailed = false; queuedFiles = []; isSenderRole = false;
-    pendingInviteRoom = null;
+    pendingInviteRoom = null; seenCandidateKeys.clear(); pendingRemoteCandidates = [];
     try { dataChannel?.close(); } catch (_) {}
     try { backupChannel?.close(); } catch (_) {}
     try { pc?.close(); } catch (_) {}
@@ -476,6 +504,8 @@
     document.getElementById('resumeTransferBtn').style.display = 'none';
     document.getElementById('cancelTransferBtn').style.display = 'none';
     document.getElementById('sendExtraActions').style.display = 'none';
+    document.getElementById('retryIceBtn').style.display = 'none';
+    document.getElementById('repairBtn').style.display = 'none';
     document.getElementById('connectReceiverBtn').disabled = false;
     document.getElementById('setupScreen').style.display = 'block';
     document.getElementById('status').innerText = 'اختر وضع الجهاز لبدء الربط المباشر';
@@ -830,15 +860,33 @@
     try { if ('wakeLock' in navigator) { wakeLock = await navigator.wakeLock.request('screen'); document.getElementById('wakeIndicator').innerText = 'وضع الشاشة: منع الإطفاء نشط ✓'; } } catch (_) {}
   }
 
-  function waitIceReady(connection) {
-    return new Promise((resolve) => {
-      if (connection.iceGatheringState === 'complete') return resolve();
-      let done = false;
-      const finish = () => { if (!done) { done = true; clearTimeout(t); resolve(); } };
-      connection.addEventListener('icecandidate', (e) => { if (!e.candidate) finish(); else if (/\btyp\s+(srflx|relay)\b/.test(e.candidate.candidate)) setTimeout(finish, 500); });
-      connection.addEventListener('icegatheringstatechange', () => { if (connection.iceGatheringState === 'complete') finish(); });
-      const t = setTimeout(finish, 4500);
-    });
+  function bindIceTrickle(connection, role) {
+    connection.onicecandidate = (e) => {
+      if (!e.candidate || !activeRoomCode) return;
+      dbPost(activeRoomCode, `candidates/${role}`, e.candidate.toJSON());
+    };
+  }
+
+  async function flushRemoteCandidates(code, remoteRole) {
+    if (!pc || !code) return;
+    const data = await dbGet(code, `candidates/${remoteRole}`);
+    if (!data || typeof data !== 'object') return;
+    for (const [id, cand] of Object.entries(data)) {
+      if (!cand || seenCandidateKeys.has(id)) continue;
+      seenCandidateKeys.add(id);
+      const ice = new RTCIceCandidate(cand);
+      if (pc.remoteDescription && pc.remoteDescription.type) {
+        try { await pc.addIceCandidate(ice); } catch (_) {}
+      } else {
+        pendingRemoteCandidates.push(ice);
+      }
+    }
+    if (pc.remoteDescription && pc.remoteDescription.type && pendingRemoteCandidates.length) {
+      const batch = pendingRemoteCandidates.splice(0);
+      for (const ice of batch) {
+        try { await pc.addIceCandidate(ice); } catch (_) {}
+      }
+    }
   }
 
   function getActiveDataChannel() {
@@ -903,6 +951,8 @@
     channel.binaryType = 'arraybuffer';
     channel.onopen = () => {
       stopRoomPolling();
+      clearChannelTimeout();
+      document.getElementById('retryIceBtn').style.display = 'none';
       if (activeRoomCode) {
         dbPatch(activeRoomCode, { locked: true, peersCount: 2, offer: null, answer: null }).catch(() => {});
       }
@@ -923,7 +973,8 @@
       if (isTransferring) recreateBackupChannelIfNeeded();
       const ch = getActiveDataChannel();
       if (!ch) {
-        document.getElementById('status').innerText = 'تعطلت قناة البيانات؛ جارٍ محاولة إعادة الفتح...';
+        document.getElementById('status').innerText = 'تعطلت قناة البيانات؛ أعد المحاولة.';
+        document.getElementById('retryIceBtn').style.display = 'block';
         document.getElementById('repairBtn').style.display = 'block';
       }
     };
@@ -990,8 +1041,11 @@
 
   function watchPeerConnection(connection) {
     connection.onconnectionstatechange = () => {
-      if (connection.connectionState === 'failed') {
+      if (connection.connectionState === 'failed' || connection.connectionState === 'disconnected') {
+        if (getActiveDataChannel()) return;
+        clearChannelTimeout();
         document.getElementById('status').innerText = 'تعذر الاتصال المباشر؛ أعد المحاولة.';
+        document.getElementById('retryIceBtn').style.display = 'block';
         document.getElementById('repairBtn').style.display = 'block';
         document.getElementById('approveInviteBtn').disabled = false;
         document.getElementById('rejectInviteBtn').disabled = false;
@@ -999,44 +1053,65 @@
     };
   }
 
-  function scheduleRoomPoll(code) {
+  async function retryDirectConnection() {
+    document.getElementById('retryIceBtn').style.display = 'none';
+    if (isSenderRole && activeRoomCode) {
+      await initSender(activeRoomCode);
+      return;
+    }
+    if (pendingInviteRoom?.code) {
+      await showInviteApprovalPrompt(pendingInviteRoom.code);
+      return;
+    }
+    if (activeRoomCode) {
+      await initReceiver(activeRoomCode);
+      await joinRoomByCode();
+      return;
+    }
+    resetSession();
+  }
+
+  function scheduleRoomPoll(code, role) {
     pollingStopped = false;
+    const remoteRole = role === 'sender' ? 'receiver' : 'sender';
     const step = async () => {
-      if (pollingStopped || !activeRoomCode || activeRoomCode !== code || !pc || pc.signalingState !== 'have-local-offer') return;
+      if (pollingStopped || !activeRoomCode || activeRoomCode !== code || !pc) return;
       let nextDelay = POLL_BASE_MS;
       try {
         const room = await dbGet(code);
         pollErrors = 0;
         if (!room) { roomPollTimer = setTimeout(step, nextDelay); return; }
         if (Date.now() - Number(room.createdAt || 0) > ROOM_TTL_MS) {
-          stopRoomPolling(); await dbDelete(code);
+          stopRoomPolling(); clearChannelTimeout(); await dbDelete(code);
           document.getElementById('status').innerText = 'انتهت صلاحية الغرفة (15 دقيقة)؛ فعّل رمزاً جديداً.';
           return;
         }
-        if (room.rejected) {
-          stopRoomPolling();
+        if (room.rejected && role === 'sender') {
+          stopRoomPolling(); clearChannelTimeout();
           document.getElementById('status').innerText = 'رفض الطرف الآخر طلب الربط عبر الرابط.';
           return;
         }
-        if (room.answer && !room.locked) {
-          stopRoomPolling();
+        if (role === 'sender' && room.answer && pc.signalingState === 'have-local-offer') {
           await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(room.answer)));
-          return;
         }
+        await flushRemoteCandidates(code, remoteRole);
+        if (getActiveDataChannel()) { stopRoomPolling(); return; }
       } catch (_) {
         pollErrors += 1;
         nextDelay = Math.min(POLL_MAX_BACKOFF_MS, POLL_BASE_MS * (2 ** Math.min(pollErrors, 3)));
       }
       if (!pollingStopped) roomPollTimer = setTimeout(step, nextDelay);
     };
-    roomPollTimer = setTimeout(step, POLL_BASE_MS);
+    roomPollTimer = setTimeout(step, 800);
   }
 
   async function initSender(customCode = '') {
     try {
-      stopRoomPolling();
+      stopRoomPolling(); clearChannelTimeout();
       try { pc?.close(); } catch (_) {}
       pc = null; dataChannel = null; backupChannel = null; integrityPeerSupport = null; isSenderRole = true;
+      seenCandidateKeys.clear(); pendingRemoteCandidates = [];
+      document.getElementById('retryIceBtn').style.display = 'none';
       keepScreenAwake(); saveSessionState({ role: 'sender' });
       document.getElementById('setupScreen').style.display = 'none';
       document.getElementById('senderBox').style.display = 'block';
@@ -1051,11 +1126,10 @@
       document.getElementById('status').innerText = `جاري تجهيز الغرفة بالرمز ${code}...`;
 
       await dbDelete(code);
-      pc = new RTCPeerConnection(rtcConfig); watchPeerConnection(pc);
+      pc = new RTCPeerConnection(rtcConfig); watchPeerConnection(pc); bindIceTrickle(pc, 'sender');
       dataChannel = pc.createDataChannel('senderChannel', { ordered: true });
       bindChannel(dataChannel);
       await pc.setLocalDescription(await pc.createOffer());
-      await waitIceReady(pc);
 
       await dbPut(code, {
         offer: JSON.stringify(pc.localDescription),
@@ -1067,7 +1141,7 @@
         peersCount: 1
       });
       document.getElementById('status').innerText = `أدخل الرمز ${code} أو أرسل رابط الدعوة`;
-      scheduleRoomPoll(code);
+      scheduleRoomPoll(code, 'sender');
     } catch (e) {
       document.getElementById('status').innerText = e.message || 'تعذر إنشاء الكود';
       document.getElementById('repairBtn').style.display = 'block';
@@ -1075,14 +1149,16 @@
   }
 
   async function initReceiver(prefillCode = '') {
-    stopRoomPolling();
+    stopRoomPolling(); clearChannelTimeout();
     try { pc?.close(); } catch (_) {}
     pc = null; dataChannel = null; backupChannel = null; integrityPeerSupport = null; isSenderRole = false;
+    seenCandidateKeys.clear(); pendingRemoteCandidates = [];
+    document.getElementById('retryIceBtn').style.display = 'none';
     keepScreenAwake(); saveSessionState({ role: 'receiver' });
     document.getElementById('setupScreen').style.display = 'none';
     document.getElementById('receiverBox').style.display = 'block';
     if (prefillCode) document.getElementById('receiverRoomInput').value = prefillCode;
-    pc = new RTCPeerConnection(rtcConfig); watchPeerConnection(pc);
+    pc = new RTCPeerConnection(rtcConfig); watchPeerConnection(pc); bindIceTrickle(pc, 'receiver');
     pc.ondatachannel = (e) => {
       if (e.channel.label === 'backupChannel') backupChannel = e.channel;
       else dataChannel = e.channel;
@@ -1111,13 +1187,12 @@
         document.getElementById('approveInviteBtn').disabled = true;
         return;
       }
-      if (room.locked || Number(room.peersCount || 0) >= 2) {
-        document.getElementById('inviteSenderDevice').innerText = 'الغرفة مقفلة لأن جهازين متصلان بالفعل';
-        document.getElementById('approveInviteBtn').disabled = true;
-        return;
-      }
       pendingInviteRoom = { code, room };
-      document.getElementById('inviteSenderDevice').innerText = `جهاز المرسل: ${room.senderDevice || 'غير معروف'}`;
+      if (room.locked || Number(room.peersCount || 0) >= 2) {
+        document.getElementById('inviteSenderDevice').innerText = `${room.senderDevice || 'جهاز المرسل'} — يُنصح بإعادة توليد الرمز إذا فشل الربط`;
+      } else {
+        document.getElementById('inviteSenderDevice').innerText = `جهاز المرسل: ${room.senderDevice || 'غير معروف'}`;
+      }
       document.getElementById('approveInviteBtn').disabled = false;
     } catch (e) {
       document.getElementById('inviteSenderDevice').innerText = e.message || 'تعذر قراءة بيانات الدعوة';
@@ -1137,8 +1212,10 @@
       activeRoomCode = code;
       await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(room.offer)));
       await pc.setLocalDescription(await pc.createAnswer());
-      await waitIceReady(pc);
-      await dbPatch(code, { answer: JSON.stringify(pc.localDescription), locked: true, peersCount: 2, rejected: false });
+      await dbPatch(code, { answer: JSON.stringify(pc.localDescription), rejected: false });
+      await flushRemoteCandidates(code, 'sender');
+      scheduleRoomPoll(code, 'receiver');
+      armChannelTimeout(code);
       document.getElementById('status').innerText = 'تمت الموافقة؛ جارٍ فتح القناة المباشرة...';
     } catch (e) {
       document.getElementById('status').innerText = e.message || 'تعذر إتمام الربط';
@@ -1172,14 +1249,14 @@
         await dbDelete(code);
         throw new Error('انتهت صلاحية الغرفة بعد 15 دقيقة');
       }
-      if (room.locked || Number(room.peersCount || 0) >= 2) {
-        throw new Error('الغرفة مقفلة لأن جهازين متصلان بالفعل');
-      }
+      if (!pc) await initReceiver(code);
       failedJoinAttempts = 0; rateLimitUntil = 0; activeRoomCode = code;
       await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(room.offer)));
       await pc.setLocalDescription(await pc.createAnswer());
-      await waitIceReady(pc);
-      await dbPatch(code, { answer: JSON.stringify(pc.localDescription), locked: true, peersCount: 2 });
+      await dbPatch(code, { answer: JSON.stringify(pc.localDescription), rejected: false });
+      await flushRemoteCandidates(code, 'sender');
+      scheduleRoomPoll(code, 'receiver');
+      armChannelTimeout(code);
       document.getElementById('status').innerText = `متصل مع ${room.senderDevice || 'المرسل'}؛ جارٍ فتح القناة...`;
     } catch (e) {
       failedJoinAttempts += 1;
