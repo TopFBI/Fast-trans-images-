@@ -8,8 +8,8 @@
   <style>
     :root {
       --bg: #07111f;
-      --surface: rgba(15, 27, 46, 0.92);
-      --border: rgba(148, 163, 184, 0.14);
+      --surface: rgba(15, 27, 46, 0.94);
+      --border: rgba(148, 163, 184, 0.16);
       --text: #f8fafc;
       --muted: #9aa9bd;
       --primary: #28b7a6;
@@ -17,8 +17,8 @@
       --danger: #c75a68;
       --warn: #d49b35;
     }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
     body {
       min-height: 100vh;
       min-height: 100svh;
@@ -31,128 +31,152 @@
         var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 24px 16px;
+      padding: 18px 12px 96px;
       text-align: center;
+      overflow-x: hidden;
     }
     .card {
       max-width: 540px;
       width: 100%;
-      margin: auto auto 0;
+      margin: 0 auto;
       background: var(--surface);
       backdrop-filter: blur(18px);
-      padding: 28px;
-      border-radius: 26px;
+      padding: 20px 16px;
+      border-radius: 24px;
       border: 1px solid var(--border);
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
-      animation: fade-up 520ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+      overflow: hidden;
+      animation: fade-up 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
     }
-    .copyright { margin: 18px auto auto; color: var(--muted); font-size: 12px; }
+    .copyright { margin: 16px auto 0; color: var(--muted); font-size: 12px; }
     .brand {
-      width: 52px; height: 52px; display: grid; place-items: center;
-      margin: 0 auto 14px; border-radius: 16px;
+      width: 50px; height: 50px; display: grid; place-items: center;
+      margin: 0 auto 12px; border-radius: 15px;
       background: linear-gradient(145deg, rgba(40, 183, 166, 0.28), rgba(40, 183, 166, 0.08));
-      border: 1px solid rgba(95, 216, 201, 0.24); color: #74ddd0; font-size: 24px;
+      border: 1px solid rgba(95, 216, 201, 0.24); color: #74ddd0; font-size: 23px;
     }
     .badge {
-      display: inline-flex; align-items: center; gap: 7px;
+      display: inline-flex; align-items: center; gap: 7px; max-width: 100%;
       background: rgba(40, 183, 166, 0.10); color: #77dacd;
-      padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(40, 183, 166, 0.18);
-      font-size: 12px; font-weight: 700; margin-bottom: 12px;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(40, 183, 166, 0.18);
+      font-size: 12px; font-weight: 700; margin-bottom: 10px;
     }
     .badge::before {
-      content: ""; width: 7px; height: 7px; border-radius: 50%;
+      content: ""; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
       background: #53d3c2; box-shadow: 0 0 12px #53d3c2;
     }
-    h2 { margin: 4px 0 8px; font-size: clamp(21px, 6vw, 27px); }
-    p { line-height: 1.6; }
-    #status { min-height: 24px; margin: 0 0 14px; color: var(--muted) !important; }
-    .connection-type { display: none; margin: -6px 0 14px; color: #77dacd; font-size: 13px; font-weight: 700; }
+    h2 { margin: 4px 0 8px; font-size: clamp(20px, 5.5vw, 26px); }
+    p { line-height: 1.55; margin: 0; }
+    #status { min-height: 24px; margin: 0 0 12px; color: var(--muted) !important; font-size: 14px; }
+    .connection-type { display: none; margin: -4px 0 12px; color: #77dacd; font-size: 13px; font-weight: 700; }
     .wake-pill {
-      display: inline-block; margin-bottom: 12px; padding: 4px 10px; border-radius: 999px;
+      display: inline-block; margin-bottom: 10px; padding: 4px 10px; border-radius: 999px;
       font-size: 11px; color: #9fb2c8; background: rgba(148, 163, 184, 0.08); border: 1px solid var(--border);
     }
     .code-box {
       direction: ltr; background: #091424; color: #77dacd;
-      border: 1px solid rgba(83, 211, 194, 0.35); border-radius: 16px; padding: 16px;
+      border: 1px solid rgba(83, 211, 194, 0.35); border-radius: 16px; padding: 14px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 30px; font-weight: 900; letter-spacing: 8px; text-align: center; margin: 10px 0; user-select: all;
+      font-size: 28px; font-weight: 900; letter-spacing: 6px; text-align: center; margin: 10px 0; user-select: all;
     }
     input.code-input {
       direction: ltr; text-align: center; background: #091424; color: #8fe3d7;
       border: 1px solid rgba(148, 163, 184, 0.25);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 24px; font-weight: 800; letter-spacing: 6px; text-transform: uppercase;
+      font-size: 22px; font-weight: 800; letter-spacing: 5px; text-transform: uppercase;
     }
     button, input[type="file"], input[type="text"], select {
-      width: 100%; padding: 14px 16px; margin: 8px 0; border-radius: 14px;
-      border: none; font-size: 15px; box-sizing: border-box; font-family: inherit;
+      width: 100%; padding: 13px 14px; margin: 7px 0; border-radius: 14px;
+      border: none; font-size: 14px; font-family: inherit;
     }
-    select { background: #091424; color: #8fe3d7; border: 1px solid var(--border); font-size: 12px; padding: 10px 12px; margin: 0; flex: 1; }
+    select {
+      background: #091424; color: #8fe3d7; border: 1px solid var(--border);
+      font-size: 12px; padding: 11px 10px; margin: 0; width: auto; flex: 1 1 140px;
+    }
     button {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff; font-weight: 800; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: transform 0.16s ease, filter 0.16s ease;
+      transition: transform 0.14s ease, filter 0.14s ease;
     }
     button:not(:disabled):hover { filter: brightness(1.06); transform: translateY(-1px); }
     button:disabled { background: #26354a; color: #7f8da1; cursor: not-allowed; }
     .btn-green { background: linear-gradient(135deg, #3aaed8, #367ec6); }
-    .btn-dark { background: rgba(148, 163, 184, 0.09); border: 1px solid var(--border); }
-    .btn-warn { background: rgba(148, 163, 184, 0.08); color: #c9d4e3; border: 1px solid var(--border); font-size: 13px; padding: 11px; }
+    .btn-dark { background: rgba(148, 163, 184, 0.10); border: 1px solid var(--border); }
+    .btn-warn { background: rgba(148, 163, 184, 0.09); color: #c9d4e3; border: 1px solid var(--border); font-size: 13px; padding: 11px; }
     .btn-stop { background: rgba(212, 155, 53, 0.16); color: #f6d58b; border: 1px solid rgba(212, 155, 53, 0.28); font-size: 13px; padding: 11px; }
     .btn-danger { background: rgba(199, 90, 104, 0.16); color: #f5b4bc; border: 1px solid rgba(199, 90, 104, 0.28); font-size: 13px; padding: 11px; }
-    .toolbar-row, .filter-row, .card-actions { display: flex; gap: 8px; margin-top: 10px; }
-    .toolbar-row button, .filter-row button, .card-actions button, .card-actions a { margin: 0; font-size: 13px; padding: 10px; }
-    .filter-row button { flex: 1; background: rgba(148, 163, 184, 0.08); color: var(--muted); border: 1px solid var(--border); }
-    .filter-row button.active { background: rgba(40, 183, 166, 0.18); color: #86dbcf; border-color: rgba(40, 183, 166, 0.36); }
-    .drop-zone { border: 1.5px dashed rgba(148, 163, 184, 0.28); background: rgba(9, 20, 36, 0.72); border-radius: 16px; padding: 10px; margin-top: 8px; }
+    .toolbar-row, .filter-row, .card-actions {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: stretch;
+    }
+    .toolbar-row > button, .card-actions > button, .card-actions > a {
+      margin: 0; font-size: 13px; padding: 11px 10px; flex: 1 1 130px;
+    }
+    .filter-row > button {
+      flex: 1 1 0; margin: 0; font-size: 13px; padding: 10px 8px;
+      background: rgba(148, 163, 184, 0.08); color: var(--muted); border: 1px solid var(--border);
+    }
+    .filter-row > button.active { background: rgba(40, 183, 166, 0.18); color: #86dbcf; border-color: rgba(40, 183, 166, 0.36); }
+    .drop-zone {
+      border: 1.5px dashed rgba(148, 163, 184, 0.28);
+      background: rgba(9, 20, 36, 0.72); border-radius: 16px; padding: 10px; margin-top: 8px; overflow: hidden;
+    }
     .drop-zone.dragover { border-color: #53d3c2; background: rgba(40, 183, 166, 0.12); }
-    .queue-list { margin-top: 10px; display: grid; gap: 6px; }
+    .queue-list { margin-top: 10px; display: grid; gap: 8px; width: 100%; overflow: hidden; }
     .queue-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: #091424; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; font-size: 12px;
+      display: flex; align-items: center; gap: 10px; width: 100%; overflow: hidden;
+      background: #091424; border: 1px solid var(--border); border-radius: 14px; padding: 8px 10px;
     }
-    .queue-name { color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
-    .queue-state { color: var(--muted); font-weight: 700; white-space: nowrap; }
-    .queue-controls { display: flex; gap: 4px; }
-    .mini-btn { width: auto; margin: 0; padding: 5px 8px; font-size: 11px; border-radius: 8px; background: rgba(148, 163, 184, 0.14); }
+    .queue-thumb {
+      width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
+      background: #050a12; border: 1px solid rgba(148, 163, 184, 0.18);
+      display: grid; place-items: center; font-size: 18px; color: #86dbcf; cursor: pointer;
+    }
+    .queue-meta { flex: 1; min-width: 0; text-align: right; display: flex; flex-direction: column; gap: 2px; }
+    .queue-name {
+      color: #e2e8f0; font-size: 12px; font-weight: 700;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: left;
+    }
+    .queue-sub { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+    .queue-state { color: #77dacd; font-weight: 700; white-space: nowrap; }
+    .queue-controls { display: flex; gap: 4px; flex-shrink: 0; }
+    .mini-btn {
+      width: 30px; height: 30px; margin: 0; padding: 0; font-size: 12px; border-radius: 9px;
+      background: rgba(148, 163, 184, 0.14); flex-shrink: 0; display: grid; place-items: center;
+    }
     .mini-btn.del { background: rgba(199, 90, 104, 0.22); color: #f6b8c0; }
-    .invite-box { margin-top: 10px; display: flex; gap: 6px; }
-    .invite-box input { margin: 0; padding: 9px 10px; font-size: 11px; background: #091424; color: #9fb2c8; border: 1px solid var(--border); direction: ltr; }
-    .invite-box button { width: auto; margin: 0; padding: 9px 12px; font-size: 12px; white-space: nowrap; }
+    .invite-box { margin-top: 10px; display: flex; gap: 6px; align-items: stretch; }
+    .invite-box input { margin: 0; padding: 10px; font-size: 11px; background: #091424; color: #9fb2c8; border: 1px solid var(--border); direction: ltr; flex: 1; }
+    .invite-box button { width: auto; margin: 0; padding: 10px 12px; font-size: 12px; white-space: nowrap; flex-shrink: 0; }
     .approval-box {
-      background: rgba(9, 20, 36, 0.92);
-      border: 1px solid rgba(83, 211, 194, 0.35);
-      border-radius: 18px;
-      padding: 18px;
-      margin-top: 12px;
-      text-align: right;
+      background: rgba(9, 20, 36, 0.92); border: 1px solid rgba(83, 211, 194, 0.35);
+      border-radius: 18px; padding: 16px; margin-top: 12px; text-align: right;
     }
-    .approval-device { font-size: 16px; font-weight: 800; color: #86dbcf; margin: 8px 0; }
+    .approval-device { font-size: 15px; font-weight: 800; color: #86dbcf; margin: 8px 0; }
     .chat-box { margin-top: 12px; background: rgba(8, 17, 31, 0.78); border: 1px solid var(--border); border-radius: 16px; padding: 12px; text-align: right; }
     .chat-messages { max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; font-size: 13px; }
     .chat-msg { padding: 8px 11px; border-radius: 12px; max-width: 88%; word-break: break-word; }
     .chat-msg.me { align-self: flex-start; background: rgba(40, 183, 166, 0.18); color: #bff2eb; border: 1px solid rgba(40, 183, 166, 0.28); }
     .chat-msg.peer { align-self: flex-end; background: rgba(111, 168, 255, 0.15); color: #dbeafe; border: 1px solid rgba(111, 168, 255, 0.25); }
     .chat-row { display: flex; gap: 8px; align-items: center; }
-    .chat-row input { margin: 0; padding: 10px 12px; font-size: 13px; background: #091424; color: #f8fafc; border: 1px solid var(--border); }
-    .chat-row button { width: auto; margin: 0; padding: 10px 14px; font-size: 13px; white-space: nowrap; }
+    .chat-row input { margin: 0; padding: 10px 12px; font-size: 13px; background: #091424; color: #f8fafc; border: 1px solid var(--border); flex: 1; }
+    .chat-row button { width: auto; margin: 0; padding: 10px 14px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
     .bg-alert { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(212, 155, 53, 0.14); border: 1px solid rgba(212, 155, 53, 0.30); color: #f8dc9c; font-size: 12px; display: none; }
-    input[type="file"] { direction: rtl; background: #091424; color: var(--muted); border: 1px dashed rgba(148, 163, 184, 0.24); cursor: pointer; margin: 0; }
-    progress { width: 100%; height: 12px; margin-top: 10px; border: 0; border-radius: 999px; overflow: hidden; background: #1e2b40; }
+    input[type="file"] { direction: rtl; background: #091424; color: var(--muted); border: 1px dashed rgba(148, 163, 184, 0.24); cursor: pointer; margin: 0; max-width: 100%; font-size: 12px; }
+    progress { width: 100%; height: 11px; margin-top: 10px; border: 0; border-radius: 999px; overflow: hidden; background: #1e2b40; }
     progress::-webkit-progress-bar { background: #1e2b40; border-radius: 999px; }
     progress::-webkit-progress-value { background: linear-gradient(90deg, var(--primary), #68cfbf); border-radius: 999px; }
-    .download-card { background: #091424; border: 1px solid var(--border); border-radius: 16px; padding: 10px; margin-top: 12px; }
+    .download-card { background: #091424; border: 1px solid var(--border); border-radius: 16px; padding: 10px; margin-top: 12px; overflow: hidden; }
     .preview-img { display: block; width: 100%; max-height: 240px; object-fit: contain; border-radius: 12px; background: #050a12; margin-bottom: 8px; cursor: zoom-in; }
     .preview-video { display: block; width: 100%; max-height: 320px; border-radius: 12px; background: #000; margin-bottom: 10px; }
-    .download-item { display: block; background: rgba(40, 183, 166, 0.12); color: #86dbcf; padding: 12px; border-radius: 11px; border: 1px solid rgba(40, 183, 166, 0.16); text-decoration: none; font-weight: 800; font-size: 14px; word-break: break-all; }
-    .note-muted, .hint { font-size: 12px; color: var(--muted); margin: 6px 0 12px; }
-    .step-box { background: rgba(8, 17, 31, 0.68); padding: 16px; border-radius: 18px; border: 1px solid var(--border); margin-top: 12px; text-align: right; }
+    .download-item { display: block; background: rgba(40, 183, 166, 0.12); color: #86dbcf; padding: 11px 12px; border-radius: 11px; border: 1px solid rgba(40, 183, 166, 0.16); text-decoration: none; font-weight: 800; font-size: 13px; word-break: break-all; }
+    .note-muted, .hint { font-size: 12px; color: var(--muted); margin: 6px 0 10px; }
+    .step-box { background: rgba(8, 17, 31, 0.72); padding: 14px; border-radius: 18px; border: 1px solid var(--border); margin-top: 12px; text-align: right; overflow: hidden; }
     .step-title { font-weight: 800; color: #86dbcf; margin-bottom: 8px; font-size: 14px; }
-    .scanner-modal { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0, 0, 0, 0.86); }
+    .scanner-modal { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0, 0, 0, 0.88); }
     .scanner-modal.open { display: flex; }
-    .lightbox-img { max-width: 95vw; max-height: 85vh; object-fit: contain; border-radius: 14px; background: #000; }
-    #setupScreen button { min-height: 62px; margin: 7px 0; }
-    @keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .lightbox-img { max-width: 95vw; max-height: 82vh; object-fit: contain; border-radius: 14px; background: #000; }
+    #setupScreen button { min-height: 58px; margin: 7px 0; }
+    @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
 <body>
@@ -171,7 +195,7 @@
     <div id="inviteRoomLabel" class="hint" style="margin:0 0 12px;">الرمز: ------</div>
     <div class="toolbar-row">
       <button type="button" id="approveInviteBtn" class="btn-green" onclick="approveInviteConnection()">✅ موافقة وربط</button>
-      <button type="button" id="rejectInviteBtn" class="btn-danger" style="margin:0;" onclick="rejectInviteConnection()">✖ رفض</button>
+      <button type="button" id="rejectInviteBtn" class="btn-danger" onclick="rejectInviteConnection()">✖ رفض</button>
     </div>
   </div>
 
@@ -206,7 +230,7 @@
     <button class="btn-warn" onclick="resetSession()">🔄 إلغاء / بدء من جديد</button>
   </div>
 
-  <div id="sendPanel" style="display:none; margin-top:14px;">
+  <div id="sendPanel" style="display:none; margin-top:12px;">
     <div class="step-box">
       <div class="step-title">اختر الملفات أو الصور أو الفيديوهات الأصلية:</div>
       <div id="dropZone" class="drop-zone">
@@ -217,9 +241,9 @@
       <div class="toolbar-row">
         <button type="button" id="toggleSoundBtn" class="btn-dark" onclick="toggleSound(this)">🔔 الصوت: مفعل</button>
         <select id="chunkSizeSelect" aria-label="حجم الجزء">
-          <option value="65536">أمان عالي (64 KB)</option>
-          <option value="131072" selected>متوازن آمن (128 KB)</option>
-          <option value="262144">سريع آمن (256 KB)</option>
+          <option value="65536">64 KB</option>
+          <option value="131072" selected>128 KB</option>
+          <option value="262144">256 KB</option>
         </select>
       </div>
       <button id="sendBtn" onclick="sendFiles()">🚀 إرسال بالدقة الأصلية</button>
@@ -233,11 +257,11 @@
     </div>
   </div>
 
-  <div id="transferPanel" style="display:none; margin-top:14px;">
+  <div id="transferPanel" style="display:none; margin-top:12px;">
     <div class="step-box">
-      <p id="fileName" style="margin:0; font-weight:700; color:#38bdf8;">بانتظار بدء النقل...</p>
+      <p id="fileName" style="margin:0; font-weight:700; color:#38bdf8; word-break:break-word;">بانتظار بدء النقل...</p>
       <progress id="progressBar" value="0" max="100"></progress>
-      <p id="progressText" dir="ltr" style="margin:6px 0 0; font-size:13px; color:#94a3b8; text-align:center;">0.00 MB / 0.00 MB (0%)</p>
+      <p id="progressText" dir="ltr" style="margin:6px 0 0; font-size:12px; color:#94a3b8; text-align:center;">0.00 MB / 0.00 MB (0%)</p>
       <div id="bgAlert" class="bg-alert">⚠️ تم إخفاء التبويب أثناء النقل؛ أبقِ الصفحة ظاهرة والشاشة مضاءة.</div>
       <div id="filterRow" class="filter-row" style="display:none;">
         <button id="filterAll" class="active" onclick="setFilter('all')">الكل</button>
@@ -245,8 +269,8 @@
         <button id="filterVideos" onclick="setFilter('video')">الفيديوهات</button>
       </div>
       <div id="listActions" class="toolbar-row" style="display:none;">
-        <button type="button" id="smartZipBtn" class="btn-green" onclick="smartBatchDownloadZip()">📦 تنزيل ذكي (مقسّم ZIP)</button>
-        <button type="button" class="btn-danger" style="margin:0;" onclick="clearAllReceived()">🧹 مسح الكل</button>
+        <button type="button" id="smartZipBtn" class="btn-green" onclick="smartBatchDownloadZip()">📦 تنزيل ذكي (ZIP)</button>
+        <button type="button" class="btn-danger" onclick="clearAllReceived()">🧹 مسح الكل</button>
       </div>
       <div id="downloads"></div>
       <button id="retryIceBtn" class="btn-green" style="display:none; margin-top:12px;" onclick="retryDirectConnection()">⚡ إعادة محاولة / ICE Restart</button>
@@ -350,9 +374,7 @@
     if (!res.ok) throw new Error(`فشل تحديث الغرفة (${res.status})`);
   }
   async function dbPost(code, subPath, payload) {
-    try {
-      await fetch(await roomEndpoint(code, subPath), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    } catch (_) {}
+    try { await fetch(await roomEndpoint(code, subPath), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); } catch (_) {}
   }
   async function dbGet(code, subPath = '') {
     const res = await fetch(await roomEndpoint(code, subPath));
@@ -379,6 +401,7 @@
   let seenCandidateKeys = new Set(), pendingRemoteCandidates = [];
   let pendingInviteRoom = null;
   let queuedFiles = [];
+  const queueThumbUrls = new Map();
   let incomingMeta = null, receivedChunks = [], receivedBytes = 0, receiveStartTime = 0;
   let expectedChunk = null, integrityFailed = false, diskWriter = null;
   let failedJoinAttempts = 0, rateLimitUntil = 0;
@@ -395,13 +418,27 @@
       document.getElementById('repairBtn').style.display = 'block';
       document.getElementById('approveInviteBtn').disabled = false;
       document.getElementById('rejectInviteBtn').disabled = false;
-      if (code) {
-        try { await dbPatch(code, { locked: false, peersCount: 1 }); } catch (_) {}
-      }
+      if (code) { try { await dbPatch(code, { locked: false, peersCount: 1 }); } catch (_) {} }
     }, CHANNEL_OPEN_TIMEOUT_MS);
   }
 
   function fileKey(file) { return `${file.name}::${file.size}::${file.lastModified}`; }
+  function getThumbUrl(file) {
+    const key = fileKey(file);
+    if (queueThumbUrls.has(key)) return queueThumbUrls.get(key);
+    if (!isImageFile(file.name, file.type)) return '';
+    try {
+      const url = URL.createObjectURL(file);
+      queueThumbUrls.set(key, url);
+      return url;
+    } catch (_) { return ''; }
+  }
+  function cleanupUnusedThumbUrls() {
+    const activeKeys = new Set(queuedFiles.map(fileKey));
+    for (const [k, url] of queueThumbUrls.entries()) {
+      if (!activeKeys.has(k)) { URL.revokeObjectURL(url); queueThumbUrls.delete(k); }
+    }
+  }
   function loadResumeMap() {
     try { return JSON.parse(localStorage.getItem(RESUME_STORAGE_KEY) || '{}'); } catch (_) { return {}; }
   }
@@ -422,8 +459,7 @@
     return Array.from(arr, (n) => chars[n % chars.length]).join('');
   }
   function stopRoomPolling() {
-    pollingStopped = true;
-    pollErrors = 0;
+    pollingStopped = true; pollErrors = 0;
     if (roomPollTimer) { clearTimeout(roomPollTimer); roomPollTimer = null; }
   }
   function saveSessionState(partial) {
@@ -443,7 +479,7 @@
   function copyRoomCode(btnEl = null) {
     if (!activeRoomCode) return;
     navigator.clipboard?.writeText(activeRoomCode).catch(() => {});
-    if (btnEl) { const old = btnEl.innerText; btnEl.innerText = 'تم النسخ ✓'; setTimeout(() => { btn.innerText = old; }, 1400); }
+    if (btnEl) { const old = btnEl.innerText; btn.innerText = 'تم النسخ ✓'; setTimeout(() => { btnEl.innerText = old; }, 1400); }
   }
   function toggleSound(btn) { soundEnabled = !soundEnabled; if (btn) btn.innerText = soundEnabled ? '🔔 الصوت: مفعل' : '🔕 الصوت: صامت'; }
   function notifyComplete() {
@@ -457,8 +493,16 @@
       osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.26);
     } catch (_) {}
   }
-  function openLightbox(src, alt) { document.getElementById('lightboxImg').src = src; document.getElementById('lightboxImg').alt = alt || ''; document.getElementById('lightboxModal').classList.add('open'); }
-  function closeLightbox() { document.getElementById('lightboxModal').classList.remove('open'); document.getElementById('lightboxImg').src = ''; }
+  function openLightbox(src, alt) {
+    if (!src) return;
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightboxImg').alt = alt || '';
+    document.getElementById('lightboxModal').classList.add('open');
+  }
+  function closeLightbox() {
+    document.getElementById('lightboxModal').classList.remove('open');
+    document.getElementById('lightboxImg').src = '';
+  }
 
   function appendChatBubble(text, senderType) {
     const box = document.getElementById('chatMessages');
@@ -482,13 +526,13 @@
   }
 
   function resetSession() {
-    stopRoomPolling();
-    clearChannelTimeout();
+    stopRoomPolling(); clearChannelTimeout();
     if (activeRoomCode) { dbDelete(activeRoomCode); activeRoomCode = ''; }
     diskWriter?.abort?.(); diskWriter = null;
     cancelTransferRequested = false; isTransferring = false; pausedTransfer = null;
     integrityPeerSupport = null; incomingMeta = null; receivedChunks = []; receivedBytes = 0;
     expectedChunk = null; integrityFailed = false; queuedFiles = []; isSenderRole = false;
+    cleanupUnusedThumbUrls();
     pendingInviteRoom = null; seenCandidateKeys.clear(); pendingRemoteCandidates = [];
     try { dataChannel?.close(); } catch (_) {}
     try { backupChannel?.close(); } catch (_) {}
@@ -529,6 +573,7 @@
   }
 
   function renderQueuePreview(statesMap = {}) {
+    cleanupUnusedThumbUrls();
     const box = document.getElementById('queueBox');
     if (!queuedFiles.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
     const resumeMap = loadResumeMap();
@@ -536,10 +581,21 @@
     box.innerHTML = queuedFiles.map((f, i) => {
       const savedOff = resumeMap[fileKey(f)]?.offset || 0;
       const stateText = statesMap[i] || (savedOff > 0 ? `استئناف (${Math.round((savedOff / f.size) * 100)}%)` : 'بانتظار');
+      const thumbUrl = getThumbUrl(f);
+      const thumbHtml = thumbUrl
+        ? `<img class="queue-thumb" src="${thumbUrl}" alt="${escapeHtml(f.name)}" onclick="openLightbox('${thumbUrl}', '${escapeHtml(f.name)}')">`
+        : `<div class="queue-thumb">${isVideoFile(f.name, f.type) ? '🎬' : '📄'}</div>`;
       return `
         <div class="queue-item">
-          <span class="queue-name" dir="ltr">${escapeHtml(f.name)} (${formatSize(f.size)})</span>
-          <span class="queue-state">${escapeHtml(stateText)}</span>
+          ${thumbHtml}
+          <div class="queue-meta">
+            <div class="queue-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</div>
+            <div class="queue-sub">
+              <span>${formatSize(f.size)}</span>
+              <span>•</span>
+              <span class="queue-state">${escapeHtml(stateText)}</span>
+            </div>
+          </div>
           <div class="queue-controls">
             <button type="button" class="mini-btn" onclick="moveQueueItem(${i}, -1)" ${i === 0 ? 'disabled' : ''}>↑</button>
             <button type="button" class="mini-btn" onclick="moveQueueItem(${i}, 1)" ${i === queuedFiles.length - 1 ? 'disabled' : ''}>↓</button>
@@ -567,6 +623,7 @@
 
   function clearSelectionQueue() {
     queuedFiles = [];
+    cleanupUnusedThumbUrls();
     document.getElementById('fileInput').value = '';
     pausedTransfer = null;
     document.getElementById('sendBtn').disabled = true;
@@ -743,28 +800,16 @@
 
       const lh = new Uint8Array(30 + nameBytes.length);
       const lv = new DataView(lh.buffer);
-      lv.setUint32(0, 0x04034b50, true);
-      lv.setUint16(4, 20, true);
-      lv.setUint16(6, 0x0800, true);
-      lv.setUint32(14, checksum, true);
-      lv.setUint32(18, data.length, true);
-      lv.setUint32(22, data.length, true);
-      lv.setUint16(26, nameBytes.length, true);
-      lh.set(nameBytes, 30);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+      lv.setUint32(14, checksum, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true); lh.set(nameBytes, 30);
       localParts.push(lh, data);
 
       const ch = new Uint8Array(46 + nameBytes.length);
       const cv = new DataView(ch.buffer);
-      cv.setUint32(0, 0x02014b50, true);
-      cv.setUint16(4, 20, true);
-      cv.setUint16(6, 20, true);
-      cv.setUint16(8, 0x0800, true);
-      cv.setUint32(16, checksum, true);
-      cv.setUint32(20, data.length, true);
-      cv.setUint32(24, data.length, true);
-      cv.setUint16(28, nameBytes.length, true);
-      cv.setUint32(42, offset, true);
-      ch.set(nameBytes, 46);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+      cv.setUint32(16, checksum, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true); cv.setUint32(42, offset, true); ch.set(nameBytes, 46);
       centralParts.push(ch);
 
       offset += lh.length + data.length;
@@ -773,29 +818,18 @@
     const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
     const eocd = new Uint8Array(22);
     const ev = new DataView(eocd.buffer);
-    ev.setUint32(0, 0x06054b50, true);
-    ev.setUint16(8, items.length, true);
-    ev.setUint16(10, items.length, true);
-    ev.setUint32(12, centralSize, true);
-    ev.setUint32(16, offset, true);
-
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, items.length, true); ev.setUint16(10, items.length, true);
+    ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
     return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
   }
 
   function groupFilesIntoSmartBatches(files, maxBatchBytes = SMART_ZIP_MAX_BATCH_BYTES) {
     const buckets = { image: [], video: [], other: [] };
-    for (const f of files) {
-      const kind = buckets[f.kind] ? f.kind : 'other';
-      buckets[kind].push(f);
-    }
-
-    const batches = [];
-    const labelMap = { image: 'photos', video: 'videos', other: 'files' };
-
+    for (const f of files) (buckets[f.kind] || buckets.other).push(f);
+    const batches = [], labelMap = { image: 'photos', video: 'videos', other: 'files' };
     for (const kind of ['image', 'video', 'other']) {
       const list = buckets[kind];
       if (!list.length) continue;
-
       let current = [], currentSize = 0, part = 1;
       for (const file of list) {
         const sz = file.blob.size || file.size || 0;
@@ -803,8 +837,7 @@
           batches.push({ prefix: `${labelMap[kind]}-part${part++}`, items: current });
           current = []; currentSize = 0;
         }
-        current.push(file);
-        currentSize += sz;
+        current.push(file); currentSize += sz;
         if (sz >= maxBatchBytes) {
           batches.push({ prefix: `${labelMap[kind]}-part${part++}`, items: current });
           current = []; currentSize = 0;
@@ -819,41 +852,24 @@
     const btn = document.getElementById('smartZipBtn');
     const cards = Array.from(document.getElementById('downloads').children)
       .filter((c) => (currentFilter === 'all' || c.dataset.kind === currentFilter) && c.fileBlob);
-
     if (!cards.length) return alert('لا توجد ملفات جاهزة للتقسيم والتنزيل');
-
-    const files = cards.map((c) => ({
-      name: c.fileName || 'file',
-      blob: c.fileBlob,
-      size: c.fileSize || c.fileBlob.size,
-      kind: c.dataset.kind || 'other'
-    }));
-
+    const files = cards.map((c) => ({ name: c.fileName || 'file', blob: c.fileBlob, size: c.fileSize || c.fileBlob.size, kind: c.dataset.kind || 'other' }));
     const batches = groupFilesIntoSmartBatches(files);
-    const oldText = btn.innerText;
-    btn.disabled = true;
-
+    const oldText = btn.innerText; btn.disabled = true;
     try {
       const stamp = new Date().toISOString().slice(0, 10);
       for (let i = 0; i < batches.length; i++) {
         const b = batches[i];
-        btn.innerText = `⏳ دفعة ${i + 1}/${batches.length} (${b.prefix})...`;
+        btn.innerText = `⏳ دفعة ${i + 1}/${batches.length}...`;
         const zipBlob = await buildZipBlob(b.items);
         const url = URL.createObjectURL(zipBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${b.prefix}-${stamp}.zip`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        const a = document.createElement('a'); a.href = url; a.download = `${b.prefix}-${stamp}.zip`;
+        document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
         if (i < batches.length - 1) await new Promise((r) => setTimeout(r, 900));
       }
-      btn.innerText = '✅ اكتمل التنزيل الذكي';
-      setTimeout(() => { btn.innerText = oldText; }, 1800);
-    } finally {
-      btn.disabled = false;
-    }
+      btn.innerText = '✅ اكتمل التنزيل'; setTimeout(() => { btn.innerText = oldText; }, 1800);
+    } finally { btn.disabled = false; }
   }
 
   async function keepScreenAwake() {
@@ -875,17 +891,12 @@
       if (!cand || seenCandidateKeys.has(id)) continue;
       seenCandidateKeys.add(id);
       const ice = new RTCIceCandidate(cand);
-      if (pc.remoteDescription && pc.remoteDescription.type) {
-        try { await pc.addIceCandidate(ice); } catch (_) {}
-      } else {
-        pendingRemoteCandidates.push(ice);
-      }
+      if (pc.remoteDescription && pc.remoteDescription.type) { try { await pc.addIceCandidate(ice); } catch (_) {} }
+      else pendingRemoteCandidates.push(ice);
     }
     if (pc.remoteDescription && pc.remoteDescription.type && pendingRemoteCandidates.length) {
       const batch = pendingRemoteCandidates.splice(0);
-      for (const ice of batch) {
-        try { await pc.addIceCandidate(ice); } catch (_) {}
-      }
+      for (const ice of batch) { try { await pc.addIceCandidate(ice); } catch (_) {} }
     }
   }
 
@@ -896,13 +907,9 @@
   }
 
   function recreateBackupChannelIfNeeded() {
-    if (!pc || pc.connectionState === 'closed' || pc.connectionState === 'failed') return;
-    if (!isSenderRole) return;
+    if (!pc || pc.connectionState === 'closed' || pc.connectionState === 'failed' || !isSenderRole) return;
     if (backupChannel && (backupChannel.readyState === 'open' || backupChannel.readyState === 'connecting')) return;
-    try {
-      backupChannel = pc.createDataChannel('backupChannel', { ordered: true });
-      bindChannel(backupChannel);
-    } catch (_) {}
+    try { backupChannel = pc.createDataChannel('backupChannel', { ordered: true }); bindChannel(backupChannel); } catch (_) {}
   }
 
   async function waitForBufferDrain(channel, maxBuffered = MAX_BUFFERED_BYTES) {
@@ -920,15 +927,11 @@
   async function sendWithTransferRetry(payload, beforeRetry = null) {
     while (!cancelTransferRequested) {
       const ch = getActiveDataChannel();
-      if (ch && ch.readyState === 'open') {
-        try { ch.send(payload); return true; } catch (_) {}
-      }
+      if (ch && ch.readyState === 'open') { try { ch.send(payload); return true; } catch (_) {} }
       recreateBackupChannelIfNeeded();
       document.getElementById('fileName').innerText = 'انقطع الاتصال؛ إعادة فتح القناة والمحاولة تلقائياً...';
       await new Promise((r) => setTimeout(r, TRANSFER_RETRY_DELAY_MS));
-      if (!cancelTransferRequested && getActiveDataChannel() && beforeRetry) {
-        try { beforeRetry(); } catch (_) {}
-      }
+      if (!cancelTransferRequested && getActiveDataChannel() && beforeRetry) { try { beforeRetry(); } catch (_) {} }
     }
     return false;
   }
@@ -950,12 +953,9 @@
   function bindChannel(channel) {
     channel.binaryType = 'arraybuffer';
     channel.onopen = () => {
-      stopRoomPolling();
-      clearChannelTimeout();
+      stopRoomPolling(); clearChannelTimeout();
       document.getElementById('retryIceBtn').style.display = 'none';
-      if (activeRoomCode) {
-        dbPatch(activeRoomCode, { locked: true, peersCount: 2, offer: null, answer: null }).catch(() => {});
-      }
+      if (activeRoomCode) dbPatch(activeRoomCode, { locked: true, peersCount: 2, offer: null, answer: null }).catch(() => {});
       if (isSenderRole && channel.readyState === 'open') {
         try { channel.send(JSON.stringify({ type: 'sender_info', device: detectDeviceName() })); } catch (_) {}
       }
@@ -971,8 +971,7 @@
     };
     channel.onclose = () => {
       if (isTransferring) recreateBackupChannelIfNeeded();
-      const ch = getActiveDataChannel();
-      if (!ch) {
+      if (!getActiveDataChannel()) {
         document.getElementById('status').innerText = 'تعطلت قناة البيانات؛ أعد المحاولة.';
         document.getElementById('retryIceBtn').style.display = 'block';
         document.getElementById('repairBtn').style.display = 'block';
@@ -984,10 +983,7 @@
       queue = queue.then(async () => {
         if (typeof event.data === 'string') {
           const msg = JSON.parse(event.data);
-          if (msg.type === 'sender_info' && msg.device) {
-            document.getElementById('status').innerText = `متصل مع ${msg.device} 🔒`;
-            return;
-          }
+          if (msg.type === 'sender_info' && msg.device) { document.getElementById('status').innerText = `متصل مع ${msg.device} 🔒`; return; }
           if (msg.type === 'chat_message') { appendChatBubble(msg.text, 'peer'); notifyComplete(); return; }
           if (msg.type === 'integrity_supported') { integrityPeerSupport = true; integritySupportResolver?.(true); return; }
           if (msg.type === 'file_chunk') { expectedChunk = msg; return; }
@@ -1008,9 +1004,7 @@
         if (!incomingMeta || integrityFailed) return;
         if (incomingMeta.integrity === CHUNK_INTEGRITY_SCHEME && expectedChunk) {
           const actual = bytesToHex(await crypto.subtle.digest('SHA-256', event.data));
-          if (actual !== expectedChunk.hash.toLowerCase()) {
-            integrityFailed = true; document.getElementById('fileName').innerText = 'فشل التحقق من سلامة جزء الملف.'; return;
-          }
+          if (actual !== expectedChunk.hash.toLowerCase()) { integrityFailed = true; document.getElementById('fileName').innerText = 'فشل التحقق من سلامة جزء الملف.'; return; }
         }
         expectedChunk = null;
         if (diskWriter) await diskWriter.write(event.data); else receivedChunks.push(event.data);
@@ -1055,19 +1049,9 @@
 
   async function retryDirectConnection() {
     document.getElementById('retryIceBtn').style.display = 'none';
-    if (isSenderRole && activeRoomCode) {
-      await initSender(activeRoomCode);
-      return;
-    }
-    if (pendingInviteRoom?.code) {
-      await showInviteApprovalPrompt(pendingInviteRoom.code);
-      return;
-    }
-    if (activeRoomCode) {
-      await initReceiver(activeRoomCode);
-      await joinRoomByCode();
-      return;
-    }
+    if (isSenderRole && activeRoomCode) { await initSender(activeRoomCode); return; }
+    if (pendingInviteRoom?.code) { await showInviteApprovalPrompt(pendingInviteRoom.code); return; }
+    if (activeRoomCode) { await initReceiver(activeRoomCode); await joinRoomByCode(); return; }
     resetSession();
   }
 
@@ -1086,11 +1070,7 @@
           document.getElementById('status').innerText = 'انتهت صلاحية الغرفة (15 دقيقة)؛ فعّل رمزاً جديداً.';
           return;
         }
-        if (room.rejected && role === 'sender') {
-          stopRoomPolling(); clearChannelTimeout();
-          document.getElementById('status').innerText = 'رفض الطرف الآخر طلب الربط عبر الرابط.';
-          return;
-        }
+        if (room.rejected && role === 'sender') { stopRoomPolling(); clearChannelTimeout(); document.getElementById('status').innerText = 'رفض الطرف الآخر طلب الربط عبر الرابط.'; return; }
         if (role === 'sender' && room.answer && pc.signalingState === 'have-local-offer') {
           await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(room.answer)));
         }
@@ -1131,15 +1111,7 @@
       bindChannel(dataChannel);
       await pc.setLocalDescription(await pc.createOffer());
 
-      await dbPut(code, {
-        offer: JSON.stringify(pc.localDescription),
-        answer: null,
-        senderDevice: detectDeviceName(),
-        rejected: false,
-        createdAt: Date.now(),
-        locked: false,
-        peersCount: 1
-      });
+      await dbPut(code, { offer: JSON.stringify(pc.localDescription), answer: null, senderDevice: detectDeviceName(), rejected: false, createdAt: Date.now(), locked: false, peersCount: 1 });
       document.getElementById('status').innerText = `أدخل الرمز ${code} أو أرسل رابط الدعوة`;
       scheduleRoomPoll(code, 'sender');
     } catch (e) {
@@ -1159,11 +1131,7 @@
     document.getElementById('receiverBox').style.display = 'block';
     if (prefillCode) document.getElementById('receiverRoomInput').value = prefillCode;
     pc = new RTCPeerConnection(rtcConfig); watchPeerConnection(pc); bindIceTrickle(pc, 'receiver');
-    pc.ondatachannel = (e) => {
-      if (e.channel.label === 'backupChannel') backupChannel = e.channel;
-      else dataChannel = e.channel;
-      bindChannel(e.channel);
-    };
+    pc.ondatachannel = (e) => { if (e.channel.label === 'backupChannel') backupChannel = e.channel; else dataChannel = e.channel; bindChannel(e.channel); };
   }
 
   async function showInviteApprovalPrompt(code) {
@@ -1173,26 +1141,14 @@
     document.getElementById('inviteRoomLabel').innerText = `الرمز: ${code}`;
     document.getElementById('inviteSenderDevice').innerText = 'جاري التحقق من جهاز المرسل...';
     document.getElementById('status').innerText = 'بانتظار موافقتك على الربط';
-
     try {
       const room = await dbGet(code);
-      if (!room || !room.offer) {
-        document.getElementById('inviteSenderDevice').innerText = 'الرابط غير صالح أو انتهت صلاحيته';
-        document.getElementById('approveInviteBtn').disabled = true;
-        return;
-      }
-      if (Date.now() - Number(room.createdAt || 0) > ROOM_TTL_MS) {
-        await dbDelete(code);
-        document.getElementById('inviteSenderDevice').innerText = 'انتهت صلاحية الرابط (15 دقيقة)';
-        document.getElementById('approveInviteBtn').disabled = true;
-        return;
-      }
+      if (!room || !room.offer) { document.getElementById('inviteSenderDevice').innerText = 'الرابط غير صالح أو انتهت صلاحيته'; document.getElementById('approveInviteBtn').disabled = true; return; }
+      if (Date.now() - Number(room.createdAt || 0) > ROOM_TTL_MS) { await dbDelete(code); document.getElementById('inviteSenderDevice').innerText = 'انتهت صلاحية الرابط (15 دقيقة)'; document.getElementById('approveInviteBtn').disabled = true; return; }
       pendingInviteRoom = { code, room };
-      if (room.locked || Number(room.peersCount || 0) >= 2) {
-        document.getElementById('inviteSenderDevice').innerText = `${room.senderDevice || 'جهاز المرسل'} — يُنصح بإعادة توليد الرمز إذا فشل الربط`;
-      } else {
-        document.getElementById('inviteSenderDevice').innerText = `جهاز المرسل: ${room.senderDevice || 'غير معروف'}`;
-      }
+      document.getElementById('inviteSenderDevice').innerText = (room.locked || Number(room.peersCount || 0) >= 2)
+        ? `${room.senderDevice || 'جهاز المرسل'} — يُنصح بإعادة توليد الرمز إذا فشل الربط`
+        : `جهاز المرسل: ${room.senderDevice || 'غير معروف'}`;
       document.getElementById('approveInviteBtn').disabled = false;
     } catch (e) {
       document.getElementById('inviteSenderDevice').innerText = e.message || 'تعذر قراءة بيانات الدعوة';
@@ -1226,29 +1182,21 @@
 
   async function rejectInviteConnection() {
     const code = pendingInviteRoom?.code || activeRoomCode;
-    if (code) {
-      try { await dbPatch(code, { rejected: true }); } catch (_) {}
-    }
+    if (code) { try { await dbPatch(code, { rejected: true }); } catch (_) {} }
     resetSession();
     document.getElementById('status').innerText = 'تم رفض طلب الربط.';
   }
 
   async function joinRoomByCode() {
     const now = Date.now();
-    if (now < rateLimitUntil) {
-      const waitSec = Math.ceil((rateLimitUntil - now) / 1000);
-      return alert(`تم تجاوز الحد المسموح للمحاولات (${MAX_FAILED_JOIN_ATTEMPTS} محاولات)؛ انتظر ${waitSec} ثانية.`);
-    }
+    if (now < rateLimitUntil) return alert(`تم تجاوز الحد المسموح للمحاولات (${MAX_FAILED_JOIN_ATTEMPTS} محاولات)؛ انتظر ${Math.ceil((rateLimitUntil - now) / 1000)} ثانية.`);
     const code = (document.getElementById('receiverRoomInput').value || '').trim().toUpperCase();
     if (code.length !== 6) return alert('أدخل كوداً من 6 أحرف وأرقام');
     const btn = document.getElementById('connectReceiverBtn'); btn.disabled = true;
     try {
       const room = await dbGet(code);
       if (!room || !room.offer) throw new Error('الكود غير موجود أو انتهت صلاحيته');
-      if (Date.now() - Number(room.createdAt || 0) > ROOM_TTL_MS) {
-        await dbDelete(code);
-        throw new Error('انتهت صلاحية الغرفة بعد 15 دقيقة');
-      }
+      if (Date.now() - Number(room.createdAt || 0) > ROOM_TTL_MS) { await dbDelete(code); throw new Error('انتهت صلاحية الغرفة بعد 15 دقيقة'); }
       if (!pc) await initReceiver(code);
       failedJoinAttempts = 0; rateLimitUntil = 0; activeRoomCode = code;
       await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(room.offer)));
@@ -1260,10 +1208,7 @@
       document.getElementById('status').innerText = `متصل مع ${room.senderDevice || 'المرسل'}؛ جارٍ فتح القناة...`;
     } catch (e) {
       failedJoinAttempts += 1;
-      if (failedJoinAttempts >= MAX_FAILED_JOIN_ATTEMPTS) {
-        rateLimitUntil = Date.now() + RATE_LIMIT_LOCK_MS;
-        failedJoinAttempts = 0;
-      }
+      if (failedJoinAttempts >= MAX_FAILED_JOIN_ATTEMPTS) { rateLimitUntil = Date.now() + RATE_LIMIT_LOCK_MS; failedJoinAttempts = 0; }
       btn.disabled = false;
       document.getElementById('status').innerText = e.message || 'تعذر قراءة كود الاتصال';
     }
@@ -1272,7 +1217,6 @@
   async function sendFiles(resume = false) {
     if (!queuedFiles.length) return alert('اختر ملفاً واحداً على الأقل');
     if (!getActiveDataChannel()) return alert('القناة غير متصلة بعد');
-
     const risky = queuedFiles.filter((f) => DANGEROUS_EXT_REGEX.test(f.name));
     if (risky.length && !confirm(`⚠️ تنبيه ملفات تنفيذية: يحتوي الطابور على (${risky.map((f) => f.name).join(', ')}). هل أنت متأكد من إرسالها؟`)) return;
 
@@ -1292,7 +1236,6 @@
         transfer.queueStates[i] = 'جاري النقل'; renderQueuePreview(transfer.queueStates);
         let offset = (i === transfer.fileIndex && transfer.offset > 0) ? transfer.offset : (resumeMap[fileKey(file)]?.offset || 0);
         if (offset >= file.size) offset = 0;
-
         const useIntegrity = file.size < LARGE_FILE_STREAM_THRESHOLD && integrityPeerSupport !== false;
         const meta = () => JSON.stringify({ name: file.name, size: file.size, type: file.type, offset, ...(useIntegrity ? { integrity: CHUNK_INTEGRITY_SCHEME } : {}) });
         if (!await sendWithTransferRetry(meta())) break;
@@ -1328,9 +1271,7 @@
         pausedTransfer = null; notifyComplete();
         document.getElementById('fileName').innerText = 'تم إرسال جميع الملفات بنجاح!';
       }
-    } finally {
-      isTransferring = false; cancelTransferRequested = false; sendBtn.disabled = false; cancelBtn.style.display = 'none';
-    }
+    } finally { isTransferring = false; cancelTransferRequested = false; sendBtn.disabled = false; cancelBtn.style.display = 'none'; }
   }
 
   const dropZone = document.getElementById('dropZone');
@@ -1349,10 +1290,7 @@
     }
   });
 
-  window.addEventListener('beforeunload', (e) => {
-    if (isTransferring) { e.preventDefault(); e.returnValue = ''; }
-  });
-
+  window.addEventListener('beforeunload', (e) => { if (isTransferring) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('visibilitychange', () => {
     document.getElementById('bgAlert').style.display = (document.hidden && isTransferring) ? 'block' : 'none';
     if (!document.hidden) keepScreenAwake();
@@ -1360,14 +1298,9 @@
 
   window.addEventListener('DOMContentLoaded', async () => {
     const saved = await loadSavedItems();
-    if (saved.length) {
-      document.getElementById('transferPanel').style.display = 'block';
-      saved.forEach((item) => appendDownloadCard(item, true));
-    }
+    if (saved.length) { document.getElementById('transferPanel').style.display = 'block'; saved.forEach((item) => appendDownloadCard(item, true)); }
     const roomParam = (new URLSearchParams(window.location.search).get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (roomParam.length === 6) {
-      await showInviteApprovalPrompt(roomParam);
-    }
+    if (roomParam.length === 6) await showInviteApprovalPrompt(roomParam);
   });
 </script>
 </body>
