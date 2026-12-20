@@ -9,13 +9,11 @@
     :root {
       --bg: #07111f;
       --surface: rgba(15, 27, 46, 0.92);
-      --surface-soft: #101d30;
       --border: rgba(148, 163, 184, 0.14);
       --text: #f8fafc;
       --muted: #9aa9bd;
       --primary: #28b7a6;
       --primary-dark: #159487;
-      --blue: #6fa8ff;
       --danger: #c75a68;
       --warn: #d49b35;
     }
@@ -37,7 +35,8 @@
       text-align: center;
     }
     .card {
-      max-width: 520px;
+      max-width: 540px;
+      width: 100%;
       margin: auto auto 0;
       background: var(--surface);
       backdrop-filter: blur(18px);
@@ -47,163 +46,93 @@
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
       animation: fade-up 520ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
     }
-    .copyright {
-      margin: 18px auto auto;
-      color: var(--muted);
-      font-size: 12px;
-      animation: fade-up 420ms ease both;
-    }
+    .copyright { margin: 18px auto auto; color: var(--muted); font-size: 12px; }
     .brand {
-      width: 52px;
-      height: 52px;
-      display: grid;
-      place-items: center;
-      margin: 0 auto 14px;
-      border-radius: 16px;
+      width: 52px; height: 52px; display: grid; place-items: center;
+      margin: 0 auto 14px; border-radius: 16px;
       background: linear-gradient(145deg, rgba(40, 183, 166, 0.28), rgba(40, 183, 166, 0.08));
-      border: 1px solid rgba(95, 216, 201, 0.24);
-      color: #74ddd0;
-      font-size: 24px;
-      box-shadow: 0 10px 30px rgba(40, 183, 166, 0.12);
-      animation: gentle-float 3.6s ease-in-out infinite;
+      border: 1px solid rgba(95, 216, 201, 0.24); color: #74ddd0; font-size: 24px;
     }
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(40, 183, 166, 0.10);
-      color: #77dacd;
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(40, 183, 166, 0.18);
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 12px;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(40, 183, 166, 0.10); color: #77dacd;
+      padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(40, 183, 166, 0.18);
+      font-size: 12px; font-weight: 700; margin-bottom: 12px;
     }
     .badge::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #53d3c2;
-      box-shadow: 0 0 12px #53d3c2;
-      animation: soft-pulse 2.4s ease-in-out infinite;
+      content: ""; width: 7px; height: 7px; border-radius: 50%;
+      background: #53d3c2; box-shadow: 0 0 12px #53d3c2;
     }
-    h2 {
-      margin: 4px 0 8px;
-      font-size: clamp(21px, 6vw, 27px);
-      line-height: 1.25;
-      letter-spacing: -0.4px;
-    }
+    h2 { margin: 4px 0 8px; font-size: clamp(21px, 6vw, 27px); }
     p { line-height: 1.6; }
-    #status {
-      min-height: 24px;
-      margin: 0 0 14px;
-      color: var(--muted) !important;
-    }
-    .connection-type {
-      display: none;
-      margin: -6px 0 14px;
-      color: #77dacd;
-      font-size: 13px;
-      font-weight: 700;
-    }
+    #status { min-height: 24px; margin: 0 0 14px; color: var(--muted) !important; }
+    .connection-type { display: none; margin: -6px 0 14px; color: #77dacd; font-size: 13px; font-weight: 700; }
     .wake-pill {
-      display: inline-block;
-      margin-bottom: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      color: #9fb2c8;
-      background: rgba(148, 163, 184, 0.08);
-      border: 1px solid var(--border);
+      display: inline-block; margin-bottom: 12px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; color: #9fb2c8; background: rgba(148, 163, 184, 0.08); border: 1px solid var(--border);
     }
     .code-box {
-      direction: ltr;
-      background: #091424;
-      color: #77dacd;
-      border: 1px solid rgba(83, 211, 194, 0.35);
-      border-radius: 16px;
-      padding: 16px;
+      direction: ltr; background: #091424; color: #77dacd;
+      border: 1px solid rgba(83, 211, 194, 0.35); border-radius: 16px; padding: 16px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 30px;
-      font-weight: 900;
-      letter-spacing: 8px;
-      text-align: center;
-      margin: 10px 0;
-      user-select: all;
+      font-size: 30px; font-weight: 900; letter-spacing: 8px; text-align: center; margin: 10px 0; user-select: all;
     }
     input.code-input {
-      direction: ltr;
-      text-align: center;
-      background: #091424;
-      color: #8fe3d7;
+      direction: ltr; text-align: center; background: #091424; color: #8fe3d7;
       border: 1px solid rgba(148, 163, 184, 0.25);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: 6px;
-      text-transform: uppercase;
+      font-size: 24px; font-weight: 800; letter-spacing: 6px; text-transform: uppercase;
     }
     button, input[type="file"], input[type="text"], select {
-      width: 100%;
-      padding: 14px 16px;
-      margin: 8px 0;
-      border-radius: 14px;
-      border: none;
-      font-size: 15px;
-      box-sizing: border-box;
-      font-family: inherit;
+      width: 100%; padding: 14px 16px; margin: 8px 0; border-radius: 14px;
+      border: none; font-size: 15px; box-sizing: border-box; font-family: inherit;
     }
-    select {
-      background: #091424;
-      color: #8fe3d7;
-      border: 1px solid var(--border);
-      font-size: 12px;
-      padding: 10px 12px;
-      margin: 0;
-      flex: 1;
-    }
+    select { background: #091424; color: #8fe3d7; border: 1px solid var(--border); font-size: 12px; padding: 10px 12px; margin: 0; flex: 1; }
     button {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff;
-      font-weight: 800;
-      cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 10px 24px rgba(21, 148, 135, 0.16);
-      transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+      color: #fff; font-weight: 800; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.16s ease, filter 0.16s ease;
     }
-    button:not(:disabled):hover {
-      filter: brightness(1.06);
-      transform: translateY(-2px);
-      box-shadow: 0 13px 28px rgba(21, 148, 135, 0.22);
-    }
-    button:active { transform: scale(0.985); }
-    button:focus-visible, a:focus-visible {
-      outline: 2px solid #86dbcf;
-      outline-offset: 3px;
-    }
-    button:disabled {
-      background: #26354a;
-      color: #7f8da1;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-    .btn-green { background: linear-gradient(135deg, #3aaed8, #367ec6); box-shadow: 0 10px 24px rgba(54, 126, 198, 0.16); }
-    .btn-dark { background: rgba(148, 163, 184, 0.09); border: 1px solid var(--border); box-shadow: none; }
-    .btn-warn { background: rgba(148, 163, 184, 0.08); color: #c9d4e3; border: 1px solid var(--border); font-size: 13px; padding: 11px; box-shadow: none; }
-    .btn-stop { background: rgba(212, 155, 53, 0.16); color: #f6d58b; border: 1px solid rgba(212, 155, 53, 0.28); font-size: 13px; padding: 11px; box-shadow: none; }
-    .btn-danger { background: rgba(199, 90, 104, 0.12); color: #f0aeb6; border: 1px solid rgba(199, 90, 104, 0.20); font-size: 13px; padding: 9px 12px; margin-top: 8px; box-shadow: none; }
+    button:not(:disabled):hover { filter: brightness(1.06); transform: translateY(-1px); }
+    button:disabled { background: #26354a; color: #7f8da1; cursor: not-allowed; }
+    .btn-green { background: linear-gradient(135deg, #3aaed8, #367ec6); }
+    .btn-dark { background: rgba(148, 163, 184, 0.09); border: 1px solid var(--border); }
+    .btn-warn { background: rgba(148, 163, 184, 0.08); color: #c9d4e3; border: 1px solid var(--border); font-size: 13px; padding: 11px; }
+    .btn-stop { background: rgba(212, 155, 53, 0.16); color: #f6d58b; border: 1px solid rgba(212, 155, 53, 0.28); font-size: 13px; padding: 11px; }
+    .btn-danger { background: rgba(199, 90, 104, 0.16); color: #f5b4bc; border: 1px solid rgba(199, 90, 104, 0.28); font-size: 13px; padding: 11px; }
     .toolbar-row, .filter-row, .card-actions { display: flex; gap: 8px; margin-top: 10px; }
     .toolbar-row button, .filter-row button, .card-actions button, .card-actions a { margin: 0; font-size: 13px; padding: 10px; }
-    .filter-row button { flex: 1; background: rgba(148, 163, 184, 0.08); color: var(--muted); border: 1px solid var(--border); box-shadow: none; }
+    .filter-row button { flex: 1; background: rgba(148, 163, 184, 0.08); color: var(--muted); border: 1px solid var(--border); }
     .filter-row button.active { background: rgba(40, 183, 166, 0.18); color: #86dbcf; border-color: rgba(40, 183, 166, 0.36); }
     .drop-zone { border: 1.5px dashed rgba(148, 163, 184, 0.28); background: rgba(9, 20, 36, 0.72); border-radius: 16px; padding: 10px; margin-top: 8px; }
     .drop-zone.dragover { border-color: #53d3c2; background: rgba(40, 183, 166, 0.12); }
     .queue-list { margin-top: 10px; display: grid; gap: 6px; }
-    .queue-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #091424; border: 1px solid var(--border); border-radius: 12px; padding: 8px 11px; font-size: 12px; }
-    .queue-name { color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 68%; }
+    .queue-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #091424; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; font-size: 12px;
+    }
+    .queue-name { color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
     .queue-state { color: var(--muted); font-weight: 700; white-space: nowrap; }
+    .queue-controls { display: flex; gap: 4px; }
+    .mini-btn { width: auto; margin: 0; padding: 5px 8px; font-size: 11px; border-radius: 8px; background: rgba(148, 163, 184, 0.14); }
+    .mini-btn.del { background: rgba(199, 90, 104, 0.22); color: #f6b8c0; }
+    .invite-box { margin-top: 10px; display: flex; gap: 6px; }
+    .invite-box input { margin: 0; padding: 9px 10px; font-size: 11px; background: #091424; color: #9fb2c8; border: 1px solid var(--border); direction: ltr; }
+    .invite-box button { width: auto; margin: 0; padding: 9px 12px; font-size: 12px; white-space: nowrap; }
+    .approval-box {
+      background: rgba(9, 20, 36, 0.92);
+      border: 1px solid rgba(83, 211, 194, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+      margin-top: 12px;
+      text-align: right;
+    }
+    .approval-device {
+      font-size: 16px;
+      font-weight: 800;
+      color: #86dbcf;
+      margin: 8px 0;
+    }
     .chat-box { margin-top: 12px; background: rgba(8, 17, 31, 0.78); border: 1px solid var(--border); border-radius: 16px; padding: 12px; text-align: right; }
     .chat-messages { max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; font-size: 13px; }
     .chat-msg { padding: 8px 11px; border-radius: 12px; max-width: 88%; word-break: break-word; }
@@ -216,7 +145,7 @@
     input[type="file"] { direction: rtl; background: #091424; color: var(--muted); border: 1px dashed rgba(148, 163, 184, 0.24); cursor: pointer; margin: 0; }
     progress { width: 100%; height: 12px; margin-top: 10px; border: 0; border-radius: 999px; overflow: hidden; background: #1e2b40; }
     progress::-webkit-progress-bar { background: #1e2b40; border-radius: 999px; }
-    progress::-webkit-progress-value { background: linear-gradient(90deg, var(--primary), #68cfbf); border-radius: 999px; transition: width 220ms ease; }
+    progress::-webkit-progress-value { background: linear-gradient(90deg, var(--primary), #68cfbf); border-radius: 999px; }
     .download-card { background: #091424; border: 1px solid var(--border); border-radius: 16px; padding: 10px; margin-top: 12px; }
     .preview-img { display: block; width: 100%; max-height: 240px; object-fit: contain; border-radius: 12px; background: #050a12; margin-bottom: 8px; cursor: zoom-in; }
     .preview-video { display: block; width: 100%; max-height: 320px; border-radius: 12px; background: #000; margin-bottom: 10px; }
@@ -229,13 +158,6 @@
     .lightbox-img { max-width: 95vw; max-height: 85vh; object-fit: contain; border-radius: 14px; background: #000; }
     #setupScreen button { min-height: 62px; margin: 7px 0; }
     @keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes gentle-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-    @keyframes soft-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-    @media (max-width: 480px) {
-      body { padding: 10px; }
-      .card { padding: 20px 16px; border-radius: 21px; }
-      .code-box { font-size: 24px; letter-spacing: 5px; }
-    }
   </style>
 </head>
 <body>
@@ -247,6 +169,16 @@
   <p id="status" style="color:#cbd5e1;">اختر وضع الجهاز لبدء الربط المباشر</p>
   <p id="connectionType" class="connection-type" role="status" aria-live="polite"></p>
   <div id="wakeIndicator" class="wake-pill">وضع الشاشة: تلقائي</div>
+
+  <div id="inviteApprovalBox" class="approval-box" style="display:none;">
+    <div class="step-title">طلب ربط عبر رابط دعوة</div>
+    <div id="inviteSenderDevice" class="approval-device">جهاز المرسل: غير معروف</div>
+    <div id="inviteRoomLabel" class="hint" style="margin:0 0 12px;">الرمز: ------</div>
+    <div class="toolbar-row">
+      <button type="button" id="approveInviteBtn" class="btn-green" onclick="approveInviteConnection()">✅ موافقة وربط</button>
+      <button type="button" id="rejectInviteBtn" class="btn-danger" style="margin:0;" onclick="rejectInviteConnection()">✖ رفض</button>
+    </div>
+  </div>
 
   <div id="setupScreen">
     <button onclick="initSender()">📤 إرسال من هذا الجهاز</button>
@@ -260,7 +192,11 @@
       <button type="button" class="btn-dark" onclick="initSender(document.getElementById('senderCustomCodeInput').value)">🔐 تفعيل هذا الرمز</button>
       <div id="senderRoomCode" class="code-box">------</div>
       <button id="copyRoomBtn" class="btn-dark" onclick="copyRoomCode(this)" disabled>📋 نسخ الكود</button>
-      <div class="hint">اكتب نفس الرمز في جهاز الاستلام واضغط «اتصال بالكود» للربط المباشر.</div>
+      <div class="invite-box">
+        <input id="inviteLinkInput" type="text" readonly placeholder="رابط الدعوة الجاهز (?room=...)">
+        <button type="button" class="btn-dark" onclick="copyInviteLink(this)">نسخ الرابط</button>
+      </div>
+      <div class="hint">صلاحية الغرفة 15 دقيقة وتُقفل تلقائياً بعد دخول جهازين.</div>
     </div>
     <button class="btn-warn" onclick="resetSession()">🔄 إلغاء / بدء من جديد</button>
   </div>
@@ -277,13 +213,10 @@
 
   <div id="sendPanel" style="display:none; margin-top:14px;">
     <div class="step-box">
-      <div class="step-title">اختر الصور أو الفيديوهات الأصلية:</div>
+      <div class="step-title">اختر الملفات أو الصور أو الفيديوهات الأصلية:</div>
       <div id="dropZone" class="drop-zone">
-        <input type="file" id="fileInput" multiple accept="image/*,video/*,.heic,.heif,.mov,.mkv,.webm,.zip,.rar,.7z" onchange="handleFileSelection()">
+        <input type="file" id="fileInput" multiple accept="image/*,video/*,.heic,.heif,.mov,.mkv,.webm,.zip,.rar,.7z,.apk,.exe,.ipa" onchange="handleFileSelection()">
         <div class="hint" style="margin:6px 0 0;">اسحب الملفات هنا أو الصق صورة مباشرة (Ctrl+V).</div>
-      </div>
-      <div class="hint">
-        في الآيفون اختر <b>"اختيار ملف / Files"</b> بعد حفظ الفيديو في تطبيق الملفات، وفي الأندرويد اختر <b>"تصفح / Files"</b>.
       </div>
       <div id="queueBox" class="queue-list" style="display:none;"></div>
       <div class="toolbar-row">
@@ -347,49 +280,55 @@
 
   const DB_URL = 'https://p2p-transfer-1eeb7-default-rtdb.europe-west1.firebasedatabase.app';
   const FIREBASE_API_KEY = 'AIzaSyAAKXV2F_kr6U0alKwsOQ0_93lDRN82Msc';
+  const ROOM_TTL_MS = 15 * 60 * 1000;
   const LARGE_FILE_STREAM_THRESHOLD = 100 * 1024 * 1024;
   const MAX_BUFFERED_BYTES = 1.5 * 1024 * 1024;
   const MAX_PERSIST_BYTES = 150 * 1024 * 1024;
+  const RESUME_STORAGE_KEY = 'p2p_resume_offsets_v1';
+  const DANGEROUS_EXT_REGEX = /\.(exe|apk|ipa|msi|bat|cmd|sh|scr|jar|com|pif|vbs|ps1)$/i;
 
   const rtcConfig = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
       {
-        urls: [
-          'turn:openrelay.metered.ca:80',
-          'turn:openrelay.metered.ca:443',
-          'turns:openrelay.metered.ca:443?transport=tcp'
-        ],
+        urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turns:openrelay.metered.ca:443?transport=tcp'],
         username: 'openrelayproject',
         credential: 'openrelayproject'
       }
     ]
   };
 
-  let fbAuthSession = { idToken: null, expiresAt: 0 };
+  function detectDeviceName() {
+    const ua = navigator.userAgent || '';
+    let os = 'جهاز ويب';
+    if (/iPhone/i.test(ua)) os = 'iPhone';
+    else if (/iPad/i.test(ua)) os = 'iPad';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Windows/i.test(ua)) os = 'Windows PC';
+    else if (/Mac OS X/i.test(ua)) os = 'Mac';
+    else if (/Linux/i.test(ua)) os = 'Linux';
 
+    let browser = 'متصفح';
+    if (/Edg\//i.test(ua)) browser = 'Edge';
+    else if (/OPR|Opera/i.test(ua)) browser = 'Opera';
+    else if (/Chrome|CriOS/i.test(ua)) browser = 'Chrome';
+    else if (/Safari/i.test(ua) && !/Chrome|CriOS/i.test(ua)) browser = 'Safari';
+    else if (/Firefox|FxiOS/i.test(ua)) browser = 'Firefox';
+
+    return `${os} (${browser})`;
+  }
+
+  let fbAuthSession = { idToken: null, expiresAt: 0 };
   async function ensureAnonymousAuth() {
     const now = Date.now();
-    if (fbAuthSession.idToken && now < fbAuthSession.expiresAt - 60000) {
-      return fbAuthSession.idToken;
-    }
-    const res = await fetch(
-      `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(FIREBASE_API_KEY)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ returnSecureToken: true })
-      }
-    );
-    if (!res.ok) {
-      throw new Error(`فشل تسجيل الدخول المجهول (${res.status})؛ تأكد من تفعيل Anonymous Auth`);
-    }
+    if (fbAuthSession.idToken && now < fbAuthSession.expiresAt - 60000) return fbAuthSession.idToken;
+    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true })
+    });
+    if (!res.ok) throw new Error(`فشل تسجيل الدخول المجهول (${res.status})`);
     const data = await res.json();
-    fbAuthSession = {
-      idToken: data.idToken,
-      expiresAt: now + Number(data.expiresIn || 3600) * 1000
-    };
+    fbAuthSession = { idToken: data.idToken, expiresAt: now + Number(data.expiresIn || 3600) * 1000 };
     return fbAuthSession.idToken;
   }
 
@@ -397,53 +336,55 @@
     const token = await ensureAnonymousAuth();
     return `${DB_URL}/rooms/${encodeURIComponent(code)}.json?auth=${encodeURIComponent(token)}`;
   }
-
   async function dbPut(code, payload) {
-    const res = await fetch(await roomEndpoint(code), {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
+    const res = await fetch(await roomEndpoint(code), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     if (!res.ok) throw new Error(`فشل إنشاء الغرفة (${res.status})`);
   }
-
   async function dbPatch(code, partial) {
-    const res = await fetch(await roomEndpoint(code), {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(partial)
-    });
+    const res = await fetch(await roomEndpoint(code), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(partial) });
     if (!res.ok) throw new Error(`فشل تحديث الغرفة (${res.status})`);
   }
-
   async function dbGet(code) {
     const res = await fetch(await roomEndpoint(code));
-    if (res.status === 401 || res.status === 403) {
-      throw new Error(`مرفوض من قواعد Firebase (${res.status})`);
-    }
-    if (!res.ok) throw new Error(`تعذر قراءة كود الاتصال (${res.status})`);
+    if (res.status === 401 || res.status === 403) throw new Error(`مرفوض من قواعد Firebase (${res.status})`);
+    if (!res.ok) throw new Error(`تعذر قراءة الكود (${res.status})`);
     return res.json();
   }
-
   async function dbDelete(code) {
     if (!code) return;
     try { await fetch(await roomEndpoint(code), { method: 'DELETE' }); } catch (_) {}
   }
 
   const SESSION_KEY = 'p2p_transfer_state_v1';
-  const WINDOW_PREFIX = 'P2P_WIN_STATE:';
   const DB_NAME = 'p2p_transfer_db_v1';
   const STORE_NAME = 'received_files';
   const TRANSFER_RETRY_DELAY_MS = 2500;
   const CHUNK_INTEGRITY_SCHEME = 'sha256-chunks-v1';
 
-  let pc = null, dataChannel = null, wakeLock = null, dbPromise = null;
+  let pc = null, dataChannel = null, backupChannel = null, wakeLock = null, dbPromise = null;
   let cancelTransferRequested = false, isTransferring = false, pausedTransfer = null;
-  let transferIntegrityError = false, integrityPeerSupport = null, integritySupportResolver = null;
-  let connectionTypeDetection = null, currentFilter = 'all', soundEnabled = true;
-  let activeRoomCode = '', roomPollTimer = null;
+  let integrityPeerSupport = null, integritySupportResolver = null;
+  let currentFilter = 'all', soundEnabled = true;
+  let activeRoomCode = '', roomPollTimer = null, isSenderRole = false;
+  let pendingInviteRoom = null;
+  let queuedFiles = [];
   let incomingMeta = null, receivedChunks = [], receivedBytes = 0, receiveStartTime = 0;
-  let expectedChunk = null, verifiedBytes = 0, integrityFailed = false, diskWriter = null;
+  let expectedChunk = null, integrityFailed = false, diskWriter = null;
+  let failedJoinAttempts = 0, rateLimitUntil = 0;
+
+  function fileKey(file) { return `${file.name}::${file.size}::${file.lastModified}`; }
+  function loadResumeMap() {
+    try { return JSON.parse(localStorage.getItem(RESUME_STORAGE_KEY) || '{}'); } catch (_) { return {}; }
+  }
+  function saveResumeOffset(file, offset) {
+    try {
+      const map = loadResumeMap();
+      const key = fileKey(file);
+      if (offset <= 0 || offset >= file.size) delete map[key];
+      else map[key] = { offset, updatedAt: Date.now() };
+      localStorage.setItem(RESUME_STORAGE_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
 
   function generateRoomCode(length = 6) {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -451,52 +392,40 @@
     crypto.getRandomValues(arr);
     return Array.from(arr, (n) => chars[n % chars.length]).join('');
   }
-
-  function stopRoomPolling() {
-    if (roomPollTimer) { clearInterval(roomPollTimer); roomPollTimer = null; }
+  function stopRoomPolling() { if (roomPollTimer) { clearInterval(roomPollTimer); roomPollTimer = null; } }
+  function saveSessionState(partial) {
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...(JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null') || {}), ...partial })); } catch (_) {}
   }
-
+  function updateInviteLink(code) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('room', code);
+    document.getElementById('inviteLinkInput').value = url.toString();
+  }
+  function copyInviteLink(btn) {
+    const val = document.getElementById('inviteLinkInput').value;
+    if (!val) return;
+    navigator.clipboard?.writeText(val).catch(() => {});
+    const old = btn.innerText; btn.innerText = 'تم النسخ ✓'; setTimeout(() => { btn.innerText = old; }, 1400);
+  }
   function copyRoomCode(btnEl = null) {
     if (!activeRoomCode) return;
     navigator.clipboard?.writeText(activeRoomCode).catch(() => {});
-    if (btnEl) {
-      const old = btnEl.innerText;
-      btnEl.innerText = 'تم النسخ ✓';
-      setTimeout(() => { btnEl.innerText = old; }, 1400);
-    }
+    if (btnEl) { const old = btnEl.innerText; btnEl.innerText = 'تم النسخ ✓'; setTimeout(() => { btnEl.innerText = old; }, 1400); }
   }
-
-  function toggleSound(btn) {
-    soundEnabled = !soundEnabled;
-    if (btn) btn.innerText = soundEnabled ? '🔔 الصوت: مفعل' : '🔕 الصوت: صامت';
-  }
-
+  function toggleSound(btn) { soundEnabled = !soundEnabled; if (btn) btn.innerText = soundEnabled ? '🔔 الصوت: مفعل' : '🔕 الصوت: صامت'; }
   function notifyComplete() {
     try { navigator.vibrate?.([80, 40, 80]); } catch (_) {}
     if (!soundEnabled) return;
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(660, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.14);
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.26);
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(660, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.26);
     } catch (_) {}
   }
-
-  function openLightbox(src, alt) {
-    document.getElementById('lightboxImg').src = src;
-    document.getElementById('lightboxImg').alt = alt || 'معاينة الصورة';
-    document.getElementById('lightboxModal').classList.add('open');
-  }
-  function closeLightbox() {
-    document.getElementById('lightboxModal').classList.remove('open');
-    document.getElementById('lightboxImg').src = '';
-  }
+  function openLightbox(src, alt) { document.getElementById('lightboxImg').src = src; document.getElementById('lightboxImg').alt = alt || ''; document.getElementById('lightboxModal').classList.add('open'); }
+  function closeLightbox() { document.getElementById('lightboxModal').classList.remove('open'); document.getElementById('lightboxImg').src = ''; }
 
   function appendChatBubble(text, senderType) {
     const box = document.getElementById('chatMessages');
@@ -504,119 +433,19 @@
     div.className = `chat-msg ${senderType}`;
     const urlMatch = text.match(/https?:\/\/[^\s]+/i);
     if (urlMatch) {
-      const a = document.createElement('a');
-      a.href = urlMatch[0]; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      a.style.color = '#86dbcf'; a.style.fontWeight = '700'; a.innerText = text;
-      div.appendChild(a);
-    } else {
-      div.innerText = text;
-    }
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
+      const a = document.createElement('a'); a.href = urlMatch[0]; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.style.color = '#86dbcf'; a.style.fontWeight = '700'; a.innerText = text; div.appendChild(a);
+    } else div.innerText = text;
+    box.appendChild(div); box.scrollTop = box.scrollHeight;
   }
-
   function sendChatMessage() {
     const input = document.getElementById('chatInput');
     const text = (input.value || '').trim().slice(0, 1000);
+    const ch = getActiveDataChannel();
     if (!text) return;
-    if (!dataChannel || dataChannel.readyState !== 'open') return alert('القناة غير متصلة بعد');
-    dataChannel.send(JSON.stringify({ type: 'chat_message', text }));
-    appendChatBubble(text, 'me');
-    input.value = '';
-  }
-
-  function clearSelectionQueue() {
-    document.getElementById('fileInput').value = '';
-    pausedTransfer = null;
-    document.getElementById('resumeTransferBtn').style.display = 'none';
-    document.getElementById('sendExtraActions').style.display = 'none';
-    renderQueuePreview();
-  }
-
-  function waitForIntegritySupport() {
-    if (integrityPeerSupport !== null) return Promise.resolve(integrityPeerSupport);
-    return new Promise((resolve) => {
-      const t = setTimeout(() => { integrityPeerSupport = false; resolve(false); }, 600);
-      integritySupportResolver = (ok) => { clearTimeout(t); integrityPeerSupport = ok; resolve(ok); };
-    });
-  }
-
-  function openFilesDB() {
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve) => {
-      if (!('indexedDB' in window)) return resolve(null);
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
-    });
-    return dbPromise;
-  }
-
-  async function saveReceivedItem(record) {
-    const db = await openFilesDB();
-    if (!db) return null;
-    return new Promise((resolve) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const req = tx.objectStore(STORE_NAME).add(record);
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
-    });
-  }
-
-  async function deleteReceivedItem(id) {
-    const db = await openFilesDB();
-    if (!db || !id) return;
-    db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(id);
-  }
-
-  async function clearAllReceived() {
-    const db = await openFilesDB();
-    if (db) db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).clear();
-    const downloads = document.getElementById('downloads');
-    downloads.querySelectorAll('.download-card').forEach((c) => { if (c.objectUrl) URL.revokeObjectURL(c.objectUrl); });
-    downloads.innerHTML = '';
-    syncListActionsVisibility();
-  }
-
-  async function loadSavedItems() {
-    const db = await openFilesDB();
-    if (!db) return [];
-    return new Promise((resolve) => {
-      const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
-      req.onsuccess = () => resolve(req.result || []);
-      req.onerror = () => resolve([]);
-    });
-  }
-
-  function syncListActionsVisibility() {
-    const cards = Array.from(document.getElementById('downloads').children);
-    const hasItems = cards.length > 0;
-    document.getElementById('listActions').style.display = hasItems ? 'flex' : 'none';
-    document.getElementById('filterRow').style.display = hasItems ? 'flex' : 'none';
-    cards.forEach((card) => {
-      card.style.display = (currentFilter === 'all' || currentFilter === card.dataset.kind) ? 'block' : 'none';
-    });
-  }
-
-  function setFilter(mode) {
-    currentFilter = mode;
-    document.getElementById('filterAll').classList.toggle('active', mode === 'all');
-    document.getElementById('filterImages').classList.toggle('active', mode === 'image');
-    document.getElementById('filterVideos').classList.toggle('active', mode === 'video');
-    syncListActionsVisibility();
-  }
-
-  function getSessionState() {
-    try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch (_) { return null; }
-  }
-
-  function saveSessionState(partial) {
-    try {
-      const next = { ...(getSessionState() || {}), ...partial };
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(next));
-      window.name = WINDOW_PREFIX + JSON.stringify(next);
-    } catch (_) {}
+    if (!ch || ch.readyState !== 'open') return alert('القناة غير متصلة بعد');
+    ch.send(JSON.stringify({ type: 'chat_message', text }));
+    appendChatBubble(text, 'me'); input.value = '';
   }
 
   function resetSession() {
@@ -624,13 +453,15 @@
     if (activeRoomCode) { dbDelete(activeRoomCode); activeRoomCode = ''; }
     diskWriter?.abort?.(); diskWriter = null;
     cancelTransferRequested = false; isTransferring = false; pausedTransfer = null;
-    transferIntegrityError = false; connectionTypeDetection = null;
     integrityPeerSupport = null; incomingMeta = null; receivedChunks = []; receivedBytes = 0;
-    expectedChunk = null; verifiedBytes = 0; integrityFailed = false;
+    expectedChunk = null; integrityFailed = false; queuedFiles = []; isSenderRole = false;
+    pendingInviteRoom = null;
     try { dataChannel?.close(); } catch (_) {}
+    try { backupChannel?.close(); } catch (_) {}
     try { pc?.close(); } catch (_) {}
-    pc = null; dataChannel = null;
+    pc = null; dataChannel = null; backupChannel = null;
     try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+    document.getElementById('inviteApprovalBox').style.display = 'none';
     document.getElementById('senderBox').style.display = 'none';
     document.getElementById('receiverBox').style.display = 'none';
     document.getElementById('sendPanel').style.display = 'none';
@@ -642,6 +473,7 @@
     document.getElementById('connectReceiverBtn').disabled = false;
     document.getElementById('setupScreen').style.display = 'block';
     document.getElementById('status').innerText = 'اختر وضع الجهاز لبدء الربط المباشر';
+    renderQueuePreview();
   }
 
   const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -661,21 +493,78 @@
   }
 
   function renderQueuePreview(statesMap = {}) {
-    const files = Array.from(document.getElementById('fileInput').files || []);
     const box = document.getElementById('queueBox');
-    if (!files.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    if (!queuedFiles.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    const resumeMap = loadResumeMap();
     box.style.display = 'grid';
-    box.innerHTML = files.map((f, i) => `<div class="queue-item"><span class="queue-name" dir="ltr">${escapeHtml(f.name)} (${formatSize(f.size)})</span><span class="queue-state">${escapeHtml(statesMap[i] || 'بانتظار')}</span></div>`).join('');
+    box.innerHTML = queuedFiles.map((f, i) => {
+      const savedOff = resumeMap[fileKey(f)]?.offset || 0;
+      const stateText = statesMap[i] || (savedOff > 0 ? `استئناف (${Math.round((savedOff / f.size) * 100)}%)` : 'بانتظار');
+      return `
+        <div class="queue-item">
+          <span class="queue-name" dir="ltr">${escapeHtml(f.name)} (${formatSize(f.size)})</span>
+          <span class="queue-state">${escapeHtml(stateText)}</span>
+          <div class="queue-controls">
+            <button type="button" class="mini-btn" onclick="moveQueueItem(${i}, -1)" ${i === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="mini-btn" onclick="moveQueueItem(${i}, 1)" ${i === queuedFiles.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="mini-btn del" onclick="removeQueueItem(${i})">✕</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function moveQueueItem(index, delta) {
+    const target = index + delta;
+    if (target < 0 || target >= queuedFiles.length) return;
+    const copy = queuedFiles.slice();
+    [copy[index], copy[target]] = [copy[target], copy[index]];
+    queuedFiles = copy;
+    renderQueuePreview();
+  }
+
+  function removeQueueItem(index) {
+    queuedFiles.splice(index, 1);
+    document.getElementById('sendBtn').disabled = queuedFiles.length === 0;
+    document.getElementById('sendExtraActions').style.display = queuedFiles.length > 0 ? 'flex' : 'none';
+    renderQueuePreview();
+  }
+
+  function clearSelectionQueue() {
+    queuedFiles = [];
+    document.getElementById('fileInput').value = '';
+    pausedTransfer = null;
+    document.getElementById('sendBtn').disabled = true;
+    document.getElementById('resumeTransferBtn').style.display = 'none';
+    document.getElementById('sendExtraActions').style.display = 'none';
+    renderQueuePreview();
   }
 
   function handleFileSelection() {
-    const files = Array.from(document.getElementById('fileInput').files || []);
+    const picked = Array.from(document.getElementById('fileInput').files || []);
+    if (picked.length) {
+      const existing = new Set(queuedFiles.map(fileKey));
+      for (const f of picked) if (!existing.has(fileKey(f))) queuedFiles.push(f);
+    }
     pausedTransfer = null;
-    document.getElementById('sendBtn').disabled = files.length === 0;
-    document.getElementById('sendExtraActions').style.display = files.length > 0 ? 'flex' : 'none';
-    document.getElementById('transferPanel').style.display = files.length ? 'block' : 'none';
-    document.getElementById('fileName').innerText = files.length ? `تم اختيار ${files.length} ملف — جاهز للإرسال` : 'بانتظار بدء النقل...';
+    document.getElementById('sendBtn').disabled = queuedFiles.length === 0;
+    document.getElementById('sendExtraActions').style.display = queuedFiles.length > 0 ? 'flex' : 'none';
+    document.getElementById('transferPanel').style.display = queuedFiles.length ? 'block' : 'none';
+    document.getElementById('fileName').innerText = queuedFiles.length ? `تم اختيار ${queuedFiles.length} ملف — جاهز للإرسال` : 'بانتظار بدء النقل...';
     renderQueuePreview();
+  }
+
+  async function checkAvailableStorage(incomingSize) {
+    try {
+      if (!navigator.storage?.estimate) return true;
+      const { quota, usage } = await navigator.storage.estimate();
+      if (typeof quota === 'number' && typeof usage === 'number' && quota > 0) {
+        const free = quota - usage;
+        if (incomingSize > free * 0.9) {
+          return confirm(`⚠️ تحذير مساحة التخزين: حجم الملف ${formatSize(incomingSize)} وقد يتجاوز المساحة المتاحة (${formatSize(free)}). هل تريد المتابعة؟`);
+        }
+      }
+    } catch (_) {}
+    return true;
   }
 
   async function createDirectDiskWriter(fileName) {
@@ -694,63 +583,85 @@
     } catch (_) {}
   }
 
+  function openFilesDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve) => {
+      if (!('indexedDB' in window)) return resolve(null);
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+      req.onsuccess = () => resolve(req.result); req.onerror = () => resolve(null);
+    });
+    return dbPromise;
+  }
+  async function saveReceivedItem(record) {
+    const db = await openFilesDB(); if (!db) return null;
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const req = tx.objectStore(STORE_NAME).add(record);
+      req.onsuccess = () => resolve(req.result); req.onerror = () => resolve(null);
+    });
+  }
+  async function deleteReceivedItem(id) {
+    const db = await openFilesDB(); if (!db || !id) return;
+    db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(id);
+  }
+  async function clearAllReceived() {
+    const db = await openFilesDB(); if (db) db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).clear();
+    const downloads = document.getElementById('downloads');
+    downloads.querySelectorAll('.download-card').forEach((c) => { if (c.objectUrl) URL.revokeObjectURL(c.objectUrl); });
+    downloads.innerHTML = ''; syncListActionsVisibility();
+  }
+  async function loadSavedItems() {
+    const db = await openFilesDB(); if (!db) return [];
+    return new Promise((resolve) => {
+      const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => resolve(req.result || []); req.onerror = () => resolve([]);
+    });
+  }
+  function syncListActionsVisibility() {
+    const cards = Array.from(document.getElementById('downloads').children);
+    const hasItems = cards.length > 0;
+    document.getElementById('listActions').style.display = hasItems ? 'flex' : 'none';
+    document.getElementById('filterRow').style.display = hasItems ? 'flex' : 'none';
+    cards.forEach((card) => { card.style.display = (currentFilter === 'all' || currentFilter === card.dataset.kind) ? 'block' : 'none'; });
+  }
+  function setFilter(mode) {
+    currentFilter = mode;
+    document.getElementById('filterAll').classList.toggle('active', mode === 'all');
+    document.getElementById('filterImages').classList.toggle('active', mode === 'image');
+    document.getElementById('filterVideos').classList.toggle('active', mode === 'video');
+    syncListActionsVisibility();
+  }
+
   function appendDownloadCard(item, isAfterReload) {
     const safeName = item.name || 'file';
-    const card = document.createElement('div');
-    card.className = 'download-card';
+    const card = document.createElement('div'); card.className = 'download-card';
     card.dataset.kind = isImageFile(safeName, item.type) ? 'image' : (isVideoFile(safeName, item.type) ? 'video' : 'other');
-
     if (item.savedDirectly) {
       card.innerHTML = `<div class="download-item">✅ تم حفظه مباشرة على القرص: <span dir="ltr">${escapeHtml(safeName)}</span> (${formatSize(item.size || 0)})</div>`;
     } else if (item.blob) {
-      const url = URL.createObjectURL(item.blob);
-      card.objectUrl = url;
+      const url = URL.createObjectURL(item.blob); card.objectUrl = url;
       if (isImageFile(safeName, item.type)) {
-        const img = document.createElement('img');
-        img.className = 'preview-img'; img.src = url; img.alt = safeName;
-        img.onclick = () => openLightbox(url, safeName);
-        card.appendChild(img);
+        const img = document.createElement('img'); img.className = 'preview-img'; img.src = url; img.alt = safeName; img.onclick = () => openLightbox(url, safeName); card.appendChild(img);
       } else if (isVideoFile(safeName, item.type)) {
-        const v = document.createElement('video');
-        v.className = 'preview-video'; v.src = url; v.controls = true; v.playsInline = true;
-        card.appendChild(v);
+        const v = document.createElement('video'); v.className = 'preview-video'; v.src = url; v.controls = true; v.playsInline = true; card.appendChild(v);
       }
-      const actions = document.createElement('div');
-      actions.className = 'card-actions';
-      const a = document.createElement('a');
-      a.href = url; a.download = safeName; a.className = 'download-item';
-      a.innerHTML = `⬇️ حفظ: <span dir="ltr">${escapeHtml(safeName)}</span>`;
-      actions.appendChild(a);
+      const actions = document.createElement('div'); actions.className = 'card-actions';
+      const a = document.createElement('a'); a.href = url; a.download = safeName; a.className = 'download-item'; a.innerHTML = `⬇️ حفظ: <span dir="ltr">${escapeHtml(safeName)}</span>`; actions.appendChild(a);
       if (navigator.share) {
-        const sb = document.createElement('button');
-        sb.type = 'button'; sb.className = 'btn-dark'; sb.innerText = '📤 مشاركة';
-        sb.onclick = () => shareReceivedFile(item.blob, safeName, item.type);
-        actions.appendChild(sb);
+        const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'btn-dark'; sb.innerText = '📤 مشاركة'; sb.onclick = () => shareReceivedFile(item.blob, safeName, item.type); actions.appendChild(sb);
       }
       card.appendChild(actions);
     } else {
       card.innerHTML = `<div class="download-item" style="background:#1e293b;color:#cbd5e1;">🎬 <span dir="ltr">${escapeHtml(safeName)}</span> (${formatSize(item.size || 0)})</div><div class="note-muted">${isAfterReload ? 'تم تحديث الصفحة؛ الملفات الضخمة لا تُخزّن تلقائياً.' : 'ملف كبير جداً للحفظ التلقائي.'}</div>`;
     }
-
-    const del = document.createElement('button');
-    del.className = 'btn-danger'; del.innerText = '🗑️ إزالة من القائمة';
-    del.onclick = async () => {
-      if (item.id) await deleteReceivedItem(item.id);
-      if (card.objectUrl) URL.revokeObjectURL(card.objectUrl);
-      card.remove(); syncListActionsVisibility();
-    };
-    card.appendChild(del);
-    document.getElementById('downloads').appendChild(card);
-    syncListActionsVisibility();
+    const del = document.createElement('button'); del.className = 'btn-danger'; del.innerText = '🗑️ إزالة من القائمة';
+    del.onclick = async () => { if (item.id) await deleteReceivedItem(item.id); if (card.objectUrl) URL.revokeObjectURL(card.objectUrl); card.remove(); syncListActionsVisibility(); };
+    card.appendChild(del); document.getElementById('downloads').appendChild(card); syncListActionsVisibility();
   }
 
   async function keepScreenAwake() {
-    try {
-      if ('wakeLock' in navigator) {
-        wakeLock = await navigator.wakeLock.request('screen');
-        document.getElementById('wakeIndicator').innerText = 'وضع الشاشة: منع الإطفاء نشط ✓';
-      }
-    } catch (_) {}
+    try { if ('wakeLock' in navigator) { wakeLock = await navigator.wakeLock.request('screen'); document.getElementById('wakeIndicator').innerText = 'وضع الشاشة: منع الإطفاء نشط ✓'; } } catch (_) {}
   }
 
   function waitIceReady(connection) {
@@ -758,13 +669,26 @@
       if (connection.iceGatheringState === 'complete') return resolve();
       let done = false;
       const finish = () => { if (!done) { done = true; clearTimeout(t); resolve(); } };
-      connection.addEventListener('icecandidate', (e) => {
-        if (!e.candidate) finish();
-        else if (/\btyp\s+(srflx|relay)\b/.test(e.candidate.candidate)) setTimeout(finish, 400);
-      });
+      connection.addEventListener('icecandidate', (e) => { if (!e.candidate) finish(); else if (/\btyp\s+(srflx|relay)\b/.test(e.candidate.candidate)) setTimeout(finish, 400); });
       connection.addEventListener('icegatheringstatechange', () => { if (connection.iceGatheringState === 'complete') finish(); });
       const t = setTimeout(finish, 3500);
     });
+  }
+
+  function getActiveDataChannel() {
+    if (dataChannel && dataChannel.readyState === 'open') return dataChannel;
+    if (backupChannel && backupChannel.readyState === 'open') return backupChannel;
+    return null;
+  }
+
+  function recreateBackupChannelIfNeeded() {
+    if (!pc || pc.connectionState === 'closed' || pc.connectionState === 'failed') return;
+    if (!isSenderRole) return;
+    if (backupChannel && (backupChannel.readyState === 'open' || backupChannel.readyState === 'connecting')) return;
+    try {
+      backupChannel = pc.createDataChannel('backupChannel', { ordered: true });
+      bindChannel(backupChannel);
+    } catch (_) {}
   }
 
   async function waitForBufferDrain(channel, maxBuffered = MAX_BUFFERED_BYTES) {
@@ -781,12 +705,14 @@
 
   async function sendWithTransferRetry(payload, beforeRetry = null) {
     while (!cancelTransferRequested) {
-      if (dataChannel?.readyState === 'open') {
-        try { dataChannel.send(payload); return true; } catch (_) {}
+      const ch = getActiveDataChannel();
+      if (ch && ch.readyState === 'open') {
+        try { ch.send(payload); return true; } catch (_) {}
       }
-      document.getElementById('fileName').innerText = 'انقطع الاتصال؛ إعادة المحاولة تلقائياً...';
+      recreateBackupChannelIfNeeded();
+      document.getElementById('fileName').innerText = 'انقطع الاتصال؛ إعادة فتح القناة والمحاولة تلقائياً...';
       await new Promise((r) => setTimeout(r, TRANSFER_RETRY_DELAY_MS));
-      if (!cancelTransferRequested && dataChannel?.readyState === 'open' && beforeRetry) {
+      if (!cancelTransferRequested && getActiveDataChannel() && beforeRetry) {
         try { beforeRetry(); } catch (_) {}
       }
     }
@@ -799,25 +725,41 @@
     document.getElementById('cancelTransferBtn').disabled = true;
   }
 
+  function waitForIntegritySupport() {
+    if (integrityPeerSupport !== null) return Promise.resolve(integrityPeerSupport);
+    return new Promise((resolve) => {
+      const t = setTimeout(() => { integrityPeerSupport = false; resolve(false); }, 600);
+      integritySupportResolver = (ok) => { clearTimeout(t); integrityPeerSupport = ok; resolve(ok); };
+    });
+  }
+
   function bindChannel(channel) {
     channel.binaryType = 'arraybuffer';
     channel.onopen = () => {
       stopRoomPolling();
-      if (activeRoomCode) { dbDelete(activeRoomCode); activeRoomCode = ''; }
+      if (activeRoomCode) {
+        dbPatch(activeRoomCode, { locked: true, peersCount: 2, offer: null, answer: null }).catch(() => {});
+      }
+      if (isSenderRole && channel.readyState === 'open') {
+        try { channel.send(JSON.stringify({ type: 'sender_info', device: detectDeviceName() })); } catch (_) {}
+      }
       keepScreenAwake();
-      document.getElementById('status').innerText = 'متصل ومشفر 🔒 جاهز للنقل';
+      document.getElementById('status').innerText = 'متصل ومشفر 🔒 (الغرفة مقفلة على الجهازين)';
+      document.getElementById('inviteApprovalBox').style.display = 'none';
       document.getElementById('senderBox').style.display = 'none';
       document.getElementById('receiverBox').style.display = 'none';
       document.getElementById('transferPanel').style.display = 'block';
       document.getElementById('chatBox').style.display = 'block';
       document.getElementById('repairBtn').style.display = 'none';
-      if (channel.label === 'senderChannel') document.getElementById('sendPanel').style.display = 'block';
+      if (isSenderRole) document.getElementById('sendPanel').style.display = 'block';
     };
     channel.onclose = () => {
-      isTransferring = false;
-      document.getElementById('cancelTransferBtn').style.display = 'none';
-      document.getElementById('status').innerText = 'انقطع الاتصال؛ اضغط إعادة الربط.';
-      document.getElementById('repairBtn').style.display = 'block';
+      if (isTransferring) recreateBackupChannelIfNeeded();
+      const ch = getActiveDataChannel();
+      if (!ch) {
+        document.getElementById('status').innerText = 'تعطلت قناة البيانات؛ جارٍ محاولة إعادة الفتح...';
+        document.getElementById('repairBtn').style.display = 'block';
+      }
     };
 
     let queue = Promise.resolve();
@@ -825,11 +767,17 @@
       queue = queue.then(async () => {
         if (typeof event.data === 'string') {
           const msg = JSON.parse(event.data);
+          if (msg.type === 'sender_info' && msg.device) {
+            document.getElementById('status').innerText = `متصل مع ${msg.device} 🔒`;
+            return;
+          }
           if (msg.type === 'chat_message') { appendChatBubble(msg.text, 'peer'); notifyComplete(); return; }
           if (msg.type === 'integrity_supported') { integrityPeerSupport = true; integritySupportResolver?.(true); return; }
           if (msg.type === 'file_chunk') { expectedChunk = msg; return; }
           if (typeof msg.name === 'string' && Number.isSafeInteger(msg.size)) {
-            incomingMeta = msg; receivedChunks = []; receivedBytes = 0; verifiedBytes = 0; integrityFailed = false; expectedChunk = null;
+            const okStorage = await checkAvailableStorage(msg.size);
+            if (!okStorage) { integrityFailed = true; document.getElementById('fileName').innerText = 'تم إيقاف الاستلام بسبب مساحة التخزين.'; return; }
+            incomingMeta = msg; receivedChunks = []; receivedBytes = Number(msg.offset || 0); integrityFailed = false; expectedChunk = null;
             receiveStartTime = performance.now();
             diskWriter = msg.size >= LARGE_FILE_STREAM_THRESHOLD ? await createDirectDiskWriter(msg.name) : null;
             if (msg.integrity === CHUNK_INTEGRITY_SCHEME && channel.readyState === 'open') {
@@ -844,11 +792,8 @@
         if (incomingMeta.integrity === CHUNK_INTEGRITY_SCHEME && expectedChunk) {
           const actual = bytesToHex(await crypto.subtle.digest('SHA-256', event.data));
           if (actual !== expectedChunk.hash.toLowerCase()) {
-            integrityFailed = true;
-            document.getElementById('fileName').innerText = 'فشل التحقق من سلامة جزء الملف.';
-            return;
+            integrityFailed = true; document.getElementById('fileName').innerText = 'فشل التحقق من سلامة جزء الملف.'; return;
           }
-          verifiedBytes += event.data.byteLength;
         }
         expectedChunk = null;
         if (diskWriter) await diskWriter.write(event.data); else receivedChunks.push(event.data);
@@ -861,7 +806,7 @@
 
         if (receivedBytes >= incomingMeta.size) {
           const safeName = incomingMeta.name, mimeType = incomingMeta.type || 'application/octet-stream', totalSize = incomingMeta.size;
-          incomingMeta = null; receivedBytes = 0; verifiedBytes = 0;
+          incomingMeta = null; receivedBytes = 0;
           if (diskWriter) {
             await diskWriter.close(); diskWriter = null;
             appendDownloadCard({ name: safeName, type: mimeType, size: totalSize, savedDirectly: true }, false);
@@ -890,40 +835,54 @@
     try {
       stopRoomPolling();
       try { pc?.close(); } catch (_) {}
-      try { dataChannel?.close(); } catch (_) {}
-      pc = null;
-      dataChannel = null;
-
-      keepScreenAwake();
-      saveSessionState({ role: 'sender' });
+      pc = null; dataChannel = null; backupChannel = null; isSenderRole = true;
+      keepScreenAwake(); saveSessionState({ role: 'sender' });
       document.getElementById('setupScreen').style.display = 'none';
       document.getElementById('senderBox').style.display = 'block';
 
       const cleaned = String(customCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
       const code = cleaned.length === 6 ? cleaned : generateRoomCode(6);
-
       activeRoomCode = code;
       document.getElementById('senderCustomCodeInput').value = code;
       document.getElementById('senderRoomCode').innerText = code;
       document.getElementById('copyRoomBtn').disabled = false;
+      updateInviteLink(code);
       document.getElementById('status').innerText = `جاري تجهيز الغرفة بالرمز ${code}...`;
 
       await dbDelete(code);
-
-      pc = new RTCPeerConnection(rtcConfig);
-      watchPeerConnection(pc);
+      pc = new RTCPeerConnection(rtcConfig); watchPeerConnection(pc);
       dataChannel = pc.createDataChannel('senderChannel', { ordered: true });
       bindChannel(dataChannel);
       await pc.setLocalDescription(await pc.createOffer());
       await waitIceReady(pc);
-      await dbPut(code, { offer: JSON.stringify(pc.localDescription), answer: null, createdAt: Date.now() });
 
-      document.getElementById('status').innerText = `أدخل الرمز ${code} على جهاز الاستلام`;
+      await dbPut(code, {
+        offer: JSON.stringify(pc.localDescription),
+        answer: null,
+        senderDevice: detectDeviceName(),
+        rejected: false,
+        createdAt: Date.now(),
+        locked: false,
+        peersCount: 1
+      });
+      document.getElementById('status').innerText = `أدخل الرمز ${code} أو أرسل رابط الدعوة`;
+
       roomPollTimer = setInterval(async () => {
         if (!activeRoomCode || !pc || pc.signalingState !== 'have-local-offer') return;
         try {
           const room = await dbGet(activeRoomCode);
-          if (room?.answer) {
+          if (!room) return;
+          if (Date.now() - Number(room.createdAt || 0) > ROOM_TTL_MS) {
+            stopRoomPolling(); await dbDelete(activeRoomCode);
+            document.getElementById('status').innerText = 'انتهت صلاحية الغرفة (15 دقيقة)؛ فعّل رمزاً جديداً.';
+            return;
+          }
+          if (room.rejected) {
+            stopRoomPolling();
+            document.getElementById('status').innerText = 'رفض الطرف الآخر طلب الربط عبر الرابط.';
+            return;
+          }
+          if (room.answer && !room.locked) {
             stopRoomPolling();
             await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(room.answer)));
           }
@@ -935,51 +894,142 @@
     }
   }
 
-  async function initReceiver() {
-    stopRoomPolling(); keepScreenAwake(); saveSessionState({ role: 'receiver' });
+  async function initReceiver(prefillCode = '') {
+    stopRoomPolling(); isSenderRole = false; keepScreenAwake(); saveSessionState({ role: 'receiver' });
     document.getElementById('setupScreen').style.display = 'none';
     document.getElementById('receiverBox').style.display = 'block';
+    if (prefillCode) document.getElementById('receiverRoomInput').value = prefillCode;
     pc = new RTCPeerConnection(rtcConfig); watchPeerConnection(pc);
-    pc.ondatachannel = (e) => { dataChannel = e.channel; bindChannel(dataChannel); };
+    pc.ondatachannel = (e) => {
+      if (e.channel.label === 'backupChannel') backupChannel = e.channel;
+      else dataChannel = e.channel;
+      bindChannel(e.channel);
+    };
+  }
+
+  async function showInviteApprovalPrompt(code) {
+    document.getElementById('setupScreen').style.display = 'none';
+    document.getElementById('receiverBox').style.display = 'none';
+    document.getElementById('inviteApprovalBox').style.display = 'block';
+    document.getElementById('inviteRoomLabel').innerText = `الرمز: ${code}`;
+    document.getElementById('inviteSenderDevice').innerText = 'جاري التحقق من جهاز المرسل...';
+    document.getElementById('status').innerText = 'بانتظار موافقتك على الربط';
+
+    try {
+      const room = await dbGet(code);
+      if (!room || !room.offer) {
+        document.getElementById('inviteSenderDevice').innerText = 'الرابط غير صالح أو انتهت صلاحيته';
+        document.getElementById('approveInviteBtn').disabled = true;
+        return;
+      }
+      if (Date.now() - Number(room.createdAt || 0) > ROOM_TTL_MS) {
+        await dbDelete(code);
+        document.getElementById('inviteSenderDevice').innerText = 'انتهت صلاحية الرابط (15 دقيقة)';
+        document.getElementById('approveInviteBtn').disabled = true;
+        return;
+      }
+      if (room.locked || Number(room.peersCount || 0) >= 2) {
+        document.getElementById('inviteSenderDevice').innerText = 'الغرفة مقفلة لأن جهازين متصلان بالفعل';
+        document.getElementById('approveInviteBtn').disabled = true;
+        return;
+      }
+      pendingInviteRoom = { code, room };
+      document.getElementById('inviteSenderDevice').innerText = `جهاز المرسل: ${room.senderDevice || 'غير معروف'}`;
+      document.getElementById('approveInviteBtn').disabled = false;
+    } catch (e) {
+      document.getElementById('inviteSenderDevice').innerText = e.message || 'تعذر قراءة بيانات الدعوة';
+      document.getElementById('approveInviteBtn').disabled = true;
+    }
+  }
+
+  async function approveInviteConnection() {
+    if (!pendingInviteRoom) return;
+    const { code, room } = pendingInviteRoom;
+    document.getElementById('approveInviteBtn').disabled = true;
+    document.getElementById('rejectInviteBtn').disabled = true;
+    try {
+      await initReceiver(code);
+      document.getElementById('receiverBox').style.display = 'none';
+      document.getElementById('inviteApprovalBox').style.display = 'block';
+      activeRoomCode = code;
+      await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(room.offer)));
+      await pc.setLocalDescription(await pc.createAnswer());
+      await waitIceReady(pc);
+      await dbPatch(code, { answer: JSON.stringify(pc.localDescription), locked: true, peersCount: 2, rejected: false });
+      document.getElementById('status').innerText = 'تمت الموافقة؛ جارٍ فتح القناة المباشرة...';
+    } catch (e) {
+      document.getElementById('status').innerText = e.message || 'تعذر إتمام الربط';
+      document.getElementById('approveInviteBtn').disabled = false;
+      document.getElementById('rejectInviteBtn').disabled = false;
+    }
+  }
+
+  async function rejectInviteConnection() {
+    const code = pendingInviteRoom?.code || activeRoomCode;
+    if (code) {
+      try { await dbPatch(code, { rejected: true }); } catch (_) {}
+    }
+    resetSession();
+    document.getElementById('status').innerText = 'تم رفض طلب الربط.';
   }
 
   async function joinRoomByCode() {
+    const now = Date.now();
+    if (now < rateLimitUntil) {
+      const waitSec = Math.ceil((rateLimitUntil - now) / 1000);
+      return alert(`تم تجاوز الحد المسموح للمحاولات؛ انتظر ${waitSec} ثانية.`);
+    }
     const code = (document.getElementById('receiverRoomInput').value || '').trim().toUpperCase();
     if (code.length !== 6) return alert('أدخل كوداً من 6 أحرف وأرقام');
     const btn = document.getElementById('connectReceiverBtn'); btn.disabled = true;
     try {
       const room = await dbGet(code);
-      if (!room?.offer) throw new Error('الكود غير موجود أو انتهت صلاحيته');
-      activeRoomCode = code;
+      if (!room || !room.offer) throw new Error('الكود غير موجود أو انتهت صلاحيته');
+      if (Date.now() - Number(room.createdAt || 0) > ROOM_TTL_MS) {
+        await dbDelete(code);
+        throw new Error('انتهت صلاحية الغرفة بعد 15 دقيقة');
+      }
+      if (room.locked || Number(room.peersCount || 0) >= 2) {
+        throw new Error('الغرفة مقفلة لأن جهازين متصلان بالفعل');
+      }
+      failedJoinAttempts = 0; rateLimitUntil = 0; activeRoomCode = code;
       await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(room.offer)));
       await pc.setLocalDescription(await pc.createAnswer());
       await waitIceReady(pc);
-      await dbPatch(code, { answer: JSON.stringify(pc.localDescription) });
-      document.getElementById('status').innerText = 'تم إرسال الإجابة؛ جارٍ فتح القناة...';
+      await dbPatch(code, { answer: JSON.stringify(pc.localDescription), locked: true, peersCount: 2 });
+      document.getElementById('status').innerText = `متصل مع ${room.senderDevice || 'المرسل'}؛ جارٍ فتح القناة...`;
     } catch (e) {
+      failedJoinAttempts += 1;
+      if (failedJoinAttempts >= 3) rateLimitUntil = Date.now() + Math.min(60000, failedJoinAttempts * 10000);
       btn.disabled = false;
       document.getElementById('status').innerText = e.message || 'تعذر قراءة كود الاتصال';
     }
   }
 
   async function sendFiles(resume = false) {
-    const files = Array.from(document.getElementById('fileInput').files || []);
-    if (!files.length) return alert('اختر ملفاً واحداً على الأقل');
-    if (dataChannel?.readyState !== 'open') return alert('القناة غير متصلة بعد');
+    if (!queuedFiles.length) return alert('اختر ملفاً واحداً على الأقل');
+    if (!getActiveDataChannel()) return alert('القناة غير متصلة بعد');
+
+    const risky = queuedFiles.filter((f) => DANGEROUS_EXT_REGEX.test(f.name));
+    if (risky.length && !confirm(`⚠️ تنبيه ملفات تنفيذية: يحتوي الطابور على (${risky.map((f) => f.name).join(', ')}). هل أنت متأكد من إرسالها؟`)) return;
+
     await keepScreenAwake();
-    cancelTransferRequested = false; transferIntegrityError = false; isTransferring = true;
+    cancelTransferRequested = false; isTransferring = true;
     const sendBtn = document.getElementById('sendBtn'), cancelBtn = document.getElementById('cancelTransferBtn'), resumeBtn = document.getElementById('resumeTransferBtn');
     sendBtn.disabled = true; cancelBtn.disabled = false; cancelBtn.style.display = 'block'; resumeBtn.style.display = 'none';
     const chunkSize = Number(document.getElementById('chunkSizeSelect')?.value) || 131072;
-    const transfer = resume && pausedTransfer ? pausedTransfer : { files, fileIndex: 0, offset: 0, queueStates: {} };
+    const resumeMap = loadResumeMap();
+    const transfer = resume && pausedTransfer ? pausedTransfer : { fileIndex: 0, offset: 0, queueStates: {} };
     renderQueuePreview(transfer.queueStates);
 
     try {
-      for (let i = transfer.fileIndex; i < files.length; i++) {
+      for (let i = transfer.fileIndex; i < queuedFiles.length; i++) {
         if (cancelTransferRequested) break;
-        const file = files[i];
+        const file = queuedFiles[i];
         transfer.queueStates[i] = 'جاري النقل'; renderQueuePreview(transfer.queueStates);
-        let offset = i === transfer.fileIndex ? transfer.offset : 0;
+        let offset = (i === transfer.fileIndex && transfer.offset > 0) ? transfer.offset : (resumeMap[fileKey(file)]?.offset || 0);
+        if (offset >= file.size) offset = 0;
+
         const useIntegrity = file.size < LARGE_FILE_STREAM_THRESHOLD && integrityPeerSupport !== false;
         const meta = () => JSON.stringify({ name: file.name, size: file.size, type: file.type, offset, ...(useIntegrity ? { integrity: CHUNK_INTEGRITY_SCHEME } : {}) });
         if (!await sendWithTransferRetry(meta())) break;
@@ -988,27 +1038,29 @@
         const start = performance.now();
         document.getElementById('fileName').innerHTML = `جاري الإرسال: <span dir="ltr">${escapeHtml(file.name)}</span>`;
         while (offset < file.size) {
-          if (cancelTransferRequested) { transfer.fileIndex = i; transfer.offset = offset; break; }
-          await waitForBufferDrain(dataChannel, MAX_BUFFERED_BYTES);
+          if (cancelTransferRequested) { transfer.fileIndex = i; transfer.offset = offset; saveResumeOffset(file, offset); break; }
+          const ch = getActiveDataChannel();
+          if (ch) await waitForBufferDrain(ch, MAX_BUFFERED_BYTES);
           const buffer = await file.slice(offset, offset + chunkSize).arrayBuffer();
           if (useIntegrity) {
             const hash = bytesToHex(await crypto.subtle.digest('SHA-256', buffer));
             await sendWithTransferRetry(JSON.stringify({ type: 'file_chunk', offset, length: buffer.byteLength, hash }));
           }
           if (!await sendWithTransferRetry(buffer)) break;
-          offset += buffer.byteLength; transfer.offset = offset;
+          offset += buffer.byteLength; transfer.offset = offset; saveResumeOffset(file, offset);
           const pct = Math.min(100, Math.round((offset / file.size) * 100));
           const speed = (offset / (1024 * 1024)) / Math.max(0.25, (performance.now() - start) / 1000);
           document.getElementById('progressBar').value = pct;
           document.getElementById('progressText').innerText = formatProgress(offset, file.size, pct, speed);
         }
         if (!cancelTransferRequested && offset >= file.size) {
+          saveResumeOffset(file, 0);
           transfer.queueStates[i] = 'اكتمل'; transfer.fileIndex = i + 1; transfer.offset = 0; renderQueuePreview(transfer.queueStates);
         }
       }
       if (cancelTransferRequested) {
         pausedTransfer = transfer; resumeBtn.style.display = 'block';
-        document.getElementById('fileName').innerText = 'تم إيقاف النقل مؤقتاً؛ اضغط استئناف.';
+        document.getElementById('fileName').innerText = 'تم إيقاف النقل مؤقتاً؛ تم حفظ آخر بايت للاستئناف.';
       } else {
         pausedTransfer = null; notifyComplete();
         document.getElementById('fileName').innerText = 'تم إرسال جميع الملفات بنجاح!';
@@ -1024,12 +1076,18 @@
   dropZone?.addEventListener('drop', (e) => {
     e.preventDefault(); dropZone.classList.remove('dragover');
     if (e.dataTransfer?.files?.length) {
-      const dt = new DataTransfer();
-      Array.from(document.getElementById('fileInput').files || []).forEach((f) => dt.items.add(f));
-      Array.from(e.dataTransfer.files).forEach((f) => dt.items.add(f));
-      document.getElementById('fileInput').files = dt.files;
-      handleFileSelection();
+      const existing = new Set(queuedFiles.map(fileKey));
+      for (const f of Array.from(e.dataTransfer.files)) if (!existing.has(fileKey(f))) queuedFiles.push(f);
+      pausedTransfer = null;
+      document.getElementById('sendBtn').disabled = false;
+      document.getElementById('sendExtraActions').style.display = 'flex';
+      document.getElementById('transferPanel').style.display = 'block';
+      renderQueuePreview();
     }
+  });
+
+  window.addEventListener('beforeunload', (e) => {
+    if (isTransferring) { e.preventDefault(); e.returnValue = ''; }
   });
 
   document.addEventListener('visibilitychange', () => {
@@ -1043,8 +1101,11 @@
       document.getElementById('transferPanel').style.display = 'block';
       saved.forEach((item) => appendDownloadCard(item, true));
     }
+    const roomParam = (new URLSearchParams(window.location.search).get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (roomParam.length === 6) {
+      await showInviteApprovalPrompt(roomParam);
+    }
   });
 </script>
 </body>
 </html>
-
