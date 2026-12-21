@@ -307,7 +307,8 @@
     <div id="setupScreen">
       <button onclick="initSender()">📤 إرسال من هذا الجهاز</button>
       <button class="btn-green" onclick="initReceiver()">📥 استلام على هذا الجهاز</button>
-      <div class="step-box">
+      <button type="button" id="toggleTurnBtn" class="btn-dark" onclick="toggleTurnSettings()">⚙️ إعدادات الشبكات البعيدة (TURN)</button>
+      <div id="turnSettingsBox" class="step-box" style="display:none;">
         <div class="step-title">إعدادات الشبكات البعيدة (TURN اختياري):</div>
         <div class="turn-box">
           <input id="turnUrlInput" type="text" placeholder="turn:server:3478 (اختياري)">
@@ -436,6 +437,14 @@
   const CHUNK_INTEGRITY_SCHEME = 'sha256-chunks-v1';
   const DANGEROUS_EXT_REGEX = /\.(exe|apk|ipa|msi|bat|cmd|sh|scr|jar|com|pif|vbs|ps1)$/i;
 
+  function toggleTurnSettings() {
+    const box = document.getElementById('turnSettingsBox');
+    const btn = document.getElementById('toggleTurnBtn');
+    if (!box) return;
+    const isHidden = box.style.display === 'none' || !box.style.display;
+    box.style.display = isHidden ? 'block' : 'none';
+    if (btn) btn.innerText = isHidden ? '🔼 إخفاء إعدادات TURN' : '⚙️ إعدادات الشبكات البعيدة (TURN)';
+  }
   function loadCustomTurn() {
     try { return JSON.parse(localStorage.getItem(TURN_STORAGE_KEY) || 'null'); } catch (_) { return null; }
   }
@@ -649,7 +658,7 @@
     try { dataChannel?.close(); backupChannel?.close(); pc?.close(); } catch (_) {}
     pc = null; dataChannel = null; backupChannel = null;
     try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
-    ['inviteApprovalBox','senderBox','receiverBox','sendPanel','chatBox','connectionType','resumeTransferBtn','cancelTransferBtn','sendExtraActions','relayFallbackBtn','retryIceBtn','repairBtn'].forEach(id => document.getElementById(id).style.display = 'none');
+    ['inviteApprovalBox','senderBox','receiverBox','sendPanel','chatBox','turnSettingsBox','connectionType','resumeTransferBtn','cancelTransferBtn','sendExtraActions','relayFallbackBtn','retryIceBtn','repairBtn'].forEach(id => document.getElementById(id).style.display = 'none');
     document.getElementById('connectReceiverBtn').disabled = false;
     document.getElementById('setupScreen').style.display = 'block';
     document.getElementById('status').innerText = 'اختر وضع الجهاز لبدء الربط المباشر';
